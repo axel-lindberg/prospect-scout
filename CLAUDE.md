@@ -39,7 +39,8 @@ pip install -e ".[dev]"
 cp .env.example .env          # then fill in OPENAI_API_KEY
 
 # run
-python scripts/run.py --fetch-only stripe.com klarna.com
+python scripts/run.py --fetch-only stripe.com klarna.com   # fetch only, no key needed
+python scripts/run.py stripe.com                          # fetch -> extract -> verify (add --json, -v)
 
 # test (offline)
 pytest

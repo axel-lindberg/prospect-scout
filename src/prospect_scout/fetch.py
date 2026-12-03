@@ -304,7 +304,7 @@ async def fetch_domains(
     """Fetch several domains concurrently with one shared client and cache."""
     cache = PageCache(settings.db_path, timedelta(days=settings.cache_ttl_days))
     async with httpx.AsyncClient(
-        headers={"User-Agent": settings.user_agent},
+        headers={"User-Agent": settings.user_agent, "Accept-Language": settings.accept_language},
         timeout=settings.fetch_timeout_s,
         follow_redirects=True,
         transport=transport,

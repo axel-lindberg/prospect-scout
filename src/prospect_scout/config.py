@@ -13,16 +13,25 @@ class Settings(BaseSettings):
     """App settings. Every secret is optional so a missing key never crashes the app;
     the module that needs a key checks for it when it is used."""
 
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_parse_none_str="none")
 
     openai_api_key: str | None = None
     extract_model: str = "gpt-4.1-mini"
     draft_model: str = "gpt-4.1-mini"
+    # USD per 1M tokens for extract_model (gpt-4.1-mini list price, checked 2026-12-03)
+    extract_temperature: float | None = 0.0  # None = provider default (needed for reasoning models)
+    extract_input_usd_per_mtok: float = 0.40
+    extract_output_usd_per_mtok: float = 1.60
+    extract_cached_input_usd_per_mtok: float = 0.10
+    # After verify, send failed fields back once for an exact quote (or null), then verify again.
+    extract_repair: bool = True
     hubspot_token: str | None = None
     slack_webhook_url: str | None = None
     webhook_secret: str | None = None
 
     user_agent: str = "prospect-scout (+https://github.com/axel-lindberg/prospect-scout)"
+    # Ask for English pages. Many sites honour this over IP geolocation; some (e.g. Klarna) don't.
+    accept_language: str = "en-US,en;q=0.9"
     db_path: Path = ROOT / "data" / "cache" / "prospect_scout.db"
     cache_ttl_days: int = 7
     fetch_timeout_s: float = 10.0

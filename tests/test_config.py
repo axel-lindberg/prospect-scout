@@ -23,3 +23,12 @@ def test_load_icp():
     assert icp["base"] == 30
     assert icp["rules"]["customer_type"]["b2b"] == 25
     assert set(icp["tiers"]) == {"A", "B"}
+
+
+def test_extract_temperature_none_from_env(monkeypatch):
+    from prospect_scout.config import Settings
+
+    monkeypatch.setenv("EXTRACT_TEMPERATURE", "none")
+    assert Settings(_env_file=None).extract_temperature is None
+    monkeypatch.setenv("EXTRACT_TEMPERATURE", "0")
+    assert Settings(_env_file=None).extract_temperature == 0.0

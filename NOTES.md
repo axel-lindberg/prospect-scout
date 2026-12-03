@@ -34,3 +34,90 @@ A running log of what went wrong while building. It becomes the README's "things
   fixtures, will reflect that locale.
 - **Harmless warning:** importing trafilatura triggers a urllib3 `DependencyWarning`
   about SOCKS support. Nothing in our code uses it.
+
+## M2: extract + verify
+
+- **The LLM never fills `domain` or `pages_used`.** The model gets an `ExtractedProfile`
+  schema (`CompanyProfile` without those two fields), and code sets them. This leaves the
+  model two fewer things to get wrong.
+- **The verifier catches real hallucinations on the first real run.** On `stripe.com`
+  (2026-12-03, gpt-4.1-mini) 2–6 fields per run were dropped. I checked all of them by hand:
+  every one was a real `quote_not_found`, not a verifier bug. In almost every case the
+  model *stitched* a quote together. It joined a blog heading to the paragraph under it
+  and silently left out the date line in between, or joined pricing-table cells with
+  "...". The fact was often true, but the quote wasn't word for word, so the field was
+  dropped. The prompt now forbids joining and skipping lines, but the model still does it.
+  Option for later (decide with eval numbers in M6): accept a quote split on "..." if every
+  part is found in order on the same page, close together. This would recover true facts,
+  but it relaxes the main guarantee, so I haven't done it.
+- **A verified quote isn't always a supporting quote.** Klarna's `name` was "verified" with
+  the quote "Vardagsappen för dina pengar", which is on the page but doesn't contain
+  "Klarna". A prompt rule didn't fix it. Fix: a deterministic check that `name` must appear
+  inside its own quote (`value_not_in_quote`). Other fields can't be checked like this
+  (e.g. `customer_type=b2b` from a Swedish quote). That "wrong despite verified" risk is
+  what the M6 eval measures.
+- **Temperature 0 isn't deterministic.** The same cached input gave different drops
+  across runs (2 vs. 6 on Stripe, and Klarna's name kept in one run, dropped in the
+  next). `extract_temperature` is a setting (default 0; `none` for models that reject the
+  parameter, since an empty env value crashed settings parsing). For the M6 eval this means
+  cached pages aren't enough for reproducible numbers. Either cache the LLM output per
+  fixture, or run each company several times and report the spread.
+- **Semantic slips the verifier can't see.** In one run Stripe's `pricing_change` signal
+  was just "has pay-as-you-go pricing", and the prompt now defines `pricing_change` more
+  strictly. Old blog posts (2023–2024) come back as signals because nothing checks dates;
+  recency matters for scoring (M3). One run returned `one_liner` in Swedish despite the
+  "values in English" rule.
+- **Locale again.** Stripe's quotes are mostly Swedish (`/se/` pages). Verification works
+  on them unchanged, since NFKC + casefold handle å/ä/ö.
+- **Cost.** About 8.8k input tokens for 4 Stripe pages, 1.4k for Klarna's single page:
+  $0.005 and $0.001 per company, 5–19 s per call.
+- **The OpenAI SDK logs through an `httpx2` logger**, not `httpx`. It's silenced in the CLI
+  along with `httpx` and `openai`.
+
+### M2 follow-ups (after the first real runs)
+
+- **`Accept-Language: en-US,en;q=0.9` on every fetch.** Stripe now serves its English
+  `/en-se/` pages; Klarna ignores the header and stays Swedish. The page cache is keyed by
+  URL only, so pages cached before this change stay Swedish until the 7-day TTL runs out
+  or `data/cache/` is deleted.
+- **Repair step.** Fields that fail verification are sent back once with the reason
+  ("the quote does not appear word for word on that page") and the earlier answer. The
+  model gives an exact quote or null, and the answer is verified again with the same strict
+  check. In 3 real runs it recovered 1–3 of 3–5 failed Stripe fields per run, and
+  Klarna's `name`. The cost is about +50% (one extra call with the same pages), only when
+  something failed. `EXTRACT_REPAIR=false` turns it off, so M6 can measure what it's worth.
+  Each result keeps `first_dropped` (the unsupported-claim rate of the first answer),
+  `repaired` and the final `dropped`.
+- **The repair loophole: the model changed the claim to pass the check.** Stripe's
+  `public_pricing=yes` failed the new price check, and the repair answered `no` with a quote
+  that had no price in it. Only `yes` is price-checked, so a dropped field would have come
+  back *wrong*. Fix: for enum fields, a repair that changes the value is rejected. The repair
+  may fix the proof, not the claim. This happened again in the next real run and was
+  rejected. The same trick is possible in the first answer, where nothing can stop it
+  deterministically; that's "wrong despite verified" for M6.
+- **Price check: `public_pricing=yes` needs a quote that looks like a price** (a digit +
+  currency, or a percentage fee). First version missed "1.05kr", because `\b` doesn't fire
+  between a digit and a letter. Stripe's real prices sit alone on lines ("1.05kr",
+  "US$0.03"), and the model never quotes those short lines, so Stripe's `public_pricing`
+  ends up unknown. That's the honest outcome, but a miss.
+- **The name check is a substring check.** Klarna's name was repaired with a quote
+  containing "Klarnakortet" ("the Klarna card"). That's acceptable here, but a short name
+  could match inside an unrelated word.
+- **Prompt caching gave 0 cached tokens** on almost every repair call, even though the
+  repair prompt starts with exactly the same system prompt + pages (tested). OpenAI's
+  caching is best-effort, so the cost estimate assumes no cache.
+- **Still open:** Stripe's `pricing_change` signal is still "has pay-as-you-go pricing" in
+  most runs, despite the stricter definition. That's a semantic error the verifier can't see.
+
+### Deferred to later milestones (decided 2026-12-03)
+
+- **M3:** give each signal a date found by code (nearest date line before the quote on the
+  page, English + Swedish month names, ISO), filled by code, not the LLM. Only count
+  recent signals (e.g. 12 months) in the score.
+- **M6:** cache LLM responses (model + prompt hash + schema) so eval runs replay exactly;
+  run each company ~3 times once and report how stable the results are. Decide with numbers
+  whether to accept "..."-split quotes (each part ≥ ~20 chars, same page, in order, close
+  together) and whether "wrong despite verified" is high enough to need an LLM judge.
+  Compare `EXTRACT_REPAIR=true/false`.
+- **Fetch keywords** (`business`, `foretag`, `vad-ar`) for B2C-looking homepages like
+  Klarna's: not done, since the list comes from PLAN.md §5.1. Revisit when building the eval set.
