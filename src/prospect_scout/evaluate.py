@@ -39,12 +39,18 @@ from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.llm import LLMClient, LLMError, ParseResult, Usage
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel
 from prospect_scout.score import score
-from prospect_scout.verify import EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, normalize
+from prospect_scout.verify import EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, find_quote, normalize
 
 log = logging.getLogger(__name__)
 
 EVAL_DIR = ROOT / "data" / "eval"
 LABELS_PATH = EVAL_DIR / "labels.yaml"
+# Labelled sets: name -> (labels file, results file stem). The holdout set was labelled before
+# any run on it and is never used to tune prompts or checks.
+EVAL_SETS = {
+    "main": (LABELS_PATH, "eval"),
+    "holdout": (EVAL_DIR / "labels_holdout.yaml", "eval_holdout"),
+}
 PAGES_DIR = EVAL_DIR / "pages"
 LLM_CACHE_DIR = EVAL_DIR / "llm_cache"
 
@@ -307,11 +313,11 @@ def _claims(profile: CompanyProfile) -> int:
 def date_sides(page_text: str, quote: str) -> dict:
     """The dates around a signal quote: inside it, the nearest before and the nearest after
     (within dates.WINDOW chars). Used to check the "closest date on either side" rule."""
-    text, q = normalize(page_text), normalize(quote)
-    start = text.find(q)
-    if start < 0:
+    text = normalize(page_text)
+    span = find_quote(normalize(quote), text)  # also finds quotes shortened with "..."
+    if span is None:
         return {}
-    end = start + len(q)
+    start, end = span
     inside = before = after = None
     for s, e, day in find_dates(text):
         if e <= start and start - e <= WINDOW:
@@ -603,13 +609,14 @@ def _pct(x: float | None) -> str:
 
 def render_markdown(
     runs: list[Run], drafts: list[DraftSample], ratings: list[dict], labels: LabelSet, settings: Settings, samples: int,
+    title: str = "Evaluation results",
 ) -> str:
     """results/eval.md: the main table first, then the detail behind each number."""
     by_domain = {l.domain: l for l in labels.companies}
     companies = sorted({r.domain for r in runs})
     L: list[str] = []
     L += [
-        "# Evaluation results",
+        f"# {title}",
         "",
         f"{len(companies)} hand-labelled companies x {samples} samples, model `{settings.extract_model}` "
         f"(temperature {settings.extract_temperature}), pages fetched {labels.as_of.isoformat()}, "

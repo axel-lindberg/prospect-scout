@@ -156,6 +156,8 @@ def test_date_sides():
     sides = date_sides(text, "We raised money today.")
     assert sides["before"] == "2026-03-03" and sides["after"] == "2026-05-01" and sides["inside"] is None
     assert date_sides(text, "not there") == {}
+    split = date_sides(text, "We raised money today. ... Post two 1 May 2026 New plans.")
+    assert split["inside"] == "2026-05-01" and split["before"] == "2026-03-03"
 
 
 # ------------------------------------------------------------------------------- run_company

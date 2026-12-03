@@ -6,7 +6,10 @@
     python scripts/eval.py --samples 1 --only stripe.com
     python scripts/eval.py --offline --prune   # also delete recorded answers the eval no longer uses
 
-Writes results/eval.md, results/eval_runs.json and results/draft_ratings.csv (hand ratings kept).
+    python scripts/eval.py --set holdout       # only the holdout set (smaller companies, never used for tuning)
+
+Writes results/eval.md + eval_runs.json (main set), results/eval_holdout.md + eval_holdout_runs.json
+and results/draft_ratings.csv (main set only; hand ratings kept).
 """
 
 import argparse
@@ -25,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run with
 
 from prospect_scout.config import ROOT, get_settings, load_icp  # noqa: E402
 from prospect_scout.evaluate import (  # noqa: E402
-    CSV_COLUMNS, LLM_CACHE_DIR, PAGES_DIR, evaluate, fixture_path, load_labels, merge_ratings, render_markdown,
+    CSV_COLUMNS, EVAL_SETS, LLM_CACHE_DIR, PAGES_DIR, evaluate, fixture_path, load_labels, merge_ratings, render_markdown,
     prune_cache, runs_json, save_fixture,
 )
 from prospect_scout.fetch import fetch_domains  # noqa: E402
@@ -66,15 +69,48 @@ def write_ratings(path: Path, rows: list[dict]) -> None:
         w.writerows(rows)
 
 
+TITLES = {"main": "Evaluation results", "holdout": "Evaluation results: holdout set (smaller companies, not used for tuning)"}
+
+
+async def run_set(name: str, args, settings, icp, inner) -> list:
+    """Run one labelled set and write its report. Drafts (for hand ratings) only for the main set."""
+    labels_path, stem = EVAL_SETS[name]
+    labels = load_labels(labels_path)
+    if args.only:
+        labels.companies = [c for c in labels.companies if c.domain in args.only]
+    with_drafts = name == "main" and not args.no_drafts
+    runs, drafts = await evaluate(labels, settings, icp, inner, samples=args.samples, with_drafts=with_drafts)
+    RESULTS.mkdir(exist_ok=True)
+    written = [f"results/{stem}.md", f"results/{stem}_runs.json"]
+    ratings: list[dict] = []
+    if name == "main":
+        ratings_path = RESULTS / "draft_ratings.csv"
+        ratings = read_ratings(ratings_path)
+        if drafts:
+            ratings = merge_ratings(drafts, ratings)
+            write_ratings(ratings_path, ratings)
+            written.append("results/draft_ratings.csv")
+    md = render_markdown(runs, drafts, ratings, labels, settings, args.samples, TITLES[name])
+    (RESULTS / f"{stem}.md").write_text(md, encoding="utf-8")
+    (RESULTS / f"{stem}_runs.json").write_text(
+        json.dumps(runs_json(runs), indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8"
+    )
+    failed = [r for r in runs if r.error]
+    print(f"{name}: {len(runs)} runs, {len(failed)} failed; wrote {', '.join(written)}")
+    for r in failed[:10]:
+        print(f"  {r.domain} {r.variant} sample {r.sample}: {r.error}")
+    return runs
+
+
 async def run_eval(args, settings) -> int:
+    names = list(EVAL_SETS) if args.set == "all" else [args.set]
     try:
-        labels = load_labels()
         icp = load_icp()
+        for n in names:
+            load_labels(EVAL_SETS[n][0])  # fail on bad labels before spending tokens
     except (OSError, yaml.YAMLError, ValidationError) as e:
         print(f"error: bad labels or icp.yaml: {e}", file=sys.stderr)
         return 2
-    if args.only:
-        labels.companies = [c for c in labels.companies if c.domain in args.only]
     inner = None
     if not args.offline:
         try:
@@ -82,33 +118,24 @@ async def run_eval(args, settings) -> int:
         except MissingAPIKeyError:
             print("no OPENAI_API_KEY: replaying recorded answers only (like --offline)", file=sys.stderr)
     try:
-        runs, drafts = await evaluate(labels, settings, icp, inner, samples=args.samples, with_drafts=not args.no_drafts)
+        runs = [r for n in names for r in await run_set(n, args, settings, icp, inner)]
     finally:
         if inner:
             await inner.aclose()
-    RESULTS.mkdir(exist_ok=True)
-    ratings_path = RESULTS / "draft_ratings.csv"
-    ratings = read_ratings(ratings_path)
-    if drafts:
-        ratings = merge_ratings(drafts, ratings)
-        write_ratings(ratings_path, ratings)
-    (RESULTS / "eval.md").write_text(render_markdown(runs, drafts, ratings, labels, settings, args.samples), encoding="utf-8")
-    (RESULTS / "eval_runs.json").write_text(json.dumps(runs_json(runs), indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
-    failed = [r for r in runs if r.error]
-    print(f"{len(runs)} runs, {len(failed)} failed; wrote results/eval.md, results/eval_runs.json, results/draft_ratings.csv")
+    failed = any(r.error for r in runs)
     if args.prune:
-        if failed or args.only or args.no_drafts:
-            print("not pruning: --prune needs a full run (no --only, no --no-drafts) with no failed runs", file=sys.stderr)
+        if failed or args.only or args.no_drafts or args.set != "all":
+            print("not pruning: --prune needs a full run of every set (--set all, no --only, no --no-drafts) "
+                  "with no failed runs", file=sys.stderr)
         else:
             print(f"pruned {len(prune_cache())} unused recorded answer(s) from {LLM_CACHE_DIR.relative_to(ROOT)}")
-    for r in failed[:10]:
-        print(f"  {r.domain} {r.variant} sample {r.sample}: {r.error}")
     return 1 if failed else 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the evaluation set.")
     parser.add_argument("--fetch", action="store_true", help="fetch labelled domains that have no fixture yet")
+    parser.add_argument("--set", choices=["all", *EVAL_SETS], default="all", help="which labelled set (default: all)")
     parser.add_argument("--offline", action="store_true", help="replay recorded LLM answers only; a missing one is an error")
     parser.add_argument("--samples", type=int, default=3, help="runs per company (default 3)")
     parser.add_argument("--only", nargs="+", help="only these domains")
@@ -122,7 +149,7 @@ def main() -> int:
     settings = get_settings()
     if args.fetch:
         try:
-            domains = [c.domain for c in load_labels().companies]
+            domains = [c.domain for path, _ in EVAL_SETS.values() for c in load_labels(path).companies]
         except (OSError, yaml.YAMLError, ValidationError) as e:
             print(f"error: bad labels: {e}", file=sys.stderr)
             return 2
