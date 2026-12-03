@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     slack_webhook_url: str | None = None
     webhook_secret: str | None = None
 
-    user_agent: str = "prospect-scout (+https://github.com/your-user/prospect-scout)"
+    user_agent: str = "prospect-scout (+https://github.com/axel-lindberg/prospect-scout)"
     db_path: Path = ROOT / "data" / "cache" / "prospect_scout.db"
     cache_ttl_days: int = 7
     fetch_timeout_s: float = 10.0
