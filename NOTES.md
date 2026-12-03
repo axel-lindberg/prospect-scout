@@ -268,3 +268,110 @@ One real gap and two bookkeeping fixes:
   matched fact's verified value, so the M5 note shows the exact verified text.
 - **A failed retry call wasn't counted** in `llm_calls` or `latency_s`. It is now.
 - Still known: two facts with the same value → `fact_field` names the first.
+
+## M5: HubSpot
+
+- **Search alone can't prevent duplicates.** HubSpot's CRM search is served from an index that
+  can lag behind writes, so a company created a few seconds ago may not show up yet, and a quick
+  second run would create a duplicate. (I couldn't find this stated on the search reference page,
+  so it's built on the assumption; the real double run below tests it.) Fix: a local SQLite table
+  `hubspot_companies` (domain → company id), in the same database as the page cache. Lookup order:
+  remembered id (checked with a GET; a 404 means it was deleted, so forget it) → search on
+  `domain` (also `www.` + domain) → create. The fake HubSpot in the tests has a `search_lag` mode,
+  and one test shows that without the local table the double run *does* duplicate.
+- **Retrying a create can duplicate too.** A 5xx or timeout on `POST /companies` may come after
+  the company was created. So creates (company and note) are retried only on 429, which HubSpot
+  rejects without processing. Searches, GETs and PATCHes are retried on 429/5xx/network errors
+  (1 s, 2 s, 4 s, or `Retry-After`). Every failure carries the request id
+  (`X-HubSpot-Correlation-Id` header, else `correlationId` in the error body).
+- **Several companies with the same domain** (made by people before us): use the oldest, log a
+  warning, and create nothing. We never merge or delete records.
+- **An update changes only `ps_*` properties.** `name` and `domain` are set only when we create
+  the company, since a rep may have edited them.
+- **One note per run.** A second run updates the company and adds a new dated note, so the
+  history of drafts stays visible. "One company with a note" holds; the notes are not duplicates
+  of each other (drafts and facts change between runs because extraction isn't deterministic).
+  The note has the email draft (or why there is none), the fit reasons, every verified fact with
+  its quote and source link, the fields that ended up unknown, the pages used and the cost. HTML
+  is escaped, since quotes come from the web.
+- **Companies are synced one at a time**, after all research is done. Two concurrent syncs of the
+  same new domain could both miss and both create. A failed sync gives exit code 1 and keeps the
+  rest of the report.
+- **Writes to HubSpot are opt-in** (`--hubspot`). Without `HUBSPOT_TOKEN` the CLI stops with
+  exit code 2 *before* any LLM call, so no tokens are spent on a run that can't be saved.
+- **`setup_hubspot.py` is idempotent.** GET first; 404 → create; otherwise PATCH only labels,
+  options, group or description that differ. A `ps_*` property that exists with another *type* is an
+  error. Converting it could break existing values, so a person has to decide.
+- **Docs gaps.** HubSpot's scopes page lists `crm.objects.companies.read/write` and
+  `crm.schemas.companies.read/write`, but no notes scope. Note → company association type is
+  `190` (HUBSPOT_DEFINED). In the real run, the four company scopes were enough to create and
+  associate notes.
+- **Real run, 2026-12-03 (the M5 "done when").** `setup_hubspot.py` created the group and 5
+  properties; a second run reported all "up to date". `run.py --hubspot stripe.com` twice: the first
+  run created company 476519399636 and a note, the second updated the same id and added a second note. A
+  search on `domain` afterwards returns exactly one company with both notes associated (checked
+  through the API, not only our own output). The second run found the company through the local id,
+  so this run doesn't show whether search alone would have caught it in time.
+- **HubSpot rewrites what it stores.** `ps_last_run` sent as `...T21:00:28.000Z` comes back as
+  `...T21:00:28Z`, and the note's `&ldquo;`/`&rdquo;` come back as literal “ ” characters.
+  Harmless, but a "did anything change?" check must not compare raw strings.
+- **Still non-deterministic upstream:** the two runs on the same cached pages gave confidence high
+  and then medium (one core field dropped in the second), so the note history shows facts changing
+  between runs. That's the M6 stability question again, now visible to a rep.
+
+### M5 code review fixes
+
+- **A just-deleted company could fail the sync.** The search index lags for deletes too, so search
+  can return a company that is gone; the PATCH then got a 404 and the domain failed. Now a 404 on
+  the update means "deleted": forget the id and create (searching again would return the same
+  stale id). The fake HubSpot has a `stale` list to test this.
+- **`--no-draft` (or a failed draft) overwrote the LLM-written `ps_reason`** with a line written by
+  code. Fixed, then fixed again in the second review (below).
+- **A note over the 65,536-char limit was cut mid-HTML.** Now whole facts are left out from the end
+  ("N more fact(s) left out"), so the HTML stays valid.
+- **A SQLite error opening the local id table crashed the run after the tokens were spent**, with no
+  report printed. It's now a per-domain `hubspot failed` (exit 1), and the reports print.
+- **Setup creates were retried on 5xx**, so a create that worked but answered 502 would come back as
+  a 409 error. Creates in `setup_hubspot.py` now follow the same rule as company and note creates:
+  retry only on 429. Running the script again is the recovery, since it is idempotent.
+
+### M5 second code review
+
+- **A kept `ps_reason` could contradict the new tier.** The first fix kept the old reason on every
+  run without a draft, so a company re-scored from A to C still said "Tier A ...". Now the lookup
+  reads the current `ps_tier` and `ps_fit_score`: the old reason is kept only if both are unchanged
+  (scores compared as numbers, since HubSpot may return "85.0"); otherwise the code-written line
+  replaces it.
+- **Shortening a long note removed facts before the tail.** When the page list was the problem,
+  every fact was dropped first. Now the tail (unknown fields, pages, cost) goes first, then whole
+  facts from the end, and the tail comes back if there's room once the facts fit.
+- **A remembered id was trusted after its domain changed.** If a rep changes the domain or merges
+  the record, the next run wrote onto it. Now the remembered company must still have this domain
+  (ignoring case and `www.`), otherwise search runs again.
+- **Search now sorts by `createdate` ascending**, so "the oldest wins" holds even with more than
+  10 duplicates, and the warning gives the full `total`. Checked live: HubSpot accepts the sort and
+  returns the Stripe company from the double run.
+- **An `OSError` opening the local database** (e.g. a read-only directory) still crashed the run;
+  now caught like `sqlite3.Error`. The HubSpot client is closed even if closing the LLM client fails.
+
+### M5 third code review
+
+- **A flagged reason line reached `ps_reason`.** The note marks a draft NEEDS REVIEW, but the CRM
+  property has no such warning, so a reason line with a made-up number ("Grew 300%") went
+  straight into the field reps read, and a blank one cleared it. Now `ps_reason` takes the LLM's
+  line only if it is non-blank and no draft check flagged `reason_line`; otherwise the
+  code-written line (tier, score, reasons). A body-only problem doesn't block a good reason line.
+- **Domain spellings broke the remembered id.** A rep's "https://www.Stripe.com/" or
+  "stripe.com." failed the domain check, so the id was forgotten, and the EQ search can't find
+  those spellings either: a duplicate. The check now uses `fetch.normalize_domain`, the same rule
+  as for fetched domains. Search itself still matches only `x` and `www.x` exactly. A company
+  whose HubSpot domain is spelled another way, and that we never created, would still be
+  duplicated on the first run. Rare, and fixable only by paging through companies, which is too
+  expensive.
+- **A failed note lost the company id.** The company was saved but the report showed only an
+  error, and since note creates aren't retried after a 5xx, the note may exist anyway. Now
+  `NoteError` keeps the company id, the CLI prints it ("note -") and says to check before
+  re-running.
+- **Small ones:** `--fetch-only --hubspot` is rejected instead of silently skipping HubSpot; clients
+  are closed with an `AsyncExitStack`, so a failing `make_llm` can't leak the HubSpot client; and
+  `CompanyIds` closes its connection if creating the table fails.

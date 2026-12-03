@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from fakes import FakeLLM
+from fakes import FakeHubSpot, FakeLLM
 from prospect_scout.fetch import FetchResult, Page
+from prospect_scout.hubspot import HubSpotClient
 from prospect_scout.llm import LLMError
 from prospect_scout.schemas import DraftResponse, Evidence, ExtractedProfile
 
@@ -76,3 +77,124 @@ def test_a_crash_in_the_draft_step_keeps_the_report(cli, settings, monkeypatch, 
     out = capsys.readouterr().out
     assert "draft failed: ValueError: bad number" in out
     assert "tier A" in out  # profile and fit are still printed
+
+
+# ------------------------------------------------------------------------- --hubspot (M5)
+
+GOOD = DraftResponse(
+    reason_line="B2B analytics software.", subject="A question about pricing",
+    body="Hi,\n\nAcme sells analytics software to businesses. Open to a chat about pricing?",
+    fact_used="Analytics software",
+)
+
+
+async def no_sleep(s):
+    pass
+
+
+def run_hubspot(cli, settings, monkeypatch, server, responses) -> int:
+    llm = FakeLLM(responses)
+    monkeypatch.setattr(cli, "make_llm", lambda s: llm)
+    monkeypatch.setattr(cli, "make_hubspot", lambda s: HubSpotClient("t", server.client(), sleep=no_sleep))
+    return asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True))
+
+
+def test_hubspot_twice_leaves_one_company_with_notes(cli, settings, monkeypatch, capsys):
+    server = FakeHubSpot(search_lag=True)  # the second run can't rely on search
+    assert run_hubspot(cli, settings, monkeypatch, server, [b2b_software(), GOOD]) == 0
+    assert "created company" in capsys.readouterr().out
+    assert run_hubspot(cli, settings, monkeypatch, server, [b2b_software(), GOOD]) == 0
+    assert "updated company" in capsys.readouterr().out
+    (cid,) = server.companies
+    assert server.companies[cid]["ps_tier"] == "A"
+    assert server.companies[cid]["ps_reason"] == "B2B analytics software."
+    notes = server.notes_for(cid)
+    assert len(notes) == 2
+    assert "Subject: A question about pricing" in notes[0]["properties"]["hs_note_body"]
+
+
+def test_hubspot_failure_exits_1_and_keeps_the_report(cli, settings, monkeypatch, capsys):
+    server = FakeHubSpot()
+    server.fail["POST /crm/v3/objects/companies/search"] = [401]
+    assert run_hubspot(cli, settings, monkeypatch, server, [b2b_software(), GOOD]) == 1
+    out = capsys.readouterr().out
+    assert "hubspot failed: POST /crm/v3/objects/companies/search: HTTP 401" in out
+    assert "1 HubSpot sync(s) failed" in out
+    assert "passed checks" in out
+
+
+def test_hubspot_without_draft_uses_a_code_reason_line(cli, settings, monkeypatch, capsys):
+    server = FakeHubSpot()
+    llm = FakeLLM([b2b_software()])
+    monkeypatch.setattr(cli, "make_llm", lambda s: llm)
+    monkeypatch.setattr(cli, "make_hubspot", lambda s: HubSpotClient("t", server.client(), sleep=no_sleep))
+    assert asyncio.run(cli.run_full(["acme.example"], settings, False, with_draft=False, to_hubspot=True)) == 0
+    (props,) = server.companies.values()
+    assert props["ps_reason"].startswith("Tier A (")
+    (note,) = server.notes.values()
+    assert "No email draft</b> (not run)" in note["properties"]["hs_note_body"]
+
+
+def test_hubspot_without_token_exits_2_before_any_llm_call(cli, settings, monkeypatch, capsys):
+    llm = FakeLLM([])
+    monkeypatch.setattr(cli, "make_llm", lambda s: llm)
+    assert asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True)) == 2
+    assert "HUBSPOT_TOKEN is not set" in capsys.readouterr().err
+    assert llm.calls == []
+
+
+def test_hubspot_local_db_error_keeps_the_report(cli, settings, monkeypatch, capsys):
+    import sqlite3
+
+    def broken(path):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(cli, "CompanyIds", broken)
+    assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
+    out = capsys.readouterr().out
+    assert "hubspot failed: local id database: database is locked" in out
+    assert "passed checks" in out
+
+
+def test_hubspot_local_db_os_error_keeps_the_report(cli, settings, monkeypatch, capsys):
+    def broken(path):
+        raise PermissionError("read-only directory")
+
+    monkeypatch.setattr(cli, "CompanyIds", broken)
+    assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
+    assert "hubspot failed: local id database: read-only directory" in capsys.readouterr().out
+
+
+def test_note_failure_prints_the_company_id(cli, settings, monkeypatch, capsys):
+    server = FakeHubSpot()
+    server.fail["POST /crm/v3/objects/notes"] = [500]
+    assert run_hubspot(cli, settings, monkeypatch, server, [b2b_software(), GOOD]) == 1
+    out = capsys.readouterr().out
+    (cid,) = server.companies
+    assert f"created company {cid}, note -" in out
+    assert "the note failed (it may exist anyway)" in out
+
+
+def test_fetch_only_with_hubspot_is_rejected(cli, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["run.py", "--fetch-only", "--hubspot", "acme.example"])
+    with pytest.raises(SystemExit) as e:
+        cli.main()
+    assert e.value.code == 2
+    assert "can't be combined with --fetch-only" in capsys.readouterr().err
+
+
+def test_clients_are_closed_when_make_llm_fails(cli, settings, monkeypatch):
+    closed = []
+
+    class Hub:
+        async def aclose(self):
+            closed.append("hubspot")
+
+    def bad_llm(s):
+        raise ValueError("bad setting")
+
+    monkeypatch.setattr(cli, "make_hubspot", lambda s: Hub())
+    monkeypatch.setattr(cli, "make_llm", bad_llm)
+    with pytest.raises(ValueError):
+        asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True))
+    assert closed == ["hubspot"]

@@ -3,13 +3,16 @@
     python scripts/run.py stripe.com klarna.com             # fetch -> extract -> verify -> score -> draft
     python scripts/run.py --no-draft stripe.com             # stop after the score (no draft LLM call)
     python scripts/run.py --json stripe.com                 # same, as JSON
+    python scripts/run.py --hubspot stripe.com              # also upsert the company + a note in HubSpot
     python scripts/run.py --fetch-only stripe.com klarna.com
 """
 
 import argparse
 import asyncio
+import contextlib
 import json
 import logging
+import sqlite3
 import sys
 import textwrap
 from dataclasses import dataclass
@@ -24,6 +27,9 @@ from prospect_scout.config import ICP, Settings, get_settings, load_icp  # noqa:
 from prospect_scout.draft import Drafting, draft  # noqa: E402
 from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
+from prospect_scout.hubspot import (  # noqa: E402
+    CompanyIds, HubSpotClient, HubSpotError, MissingTokenError, NoteError, SyncResult, make_hubspot, sync_company,
+)
 from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, Usage, make_llm  # noqa: E402
 from prospect_scout.schemas import FitResult  # noqa: E402
 from prospect_scout.score import score  # noqa: E402
@@ -38,6 +44,8 @@ class DomainReport:
     drafting: Drafting | None = None
     error: str | None = None  # fetch/extract failed: no profile
     draft_error: str | None = None  # the draft call failed: profile and fit are still valid
+    hubspot: SyncResult | None = None
+    hubspot_error: str | None = None
 
     @property
     def cost_usd(self) -> float:
@@ -75,6 +83,27 @@ async def research(
     return list(await asyncio.gather(*(one(f) for f in fetched)))
 
 
+async def sync_hubspot(reports: list[DomainReport], client: HubSpotClient, ids: CompanyIds) -> None:
+    """Upsert each researched company and attach a note. One domain at a time, so the same
+    domain twice in a batch updates the company made a moment before instead of creating another."""
+    for r in reports:
+        if not r.ok:
+            continue  # nothing verified to log
+        try:
+            r.hubspot = await sync_company(
+                client, ids, r.result.profile, r.fit, r.drafting, r.draft_error,
+                r.result.dropped_fields, r.cost_usd,
+            )
+        except NoteError as e:  # keep the company id: the rep can find it, and check for the note
+            r.hubspot = SyncResult(e.company_id, e.created, None)
+            r.hubspot_error = f"hubspot failed: {e}"
+        except HubSpotError as e:
+            r.hubspot_error = f"hubspot failed: {e}"
+        except Exception as e:  # keep the other domains' reports
+            logging.getLogger("run").exception("%s: hubspot sync crashed", r.fetch.domain)
+            r.hubspot_error = f"hubspot failed: {type(e).__name__}: {e}"
+
+
 def _short(s: str, n: int = 90) -> str:
     s = " ".join(s.split())
     return s if len(s) <= n else s[: n - 1] + "…"
@@ -105,6 +134,11 @@ def print_report(r: DomainReport) -> None:
     print(f"  {'fit':<15} tier {fit.tier}, score {fit.score}/100, {fit.confidence} confidence")
     print(textwrap.fill(", ".join(fit.reasons), 100, initial_indent=f"  {'reasons':<15} ", subsequent_indent=" " * 18))
     print_draft(r)
+    if r.hubspot:
+        h = r.hubspot
+        print(f"  {'hubspot':<15} {'created' if h.created else 'updated'} company {h.company_id}, note {h.note_id or '-'}")
+    if r.hubspot_error:
+        print(f"  {'hubspot':<15} {r.hubspot_error}")
     _print_usage("usage", res.model, res.llm_calls, res.usage, res.cost_usd, res.latency_s)
     if r.drafting and r.drafting.llm_calls:
         d = r.drafting
@@ -173,6 +207,9 @@ def report_json(r: DomainReport) -> dict:
                 "latency_s": round(d.latency_s, 3),
             }
         out["total_cost_usd"] = r.cost_usd
+        out["hubspot_company_id"] = r.hubspot.company_id if r.hubspot else None
+        out["hubspot"] = vars(r.hubspot) if r.hubspot else None
+        out["hubspot_error"] = r.hubspot_error
     return out
 
 
@@ -183,21 +220,42 @@ def print_fetch(results: list[FetchResult]) -> None:
             print(f"  {p.url:<60} {p.chars:>6} chars  {'cache' if p.from_cache else 'net'}")
 
 
-async def run_full(domains: list[str], settings: Settings, as_json: bool, with_draft: bool = True) -> int:
+async def run_full(
+    domains: list[str], settings: Settings, as_json: bool, with_draft: bool = True, to_hubspot: bool = False
+) -> int:
     try:
         icp = load_icp()  # fail on a bad icp.yaml before spending tokens
     except (OSError, yaml.YAMLError, ValidationError) as e:
         print(f"error: invalid config/icp.yaml: {e}", file=sys.stderr)
         return 2
-    try:
-        llm = make_llm(settings)
-    except MissingAPIKeyError as e:
-        print(f"error: {e}. Use --fetch-only to run without it.", file=sys.stderr)
-        return 2
-    try:
+    async with contextlib.AsyncExitStack() as stack:  # closes every client made, whatever fails
+        hubspot = None
+        if to_hubspot:
+            try:
+                hubspot = make_hubspot(settings)  # before spending tokens
+            except MissingTokenError as e:
+                print(f"error: {e}. Run without --hubspot to skip HubSpot.", file=sys.stderr)
+                return 2
+            stack.push_async_callback(hubspot.aclose)
+        try:
+            llm = make_llm(settings)
+        except MissingAPIKeyError as e:
+            print(f"error: {e}. Use --fetch-only to run without it.", file=sys.stderr)
+            return 2
+        stack.push_async_callback(llm.aclose)
         reports = await research(domains, settings, llm, icp, with_draft)
-    finally:
-        await llm.aclose()
+        if hubspot:
+            try:
+                ids = CompanyIds(settings.db_path)
+            except (sqlite3.Error, OSError) as e:  # keep the reports the tokens paid for
+                for r in reports:
+                    if r.ok:
+                        r.hubspot_error = f"hubspot failed: local id database: {e}"
+            else:
+                try:
+                    await sync_hubspot(reports, hubspot, ids)
+                finally:
+                    ids.close()
     if as_json:
         print(json.dumps([report_json(r) for r in reports], indent=2, ensure_ascii=False))
     else:
@@ -205,9 +263,11 @@ async def run_full(domains: list[str], settings: Settings, as_json: bool, with_d
             print_report(r)
         total = sum(r.cost_usd for r in reports)
         failed_drafts = sum(r.draft_error is not None for r in reports)
+        failed_hubspot = sum(r.hubspot_error is not None for r in reports)
         drafts = f", {failed_drafts} draft(s) failed" if failed_drafts else ""
+        drafts += f", {failed_hubspot} HubSpot sync(s) failed" if failed_hubspot else ""
         print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok{drafts}, total ${total:.4f}")
-    return 0 if all(r.ok and r.draft_error is None for r in reports) else 1
+    return 0 if all(r.ok and r.draft_error is None and r.hubspot_error is None for r in reports) else 1
 
 
 def main() -> int:
@@ -216,8 +276,11 @@ def main() -> int:
     parser.add_argument("--fetch-only", action="store_true", help="only fetch pages and print what was found")
     parser.add_argument("--json", action="store_true", help="print verified profiles as JSON")
     parser.add_argument("--no-draft", action="store_true", help="stop after the score: no reason line or email")
+    parser.add_argument("--hubspot", action="store_true", help="upsert each company in HubSpot and attach a note")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every dropped field to stderr")
     args = parser.parse_args()
+    if args.fetch_only and args.hubspot:
+        parser.error("--hubspot needs the full run; it can't be combined with --fetch-only")
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     for noisy in ("httpx", "httpx2", "openai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
@@ -227,7 +290,7 @@ def main() -> int:
         results = asyncio.run(fetch_domains(args.domains, settings))
         print_fetch(results)
         return 0 if all(r.status == "ok" for r in results) else 1
-    return asyncio.run(run_full(args.domains, settings, args.json, not args.no_draft))
+    return asyncio.run(run_full(args.domains, settings, args.json, not args.no_draft, args.hubspot))
 
 
 if __name__ == "__main__":

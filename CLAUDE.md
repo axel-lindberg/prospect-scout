@@ -41,6 +41,8 @@ cp .env.example .env          # then fill in OPENAI_API_KEY
 # run
 python scripts/run.py --fetch-only stripe.com klarna.com   # fetch only, no key needed
 python scripts/run.py stripe.com                          # fetch -> extract -> verify -> score -> draft (add --json, -v, --no-draft)
+python scripts/setup_hubspot.py                          # once: create ps_* company properties (needs HUBSPOT_TOKEN)
+python scripts/run.py --hubspot stripe.com                # ... -> upsert company + note in HubSpot
 
 # test (offline)
 pytest
