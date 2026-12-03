@@ -28,6 +28,17 @@ class Settings(BaseSettings):
     extract_cached_input_usd_per_mtok: float = 0.10
     # After verify, send failed fields back once for an exact quote (or null), then verify again.
     extract_repair: bool = True
+    # Draft step (M4): reason line + first email, from verified facts only.
+    draft_temperature: float | None = 0.0
+    draft_input_usd_per_mtok: float = 0.40  # USD per 1M tokens for draft_model
+    draft_output_usd_per_mtok: float = 1.60
+    draft_cached_input_usd_per_mtok: float = 0.10
+    # Who the email is from. Kept generic; set your own in .env. The LLM may use only this
+    # and the verified facts, so any claim about the sender must be written here.
+    sender_description: str = (
+        "We build software that helps B2B software companies find out what their customers are "
+        "willing to pay, so they can set and test prices with data instead of guesses."
+    )
     hubspot_token: str | None = None
     slack_webhook_url: str | None = None
     webhook_secret: str | None = None
