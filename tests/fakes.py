@@ -1,0 +1,22 @@
+"""Fake clients for offline tests."""
+
+from dataclasses import dataclass, field
+
+from pydantic import BaseModel
+
+from prospect_scout.llm import ParseResult, Usage
+
+
+@dataclass
+class FakeLLM:
+    """Returns canned responses in order and records every call."""
+
+    responses: list[BaseModel]
+    usage: Usage = Usage(1000, 200)
+    calls: list[dict] = field(default_factory=list)
+
+    async def parse(self, *, system, user, schema, model):
+        self.calls.append({"system": system, "user": user, "schema": schema, "model": model})
+        parsed = self.responses[len(self.calls) - 1]
+        assert isinstance(parsed, schema), f"fake response {type(parsed).__name__} is not a {schema.__name__}"
+        return ParseResult(parsed, self.usage)

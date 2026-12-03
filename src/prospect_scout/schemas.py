@@ -42,6 +42,19 @@ class Signal(BaseModel):
     evidence: Evidence
 
 
+class ExtractedProfile(BaseModel):
+    """What the LLM fills in: CompanyProfile without domain and pages_used, which code sets."""
+
+    name: Evidence
+    one_liner: Evidence
+    customer_type: Evidence
+    is_software: Evidence
+    pricing_model: Evidence
+    public_pricing: Evidence
+    markets: Evidence
+    signals: list[Signal]
+
+
 class CompanyProfile(BaseModel):
     domain: str
     name: Evidence

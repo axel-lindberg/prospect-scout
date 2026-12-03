@@ -5,10 +5,10 @@ import pytest
 from pydantic import BaseModel
 
 from prospect_scout.schemas import (
-    CompanyProfile, CustomerType, EmailDraft, Evidence, FitResult, PricingModel, RunResult, Signal,
+    CompanyProfile, CustomerType, EmailDraft, Evidence, ExtractedProfile, FitResult, PricingModel, RunResult, Signal,
 )
 
-MODELS = [Evidence, Signal, CompanyProfile, FitResult, EmailDraft, RunResult]
+MODELS = [Evidence, Signal, ExtractedProfile, CompanyProfile, FitResult, EmailDraft, RunResult]
 
 
 def _objects(schema: dict):
@@ -37,3 +37,7 @@ def test_enums_are_strings():
 def test_unknown_evidence_roundtrip():
     e = Evidence(value=None, source_url=None, quote=None)
     assert Evidence.model_validate_json(e.model_dump_json()) == e
+
+
+def test_extracted_profile_is_company_profile_minus_code_fields():
+    assert set(ExtractedProfile.model_fields) == set(CompanyProfile.model_fields) - {"domain", "pages_used"}
