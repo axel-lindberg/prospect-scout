@@ -58,23 +58,26 @@ def looks_like_price(text: str) -> bool:
     return bool(re.search(r"\d", text) and _CURRENCY.search(text)) or bool(_PERCENT_FEE.search(text))
 
 
-def _name_in_quote(value: str, quote: str) -> Reason | None:
-    return None if normalize(value) in quote else "value_not_in_quote"
+def _name_in_quote(value: str, readings: list[str]) -> Reason | None:
+    return None if any(normalize(value) in r for r in readings) else "value_not_in_quote"
 
 
-def _price_in_quote(value: str, quote: str) -> Reason | None:
+def _price_in_quote(value: str, readings: list[str]) -> Reason | None:
     """yes needs a price in its quote; no must not have one (its own proof contradicts it)."""
-    if value == "yes" and not looks_like_price(quote):
+    priced = any(looks_like_price(r) for r in readings)
+    if value == "yes" and not priced:
         return "no_price_in_quote"
-    if value == "no" and looks_like_price(quote):
+    if value == "no" and priced:
         return "price_in_quote"
     return None
 
 
 # Extra checks that the quote supports the value, not just that it is on the page.
-# Each gets the cleaned value and the normalized quote. Most fields can't be checked like
+# Each gets the cleaned value and the readings of the quote: the page text it matched, plus
+# the LLM's own copy when that has no wildcard (then it has the page's exact characters and
+# differs only in spacing; glued cells like "99 krPer" hide a currency word from a regex). Most fields can't be checked like
 # this (e.g. customer_type); the M6 eval measures how often those are wrong.
-QUOTE_CHECKS: dict[str, Callable[[str, str], Reason | None]] = {
+QUOTE_CHECKS: dict[str, Callable[[str, list[str]], Reason | None]] = {
     "name": _name_in_quote,
     "public_pricing": _price_in_quote,
 }
@@ -87,6 +90,9 @@ _CHAR_MAP = str.maketrans(
         **dict.fromkeys("“”„‟″", '"'),
         **dict.fromkeys("‐‑‒–—―−", "-"),
         **dict.fromkeys("​‌‍⁠﻿­", ""),
+        # Control characters (not tab/newline/CR) become one placeholder, before whitespace is
+        # collapsed: LLM output sometimes has one where the page has ·, ’ or an emoji.
+        **dict.fromkeys([*map(chr, range(0x00, 0x09)), "\x0b", "\x0c", *map(chr, range(0x0e, 0x20)), "\x7f"], "\x00"),
     }
 )
 _WS = re.compile(r"\s+")
@@ -119,7 +125,10 @@ def _url_key(url: str) -> str:
     whitespace and a trailing slash. fetch.py treats www.x and x as the same site, and the LLM
     often drops the "www." of a page it was shown."""
     s = url.strip()
-    parts = urlsplit(s if "://" in s else "//" + s)
+    try:
+        parts = urlsplit(s if "://" in s else "//" + s)
+    except ValueError:  # e.g. "https://[x.com/p": matches no page, so the field is unknown_url
+        return s
     host = (parts.hostname or "").removeprefix("www.")
     rest = parts.path + (f"?{parts.query}" if parts.query else "")
     return (host + rest).rstrip("/")
@@ -128,7 +137,8 @@ def _url_key(url: str) -> str:
 ELLIPSIS = re.compile(r"\s*\.\.\.\s*")  # "…" is "..." after NFKC
 # LLM output sometimes has a control character where the page has a non-ASCII one (·, ’, an
 # emoji). In a quote, each one matches exactly one character of the page.
-_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_CONTROL = "\x00"  # what normalize() makes of every control character
+MIN_LITERALS_PER_WILDCARD = 10  # so a quote of control characters proves nothing
 
 
 def _squeeze(text: str) -> tuple[str, list[int]]:
@@ -140,21 +150,27 @@ def _squeeze(text: str) -> tuple[str, list[int]]:
 
 def _search(part: str, squeezed: str, start: int) -> tuple[int, int] | None:
     part = part.replace(" ", "")
-    if _CONTROL.search(part):
-        pattern = "".join("." if _CONTROL.match(c) else re.escape(c) for c in part)
+    if wildcards := part.count(_CONTROL):
+        if len(part) - wildcards < MIN_LITERALS_PER_WILDCARD * wildcards:
+            return None
+        pattern = "".join("." if c == _CONTROL else re.escape(c) for c in part)
         m = re.compile(pattern, re.S).search(squeezed, start)
         return m.span() if m else None
     i = squeezed.find(part, start)
     return (i, i + len(part)) if i >= 0 and part else None
 
 
-def find_quote(quote: str, text: str) -> tuple[int, int] | None:
-    """(start, end) of a normalized quote in normalized page text, or None.
+def match_quote(quote: str, text: str) -> list[tuple[int, int]] | None:
+    """Where a normalized quote is in normalized page text: one (start, end) per excerpt, or None.
 
-    Spaces are ignored, and a control character matches any one character. The whole quote
-    is tried first. Otherwise it is split on "..." (an ellipsis at either end is ignored):
-    one excerpt must be found; several must each have >= MIN_SPLIT_PART chars and be found
-    in order, within MAX_SPLIT_SPAN chars from the start of the first to the end of the last."""
+    Spaces are ignored, and a control character matches any one character (at most one per
+    MIN_LITERALS_PER_WILDCARD other characters). The whole quote is tried first. Otherwise it
+    is split on "..." (an ellipsis at either end is ignored): one excerpt must be found;
+    several must each have >= MIN_SPLIT_PART chars and be found in order, within
+    MAX_SPLIT_SPAN chars from the start of the first to the end of the last.
+
+    Accepted risk: since spaces are ignored, "no table" matches "notable". Glued table cells
+    ("99 krPer månad") can't be told apart from that by text alone."""
     squeezed, pos = _squeeze(text)
 
     def span(s: int, e: int) -> tuple[int, int]:  # squeezed -> text positions
@@ -163,33 +179,40 @@ def find_quote(quote: str, text: str) -> tuple[int, int] | None:
     if not quote.strip():
         return None
     if hit := _search(quote, squeezed, 0):
-        return span(*hit)
+        return [span(*hit)]
     parts = [p for p in ELLIPSIS.split(quote) if p.strip()]
     if not parts:
         return None
     if len(parts) == 1:
-        return span(*hit) if (hit := _search(parts[0], squeezed, 0)) else None
+        return [span(*hit)] if (hit := _search(parts[0], squeezed, 0)) else None
     if any(len(p) < MIN_SPLIT_PART for p in parts):
         return None
     first = _search(parts[0], squeezed, 0)
     while first:  # try each place the first excerpt occurs
-        end = first[1]
+        hits = [first]
         for p in parts[1:]:
-            hit = _search(p, squeezed, end)
+            hit = _search(p, squeezed, hits[-1][1])
             if hit is None or pos[hit[1] - 1] + 1 - pos[first[0]] > MAX_SPLIT_SPAN:
                 break
-            end = hit[1]
+            hits.append(hit)
         else:
-            return span(first[0], end)
+            return [span(*h) for h in hits]
         first = _search(parts[0], squeezed, first[0] + 1)
     return None
+
+
+def find_quote(quote: str, text: str) -> tuple[int, int] | None:
+    """(start, end) of a normalized quote in normalized page text, from the first excerpt to
+    the last, or None. See match_quote."""
+    spans = match_quote(quote, text)
+    return (spans[0][0], spans[-1][1]) if spans else None
 
 
 def check_evidence(
     ev: Evidence,
     pages: dict[str, tuple[str, str]],
     allowed: frozenset[str] | None = None,
-    quote_check: Callable[[str, str], Reason | None] | None = None,
+    quote_check: Callable[[str, list[str]], Reason | None] | None = None,
 ) -> tuple[Evidence, Reason | None]:
     """Check one Evidence against `pages` ({url_key: [(url, normalized_text), ...]}).
 
@@ -207,14 +230,17 @@ def check_evidence(
     if len(ev.quote) > MAX_QUOTE_CHARS:
         return UNKNOWN, "quote_too_long"
     quote = normalize(ev.quote)
-    page = next((pg for pg in candidates if find_quote(quote, pg[1])), None)
+    page, spans = next(((pg, sp) for pg in candidates if (sp := match_quote(quote, pg[1]))), (None, None))
     if page is None:
         return UNKNOWN, "quote_not_found"
+    # Extra checks read the page text the excerpts matched, not the LLM's copy of it, which may
+    # differ in spaces and wildcards ("Starter \x0049" for "Starter €49").
+    readings = [" ".join(page[1][s:e] for s, e in spans)] + ([] if _CONTROL in quote else [quote])
     if allowed is not None:
         value = value.casefold()
         if value not in allowed:
             return UNKNOWN, "invalid_value"
-    if quote_check and (reason := quote_check(value, quote)):
+    if quote_check and (reason := quote_check(value, readings)):
         return UNKNOWN, reason
     return Evidence(value=value, source_url=page[0], quote=ev.quote.strip()), None
 

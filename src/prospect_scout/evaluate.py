@@ -20,6 +20,7 @@ Variants, all on the same pages:
 import asyncio
 import datetime as dt
 import hashlib
+import re
 import json
 import logging
 import time
@@ -127,8 +128,9 @@ def load_labels(path: Path = LABELS_PATH) -> LabelSet:
 
 
 def grade(field_name: str, label: Label, value: str | None) -> Grade:
-    """Compare one extracted value with its label. Names match if one contains the other
-    ("Stripe" vs "Stripe, Inc."); enum values must be one of the accepted values."""
+    """Compare one extracted value with its label. Names match if the shorter is a whole-word
+    part of the longer and at least 3 characters ("Stripe" vs "Stripe, Inc.", but not "AB" for
+    "Acme Analytics AB"); enum values must be one of the accepted values."""
     accepted = label.accepted(field_name)
     known = value is not None and value.strip().casefold() not in UNKNOWN_VALUES
     if accepted is None:
@@ -137,8 +139,9 @@ def grade(field_name: str, label: Label, value: str | None) -> Grade:
         return "missed"
     v = normalize(value)
     if field_name == "name":
-        n = normalize(label.name)
-        return "correct" if n in v or v in n else "wrong"
+        short, long = sorted((normalize(label.name), v), key=len)
+        whole_word = re.search(rf"(?<!\w){re.escape(short)}(?!\w)", long)
+        return "correct" if len(short) >= 3 and whole_word else "wrong"
     return "correct" if v in {normalize(a) for a in accepted} else "wrong"
 
 
@@ -593,10 +596,29 @@ def merge_ratings(drafts: list[DraftSample], existing: list[dict], limit: int = 
     return rows[:limit]
 
 
+def _rating(cell) -> int | None:
+    """A hand-typed rating: 1, 2 or 3 (surrounding spaces allowed), else None."""
+    text = str(cell or "").strip()
+    return int(text) if text in ("1", "2", "3") else None
+
+
+def rated_rows(rows: list[dict]) -> tuple[list[dict], int]:
+    """(rows with a valid 1-3 rating in every column, number of rows with some invalid cell).
+    Blank rows are simply not rated yet."""
+    rated, invalid = [], 0
+    for r in rows:
+        cells = [str(r.get(c, "") or "").strip() for c in RATING_COLUMNS]
+        if all(_rating(c) is not None for c in cells):
+            rated.append(r)
+        elif any(cells):
+            invalid += 1
+    return rated, invalid
+
+
 def rating_means(rows: list[dict]) -> tuple[int, dict[str, float | None]]:
     """(number of fully rated drafts, mean per rating column over those)."""
-    rated = [r for r in rows if all(str(r.get(c, "")).strip() for c in RATING_COLUMNS)]
-    means = {c: _ratio(sum(int(r[c]) for r in rated), len(rated)) for c in RATING_COLUMNS}
+    rated, _ = rated_rows(rows)
+    means = {c: _ratio(sum(_rating(r[c]) for r in rated), len(rated)) for c in RATING_COLUMNS}
     return len(rated), means
 
 
@@ -708,18 +730,21 @@ def render_markdown(
     ]
 
     n_rated, means = rating_means(ratings)
+    rated, invalid = rated_rows(ratings)
     L += ["", "## Email drafts", ""]
     n_drafts = sum(1 for d in drafts if d.drafting and d.drafting.email)
     flagged = sum(1 for d in drafts if d.drafting and d.drafting.email and d.drafting.email.needs_review)
     L.append(f"{n_drafts} drafts from sample 0 (tier A/B only), {flagged} marked needs_review by the code checks.")
     if n_rated:
-        raters = sorted({r.get("rater", "").strip() or "?" for r in ratings if all(str(r.get(c, "")).strip() for c in RATING_COLUMNS)})
+        raters = sorted({(r.get("rater") or "").strip() or "?" for r in rated})
         L.append(
             f"Hand ratings (1-3) of {n_rated} drafts in `results/draft_ratings.csv` by {', '.join(raters)}: "
             + ", ".join(f"{c} {means[c]:.2f}" for c in RATING_COLUMNS) + "."
         )
     else:
         L.append("Not rated yet: fill in `results/draft_ratings.csv` (1-3 per column) and run the eval again.")
+    if invalid:
+        L.append(f"{invalid} row(s) left out: every rating must be 1, 2 or 3.")
 
     L += ["", "## Per company (sample 0, verified)", "",
           "| Domain | Label tier | Agent tier (score) | Wrong or missed fields | Dropped |", "|---|---|---|---|---|"]

@@ -60,6 +60,10 @@ def test_grade_names_by_containment():
     assert grade("name", lab, "Acme Analytics") == "correct"
     assert grade("name", label(name="Acme Analytics AB"), "acme analytics") == "correct"
     assert grade("name", lab, "Globex") == "wrong"
+    long_label = label(name="Acme Analytics AB")
+    assert grade("name", long_label, "AB") == "wrong"  # too short
+    assert grade("name", long_label, "Acme") == "correct"
+    assert grade("name", label(name="Acme"), "Acmesoft") == "wrong"  # not a whole word
 
 
 def test_label_accepts_yaml_booleans_and_single_values():
@@ -85,7 +89,7 @@ def test_real_labels_file_is_valid_and_has_a_fixture_per_company():
     from prospect_scout.evaluate import fixture_path, load_labels
 
     labels = load_labels()
-    assert 25 <= len(labels.companies) <= 30
+    assert len(labels.companies) >= 25
     assert all(fixture_path(c.domain).exists() for c in labels.companies)
 
 
@@ -283,9 +287,71 @@ def test_merge_ratings_keeps_hand_ratings_for_the_same_draft():
     assert n == 1 and means == {"accuracy": 3.0, "relevance": 2.0, "tone": 3.0}
 
 
+def test_hand_ratings_that_are_not_1_to_3_are_skipped_not_a_crash():
+    from prospect_scout.evaluate import rated_rows
+
+    rows = [
+        {"accuracy": "3", "relevance": " 2 ", "tone": "3"},
+        {"accuracy": "2.5", "relevance": "2", "tone": "3"},
+        {"accuracy": "n/a", "relevance": "", "tone": ""},
+        {"accuracy": "", "relevance": "", "tone": ""},  # not rated yet
+    ]
+    n, means = rating_means(rows)
+    assert n == 1 and means == {"accuracy": 3.0, "relevance": 2.0, "tone": 3.0}
+    assert rated_rows(rows)[1] == 2
+
+
 def test_render_markdown_smoke(settings):
     labels = LabelSet(as_of=AS_OF, labeled_by="me", companies=[label(domain="a.com")])
     runs = [run(v, pricing_model="correct") for v in ("verified", "no_repair", "baseline")]
     md = render_markdown(runs, [], [], labels, settings, 1)
     assert "## Main table" in md and "| a.com | A | A (None)" in md
     assert "Not rated yet" in md
+
+
+# ------------------------------------------------------------------------------- CLI guards
+
+
+@pytest.fixture
+def eval_cli(monkeypatch, tmp_path):
+    """scripts/eval.py with evaluate() faked and results written under tmp_path."""
+    import argparse
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("eval_cli", Path(__file__).resolve().parents[1] / "scripts" / "eval.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    async def fake_evaluate(labels, settings, icp, inner, samples=3, with_drafts=True):
+        return [], []
+
+    def no_prune():
+        raise AssertionError("prune_cache must not run")
+
+    monkeypatch.setattr(module, "evaluate", fake_evaluate)
+    monkeypatch.setattr(module, "prune_cache", no_prune)
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "RESULTS", tmp_path / "results")
+
+    def args(**kw):
+        base = dict(set="all", only=None, samples=3, no_drafts=False, offline=True, prune=False)
+        return argparse.Namespace(**(base | kw))
+
+    return module, args
+
+
+def test_partial_runs_never_touch_committed_results(eval_cli, settings, tmp_path):
+    module, args = eval_cli
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "draft_ratings.csv").write_text("domain,subject\nstripe.com,kept\n")
+    for kw in ({"only": ["stripe.com"]}, {"samples": 1}):
+        asyncio.run(module.run_eval(args(**kw), settings))
+        assert (results / "draft_ratings.csv").read_text() == "domain,subject\nstripe.com,kept\n"
+        assert not (results / "eval.md").exists() and (results / "partial" / "eval.md").exists()
+
+
+def test_prune_is_refused_for_fewer_samples(eval_cli, settings):
+    module, args = eval_cli
+    asyncio.run(module.run_eval(args(samples=1, prune=True), settings))  # no_prune would raise

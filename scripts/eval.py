@@ -3,7 +3,7 @@
     python scripts/eval.py --fetch             # fetch labelled domains without a fixture, save data/eval/pages/
     python scripts/eval.py                     # run the eval, record any LLM answer not yet recorded
     python scripts/eval.py --offline           # replay recorded answers only (no API key needed)
-    python scripts/eval.py --samples 1 --only stripe.com
+    python scripts/eval.py --samples 1 --only stripe.com   # a partial run: writes to results/partial/ only
     python scripts/eval.py --offline --prune   # also delete recorded answers the eval no longer uses
 
     python scripts/eval.py --set holdout       # only the holdout set (smaller companies, never used for tuning)
@@ -35,6 +35,7 @@ from prospect_scout.fetch import fetch_domains  # noqa: E402
 from prospect_scout.llm import MissingAPIKeyError, make_llm  # noqa: E402
 
 RESULTS = ROOT / "results"
+DEFAULT_SAMPLES = 3  # what the committed results use
 
 
 async def fetch_fixtures(domains: list[str], settings) -> int:
@@ -80,10 +81,14 @@ async def run_set(name: str, args, settings, icp, inner) -> list:
         labels.companies = [c for c in labels.companies if c.domain in args.only]
     with_drafts = name == "main" and not args.no_drafts
     runs, drafts = await evaluate(labels, settings, icp, inner, samples=args.samples, with_drafts=with_drafts)
-    RESULTS.mkdir(exist_ok=True)
-    written = [f"results/{stem}.md", f"results/{stem}_runs.json"]
+    # A partial run (--only, other --samples) must not overwrite the committed results or ratings.
+    partial = bool(args.only) or args.samples != DEFAULT_SAMPLES
+    out = RESULTS / "partial" if partial else RESULTS
+    out.mkdir(parents=True, exist_ok=True)
+    rel = out.relative_to(ROOT)
+    written = [f"{rel}/{stem}.md", f"{rel}/{stem}_runs.json"]
     ratings: list[dict] = []
-    if name == "main":
+    if name == "main" and not partial:
         ratings_path = RESULTS / "draft_ratings.csv"
         ratings = read_ratings(ratings_path)
         if drafts:
@@ -91,8 +96,8 @@ async def run_set(name: str, args, settings, icp, inner) -> list:
             write_ratings(ratings_path, ratings)
             written.append("results/draft_ratings.csv")
     md = render_markdown(runs, drafts, ratings, labels, settings, args.samples, TITLES[name])
-    (RESULTS / f"{stem}.md").write_text(md, encoding="utf-8")
-    (RESULTS / f"{stem}_runs.json").write_text(
+    (out / f"{stem}.md").write_text(md, encoding="utf-8")
+    (out / f"{stem}_runs.json").write_text(
         json.dumps(runs_json(runs), indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8"
     )
     failed = [r for r in runs if r.error]
@@ -124,9 +129,9 @@ async def run_eval(args, settings) -> int:
             await inner.aclose()
     failed = any(r.error for r in runs)
     if args.prune:
-        if failed or args.only or args.no_drafts or args.set != "all":
-            print("not pruning: --prune needs a full run of every set (--set all, no --only, no --no-drafts) "
-                  "with no failed runs", file=sys.stderr)
+        if failed or args.only or args.no_drafts or args.set != "all" or args.samples != DEFAULT_SAMPLES:
+            print(f"not pruning: --prune needs a full run of every set (--set all, --samples {DEFAULT_SAMPLES}, "
+                  "no --only, no --no-drafts) with no failed runs", file=sys.stderr)
         else:
             print(f"pruned {len(prune_cache())} unused recorded answer(s) from {LLM_CACHE_DIR.relative_to(ROOT)}")
     return 1 if failed else 0
@@ -137,7 +142,7 @@ def main() -> int:
     parser.add_argument("--fetch", action="store_true", help="fetch labelled domains that have no fixture yet")
     parser.add_argument("--set", choices=["all", *EVAL_SETS], default="all", help="which labelled set (default: all)")
     parser.add_argument("--offline", action="store_true", help="replay recorded LLM answers only; a missing one is an error")
-    parser.add_argument("--samples", type=int, default=3, help="runs per company (default 3)")
+    parser.add_argument("--samples", type=int, default=DEFAULT_SAMPLES, help=f"runs per company (default {DEFAULT_SAMPLES})")
     parser.add_argument("--only", nargs="+", help="only these domains")
     parser.add_argument("--no-drafts", action="store_true", help="skip the email drafts")
     parser.add_argument("--prune", action="store_true", help="after a full run, delete recorded answers it did not use")

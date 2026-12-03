@@ -146,6 +146,30 @@ def test_a_control_character_matches_one_character():
     assert reasons(verify(wrong, PAGES)) == {"signals[0]:funding": "quote_not_found"}
 
 
+def test_a_malformed_url_is_unknown_url_not_a_crash():
+    p = profile(markets=ev("global", "https://[acme.example/pricing", "across the Nordics and Germany"))
+    assert reasons(verify(p, PAGES)) == {"markets": "unknown_url"}
+
+
+def test_a_quote_of_control_characters_proves_nothing():
+    for quote in ("\x01\x01\x01\x01", "Acme\x01\x01\x01", "B2B\x00"):
+        p = profile(customer_type=ev("b2b", quote=quote))
+        assert reasons(verify(p, PAGES)) == {"customer_type": "quote_not_found"}, quote
+
+
+def test_quote_checks_read_the_page_not_the_llm_copy():
+    """A wildcard can't hide the € that makes public_pricing=no a contradiction."""
+    p = profile(public_pricing=ev("no", PRICING, "Growth\n\x00199 per month"))
+    assert reasons(verify(p, PAGES)) == {"public_pricing": "price_in_quote"}
+    hidden_name = profile(name=ev("Acme Analytics", quote="\x00cme Analytics"))  # name check reads the page
+    assert verify(hidden_name, PAGES).dropped == []
+
+
+def test_whitespace_like_control_characters_are_wildcards_too():
+    p = profile(signals=[Signal(kind="funding", evidence=ev("Series A", quote="We\x1fve raised a €12M Series A"), date=None)])
+    assert verify(p, PAGES).dropped == []
+
+
 def test_find_quote_returns_positions_in_the_page_text():
     from prospect_scout.verify import find_quote
 
