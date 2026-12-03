@@ -1,9 +1,24 @@
-# Target-customer profile. Placeholder from PLAN.md §5.4; refined and validated in M3.
+# Target-customer profile (ICP), used by score.py. Validated on load: an unknown key or
+# value is an error. Set up for a willingness-to-pay pricing SaaS: B2B software companies
+# that sell plans or seats and are changing how they price.
+#
+# score = base + one weight per field value + one weight per signal kind, clipped to 0-100.
+# Unknown fields add nothing; values not listed here add 0.
+
+base: 30
+
 rules:
   customer_type: {b2b: 25, both: 10, b2c: -30}
-  is_software: {"yes": 20, "no": -20}
+  # -30 (not -20) so a B2B services firm with contact-sales pricing lands in C:
+  # 30 + 25 - 30 + 15 = 40 < B
+  is_software: {"yes": 20, "no": -30}
   pricing_model: {tiered_subscription: 15, per_seat: 15, usage_based: 10, contact_sales: 15, freemium: 5}
   public_pricing: {"yes": 5}
-  signal: {pricing_change: 20, new_product: 10, expansion: 10, funding: 10}
-base: 30
+  # Each kind counts once, however many signals of that kind were found.
+  signal: {pricing_change: 20, hiring_pricing_role: 20, new_product: 10, expansion: 10, funding: 10}
+
+signals:
+  max_age_days: 365     # older signals don't count
+  count_undated: false  # no date found next to the quote -> doesn't count
+
 tiers: {A: 70, B: 45}

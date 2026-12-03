@@ -1,10 +1,13 @@
 """Settings from .env and the ICP config from config/icp.yaml."""
 
 from pathlib import Path
-from typing import Any
+from typing import Literal
 
 import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from prospect_scout.schemas import CustomerType, PricingModel, SignalKind
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -44,7 +47,64 @@ def get_settings() -> Settings:
     return Settings()
 
 
-def load_icp(path: Path = ROOT / "config" / "icp.yaml") -> dict[str, Any]:
-    """Load the target-customer profile. Returned raw for now; validated in M3."""
+YesNo = Literal["yes", "no"]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)  # a typo in icp.yaml is an error
+
+
+class ICPRules(_Strict):
+    """Points per field value. A value that is not listed (or unknown) scores 0."""
+
+    customer_type: dict[CustomerType, int] = {}
+    is_software: dict[YesNo, int] = {}
+    pricing_model: dict[PricingModel, int] = {}
+    public_pricing: dict[YesNo, int] = {}
+    signal: dict[SignalKind, int] = {}  # per signal kind, counted once per kind
+
+    @field_validator("is_software", "public_pricing", mode="before")
+    @classmethod
+    def _yaml_booleans(cls, v):
+        """YAML reads an unquoted `yes:` as True; accept it as "yes"."""
+        if isinstance(v, dict):
+            return {({True: "yes", False: "no"}.get(k, k) if isinstance(k, bool) else k): w for k, w in v.items()}
+        return v
+
+    @field_validator("customer_type", "pricing_model")
+    @classmethod
+    def _no_unknown(cls, v: dict):
+        if "unknown" in v:
+            raise ValueError("unknown never scores: unknown fields are left out, not weighted")
+        return v
+
+
+class SignalPolicy(_Strict):
+    max_age_days: int = Field(365, gt=0)  # older signals don't score
+    count_undated: bool = False  # score signals with no date found next to their quote
+
+
+class Tiers(_Strict):
+    A: int = Field(ge=0, le=100)  # score >= A -> tier A
+    B: int = Field(ge=0, le=100)  # score >= B -> tier B, else C
+
+    @model_validator(mode="after")
+    def _ordered(self):
+        if self.A <= self.B:
+            raise ValueError(f"tier A threshold ({self.A}) must be above B ({self.B})")
+        return self
+
+
+class ICP(_Strict):
+    """The target-customer profile from config/icp.yaml (PLAN.md §5.4)."""
+
+    base: int
+    rules: ICPRules
+    signals: SignalPolicy = SignalPolicy()
+    tiers: Tiers
+
+
+def load_icp(path: Path = ROOT / "config" / "icp.yaml") -> ICP:
+    """Load and validate the target-customer profile. Raises pydantic.ValidationError on a bad file."""
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return ICP.model_validate(yaml.safe_load(f))
