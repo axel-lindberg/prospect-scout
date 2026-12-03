@@ -168,3 +168,43 @@ A running log of what went wrong while building. It becomes the README's "things
   text. Tried: "no date when the dates before and after differ". On the cached Stripe
   blog that kept only 4 of 18 heading/text quotes dated, while the current rule gets 18/18. So
   it isn't merged; decide with more real pages (M6).
+
+## M4: draft
+
+- **The draft LLM never sees page text.** Its prompt has only verified facts (value + quote),
+  the fit reasons and `SENDER_DESCRIPTION`. A dropped field is simply not there, so the draft
+  can't use it. Facts it may cite: `one_liner`, `pricing_model`, `markets` and signals that
+  count in the score (recent and dated, same rule as `score.py`), so an email never calls a
+  two-year-old launch "recent". `customer_type` ("b2b") and the yes/no fields are left out of
+  the citable facts: they are not things you put in an email, and "yes" can't say which field
+  it came from. `name` is the addressee, not a fact.
+- **Checks in code** (`check_draft`): `fact_used` must equal a fact's value (case, whitespace
+  and a trailing period ignored); the body must mention it (a 5-letter word-stem overlap, so
+  "Nordic" counts for "Nordics"); every number in the email must appear in a fact value, quote,
+  signal date or the sender text; subject ≤ 8 words, body ≤ 90, reason line ≤ 35; no
+  `[Name]`/`{{...}}` placeholders. One retry with the problems listed; if the retry is worse
+  the first draft is kept. Still failing → kept with `needs_review` and its `problems`, so the
+  rep sees why.
+- **`EmailDraft` got two fields beyond PLAN.md §4:** `fact_field` (which verified field the fact
+  matched, so the M5 HubSpot note can show its quote and URL) and `problems`. The LLM fills a
+  separate `DraftResponse`, never `needs_review`.
+- **The number check works on digit strings.** "1,000", "1.000" and "1 000" all become "1000",
+  and "US$0.03" becomes "3", so formatting differences don't cause false alarms. The cost:
+  it's lenient ("3 months" would pass if a fact has "$0.03"). Digits inside words ("B2B") are
+  not numbers. Number words ("three") aren't checked.
+- **Tier C and "nothing to cite" get no LLM call.** Code writes the reason line from the fit
+  reasons (`Tier C (35/100, not a fit): -30 customer_type=b2c, ...`). A company can reach B on
+  `is_software=yes` alone, with nothing concrete to put in an email.
+- **First real run (2026-12-03, gpt-4.1-mini).** Klarna's first draft set `fact_used` to the
+  *evidence quote* (a Swedish offer footnote) instead of the value; the check caught it and the
+  retry fixed it. Both drafts then passed, but the only citable fact left was `pricing_model`
+  ("usage_based"/"tiered_subscription"), because Stripe's signals were undated and its
+  `public_pricing` was dropped. The emails are correct but generic. The first version of the
+  prompt cited `customer_type=b2b` and wrote Title-Case, "Optimize your..." subjects; fixed by
+  removing `customer_type` from the citable facts and a plain-style rule. About 750–1,600 input
+  tokens per draft, $0.0005–0.001, 3–6 s.
+- **What the checks can't see.** The body may restate other verified facts in its own words
+  (Stripe's email also said "for businesses globally", from `markets`). That's allowed, since
+  they're verified, but the word check can't prove a paraphrase is faithful. Claims about the
+  sender are limited by the prompt and the number check only. Hand ratings in M6
+  (`results/draft_ratings.csv`) measure this.
