@@ -155,3 +155,12 @@ A running log of what went wrong while building. It becomes the README's "things
   field swings the score by 40 points. For M6: measure tier stability over repeated runs. If it
   stays unstable, either cache LLM output or run extraction twice and score unknown when
   the two runs disagree on a scored field.
+- **Code review fixes.** "31st of March 2025" lost its day (no "of" allowed). A month-only
+  date ("March 2025" → 2025-03-01) is now aged from the end of its month, so it isn't dropped
+  as too old up to a month early. The cost is that a real 1st of the month gets up to 30 days' grace.
+  A bad `icp.yaml` now gives a one-line error and exit code 2, not a long error trace.
+- **Date layouts still open.** The review found that "closest date on either side" gives
+  the *next* post's date on blogs laid out as date → heading → text, when the quote is the
+  text. Tried: "no date when the dates before and after differ". On the cached Stripe
+  blog that kept only 4 of 18 heading/text quotes dated, while the current rule gets 18/18. So
+  it isn't merged; decide with more real pages (M6).

@@ -7,7 +7,7 @@ A date inside the quote wins (distance 0); on a tie, the date before the quote w
 
 Formats (English and Swedish month names, full or abbreviated, any case):
     2025-03-14         14 March 2025      March 14, 2025      March 14th 2025
-    14 mars 2025       mars 2025          March 2025 (-> the 1st of the month)
+    31st of March 2025 14 mars 2025       mars 2025           March 2025 (-> the 1st)
 Bare years ("2025") are ignored: too many prices and copyright lines look like that.
 """
 
@@ -32,11 +32,12 @@ _MONTHS = {
 }  # fmt: skip
 _MONTH = "(?P<month>" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?"
 _DAY = r"(?P<day>[0-3]?\d)(?:st|nd|rd|th|:e|:a)?"
+_OF = r"(?:\s+of)?"
 _YEAR = r"(?P<year>(?:19|20)\d\d)"
 
 _PATTERNS = [
     re.compile(rf"(?<!\d){_YEAR}-(?P<mnum>[01]\d)-(?P<day>[0-3]\d)(?!\d)"),  # 2025-03-14
-    re.compile(rf"(?<![\w]){_DAY}\.?\s+{_MONTH},?\s+{_YEAR}(?!\d)", re.I),  # 14 March 2025
+    re.compile(rf"(?<![\w]){_DAY}\.?{_OF}\s+{_MONTH},?\s+{_YEAR}(?!\d)", re.I),  # 14 March 2025
     re.compile(rf"(?<![\w]){_MONTH}\s+{_DAY},?\s+{_YEAR}(?!\d)", re.I),  # March 14, 2025
     re.compile(rf"(?<![\w]){_MONTH}\s+{_YEAR}(?!\d)", re.I),  # March 2025
 ]

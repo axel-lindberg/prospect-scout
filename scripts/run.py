@@ -14,6 +14,9 @@ import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
+from pydantic import ValidationError
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run without installing
 
 from prospect_scout.config import ICP, Settings, get_settings, load_icp  # noqa: E402
@@ -118,7 +121,11 @@ def print_fetch(results: list[FetchResult]) -> None:
 
 
 async def run_full(domains: list[str], settings: Settings, as_json: bool) -> int:
-    icp = load_icp()  # fail on a bad icp.yaml before spending tokens
+    try:
+        icp = load_icp()  # fail on a bad icp.yaml before spending tokens
+    except (OSError, yaml.YAMLError, ValidationError) as e:
+        print(f"error: invalid config/icp.yaml: {e}", file=sys.stderr)
+        return 2
     try:
         llm = make_llm(settings)
     except MissingAPIKeyError as e:

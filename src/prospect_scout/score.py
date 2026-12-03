@@ -6,6 +6,7 @@ clipped to 0-100. Every number that went into the score is listed in `reasons`, 
 clipping the reasons add up to the score.
 """
 
+import calendar
 import datetime as dt
 
 from prospect_scout.config import ICP
@@ -28,12 +29,18 @@ def tier(score: int, icp: ICP) -> str:
     return "A" if score >= icp.tiers.A else "B" if score >= icp.tiers.B else "C"
 
 
+def _latest_possible(day: dt.date) -> dt.date:
+    """A date on the 1st may be a month-only date ("March 2025" is stored as 2025-03-01),
+    so age it from the end of that month. A real 1 March gets up to 30 days' grace."""
+    return day.replace(day=calendar.monthrange(day.year, day.month)[1]) if day.day == 1 else day
+
+
 def _signal_age_problem(sig: Signal, icp: ICP, today: dt.date) -> str | None:
     """Why a signal does not count, or None if it does. Future dates (announced events,
     offers that run until a date) count as recent."""
     if sig.date is None:
         return None if icp.signals.count_undated else "no date found"
-    if (today - sig.date).days > icp.signals.max_age_days:
+    if (today - _latest_possible(sig.date)).days > icp.signals.max_age_days:
         return f"{sig.date.isoformat()}, older than {icp.signals.max_age_days} days"
     return None
 

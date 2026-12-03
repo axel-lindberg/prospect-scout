@@ -102,6 +102,13 @@ def test_max_age_boundary():
     assert run(profile([sig("funding", TODAY - dt.timedelta(days=366))])).score == 30
 
 
+def test_month_only_date_is_aged_from_the_end_of_the_month():
+    """'March 2025' is stored as 2025-03-01 but may mean 2025-03-31."""
+    today = dt.date(2026, 3, 20)  # 2025-03-31 is 354 days ago, 2025-03-01 is 384
+    assert score(profile([sig("funding", dt.date(2025, 3, 1))]), ICP_TEST, today=today).score == 40
+    assert score(profile([sig("funding", dt.date(2025, 2, 28))]), ICP_TEST, today=today).score == 30
+
+
 def test_future_date_counts_as_recent():
     assert run(profile([sig("pricing_change", dt.date(2026, 12, 31))])).score == 50
 

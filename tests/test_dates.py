@@ -23,6 +23,7 @@ def date_of(quote: str) -> dt.date | None:
         ("14 March 2025", dt.date(2025, 3, 14)),
         ("March 14, 2025", dt.date(2025, 3, 14)),
         ("Mar. 14th, 2025", dt.date(2025, 3, 14)),
+        ("on the 31st of March 2025", dt.date(2025, 3, 31)),
         ("Sept 3 2024", dt.date(2024, 9, 3)),
         ("14 mars 2025", dt.date(2025, 3, 14)),
         ("den 1:a okt 2025", dt.date(2025, 10, 1)),
