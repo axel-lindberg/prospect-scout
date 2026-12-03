@@ -182,6 +182,7 @@ class VerifiedExtraction:
     latency_s: float
     model: str
     llm_calls: int
+    first_profile: CompanyProfile | None = None  # the first answer, unverified (for the eval)
 
     @property
     def dropped_fields(self) -> list[str]:
@@ -194,7 +195,8 @@ async def extract_verified(domain: str, pages: list[Page], llm: LLMClient, setti
     texts = {p.url: p.text for p in pages}
     first = verify(ex.profile, texts)
     result = VerifiedExtraction(
-        first.profile, first.dropped, first.dropped, [], ex.usage, ex.cost_usd, ex.latency_s, ex.model, 1
+        first.profile, first.dropped, first.dropped, [], ex.usage, ex.cost_usd, ex.latency_s, ex.model, 1,
+        first_profile=ex.profile,
     )
     if not first.dropped or not settings.extract_repair:
         return result
