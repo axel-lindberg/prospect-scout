@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import json
 import logging
+import sqlite3
 import sys
 import textwrap
 from dataclasses import dataclass
@@ -22,7 +23,7 @@ from pydantic import ValidationError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run without installing
 
 from prospect_scout.config import ICP, Settings, get_settings, load_icp  # noqa: E402
-from prospect_scout.draft import Drafting, code_reason_line, draft  # noqa: E402
+from prospect_scout.draft import Drafting, draft  # noqa: E402
 from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
 from prospect_scout.hubspot import (  # noqa: E402
@@ -44,12 +45,6 @@ class DomainReport:
     draft_error: str | None = None  # the draft call failed: profile and fit are still valid
     hubspot: SyncResult | None = None
     hubspot_error: str | None = None
-
-    @property
-    def reason_line(self) -> str:
-        if self.drafting:
-            return self.drafting.reason_line
-        return code_reason_line(self.fit, "no draft")
 
     @property
     def cost_usd(self) -> float:
@@ -95,7 +90,7 @@ async def sync_hubspot(reports: list[DomainReport], client: HubSpotClient, ids: 
             continue  # nothing verified to log
         try:
             r.hubspot = await sync_company(
-                client, ids, r.result.profile, r.fit, r.reason_line, r.drafting, r.draft_error,
+                client, ids, r.result.profile, r.fit, r.drafting, r.draft_error,
                 r.result.dropped_fields, r.cost_usd,
             )
         except HubSpotError as e:
@@ -246,11 +241,17 @@ async def run_full(
     try:
         reports = await research(domains, settings, llm, icp, with_draft)
         if hubspot:
-            ids = CompanyIds(settings.db_path)
             try:
-                await sync_hubspot(reports, hubspot, ids)
-            finally:
-                ids.close()
+                ids = CompanyIds(settings.db_path)
+            except sqlite3.Error as e:  # keep the reports the tokens paid for
+                for r in reports:
+                    if r.ok:
+                        r.hubspot_error = f"hubspot failed: local id database: {e}"
+            else:
+                try:
+                    await sync_hubspot(reports, hubspot, ids)
+                finally:
+                    ids.close()
     finally:
         await llm.aclose()
         if hubspot:

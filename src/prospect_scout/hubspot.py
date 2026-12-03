@@ -22,7 +22,7 @@ from pathlib import Path
 import httpx
 
 from prospect_scout.config import Settings
-from prospect_scout.draft import Drafting
+from prospect_scout.draft import Drafting, code_reason_line
 from prospect_scout.schemas import CompanyProfile, FitResult, PricingModel
 from prospect_scout.verify import EVIDENCE_FIELDS
 
@@ -218,10 +218,19 @@ class Upsert:
 
 
 async def upsert_company(
-    client: HubSpotClient, ids: CompanyIds, domain: str, name: str, properties: dict[str, str]
+    client: HubSpotClient,
+    ids: CompanyIds,
+    domain: str,
+    name: str,
+    properties: dict[str, str],
+    create_properties: dict[str, str] | None = None,
 ) -> Upsert:
     """Update the company with this domain, or create it if HubSpot has none. On update only
-    our ps_* properties change: `name` and `domain` may have been edited by a person."""
+    `properties` change: `name`, `domain` and `create_properties` are set only on create, since a
+    person may have edited them since.
+
+    A 404 on the update means the company was deleted after we found it (search can still
+    return a deleted company for a while): it is then created, not searched for again."""
     company_id = ids.get(domain)
     if company_id and not await company_exists(client, company_id):
         log.info("%s: remembered company %s is gone from HubSpot, searching again", domain, company_id)
@@ -230,10 +239,15 @@ async def upsert_company(
     if company_id is None:
         company_id = await find_company(client, domain)
     if company_id is not None:
-        await client.request("PATCH", f"/crm/v3/objects/companies/{company_id}", {"properties": properties})
-        ids.put(domain, company_id)
-        return Upsert(company_id, created=False)
-    body = {"properties": {"name": name, "domain": domain, **properties}}
+        resp = await client.request(
+            "PATCH", f"/crm/v3/objects/companies/{company_id}", {"properties": properties}, allow_404=True
+        )
+        if resp.status_code != 404:
+            ids.put(domain, company_id)
+            return Upsert(company_id, created=False)
+        log.info("%s: company %s was deleted in HubSpot, creating a new one", domain, company_id)
+        ids.forget(domain)
+    body = {"properties": {"name": name, "domain": domain, **(create_properties or {}), **properties}}
     resp = await client.request("POST", "/crm/v3/objects/companies", body, safe_retry=False)
     company_id = str(resp.json()["id"])
     ids.put(domain, company_id)
@@ -244,14 +258,20 @@ def _iso(when: dt.datetime) -> str:
     return when.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
-def company_properties(profile: CompanyProfile, fit: FitResult, reason_line: str, now: dt.datetime) -> dict[str, str]:
-    return {
+def company_properties(
+    profile: CompanyProfile, fit: FitResult, reason_line: str | None, now: dt.datetime
+) -> dict[str, str]:
+    """The ps_* values for this run. reason_line=None (no draft step ran) leaves ps_reason out,
+    so a --no-draft run doesn't overwrite the LLM-written reason from an earlier run."""
+    props = {
         "ps_fit_score": str(fit.score),
         "ps_tier": fit.tier,
         "ps_pricing_model": profile.pricing_model.value or PricingModel.unknown.value,
-        "ps_reason": reason_line,
         "ps_last_run": _iso(now),
     }
+    if reason_line is not None:
+        props["ps_reason"] = reason_line
+    return props
 
 
 # --------------------------------------------------------------------------- note
@@ -294,7 +314,7 @@ def build_note(
         why = draft_status or (drafting.skipped if drafting else None) or "not run"
         p.append(f"<p><b>No email draft</b> ({_e(why)})</p>")
 
-    facts = []
+    facts: list[str] = []
     for name in EVIDENCE_FIELDS:
         ev = getattr(profile, name)
         if ev.value is not None:
@@ -306,14 +326,25 @@ def build_note(
                 f"<li>signals[{i}]:{s.kind} ({s.date or 'no date'}): {_e(ev.value)}<br>"
                 f"&ldquo;{_e(ev.quote)}&rdquo; {_link(ev.source_url)}</li>"
             )
-    p.append("<p><b>Verified facts</b> (each quote was found word for word on its page)</p>")
-    p.append("<ul>" + "".join(facts) + "</ul>" if facts else "<p>none</p>")
-    p.append(f"<p>Unknown after verification: {_e(', '.join(dropped_fields) or 'none')}</p>")
-    p.append("<p>Pages: " + ", ".join(_link(u) for u in profile.pages_used) + "</p>")
-    p.append(f"<p>Cost: ${cost_usd:.4f}</p>")
-    body = "".join(p)
-    if len(body) > MAX_NOTE_CHARS:  # cut whole elements would be nicer; this never happens with 4 pages
-        body = body[: MAX_NOTE_CHARS - 20] + "<p>[cut]</p>"
+    head = "".join(p)
+    tail = (
+        f"<p>Unknown after verification: {_e(', '.join(dropped_fields) or 'none')}</p>"
+        "<p>Pages: " + ", ".join(_link(u) for u in profile.pages_used) + "</p>"
+        f"<p>Cost: ${cost_usd:.4f}</p>"
+    )
+    left_out = 0
+    while True:  # too long for hs_note_body: leave out whole facts from the end, never cut HTML
+        listed = "<ul>" + "".join(facts) + "</ul>" if facts else "<p>none</p>"
+        more = f"<p>{left_out} more fact(s) left out: the note was too long.</p>" if left_out else ""
+        body = head + "<p><b>Verified facts</b> (each quote was found word for word on its page)</p>" + listed + more + tail
+        if len(body) <= MAX_NOTE_CHARS or not facts:
+            break
+        facts.pop()
+        left_out += 1
+    if len(body) > MAX_NOTE_CHARS:  # only a huge draft or page list: drop the tail, then the draft text
+        body = head + listed + more
+        if len(body) > MAX_NOTE_CHARS:
+            body = p[0] + p[1] + "<p>Note too long to store; see the CLI output.</p>"
     return body
 
 
@@ -344,7 +375,6 @@ async def sync_company(
     ids: CompanyIds,
     profile: CompanyProfile,
     fit: FitResult,
-    reason_line: str,
     drafting: Drafting | None,
     draft_status: str | None,
     dropped_fields: list[str],
@@ -352,13 +382,18 @@ async def sync_company(
     now: dt.datetime | None = None,
 ) -> SyncResult:
     """Upsert the company and attach a note for this run. Call it for one domain at a time:
-    two concurrent calls for the same new domain could both miss and both create."""
+    two concurrent calls for the same new domain could both miss and both create.
+
+    `drafting` None means no draft step ran (or it failed, see `draft_status`): ps_reason then
+    gets a line written by code, but only on a new company."""
     now = now or dt.datetime.now(dt.UTC)
+    llm_reason = drafting.reason_line if drafting else None
+    code_reason = code_reason_line(fit, "no draft")
     up = await upsert_company(
         client, ids, profile.domain, profile.name.value or profile.domain,
-        company_properties(profile, fit, reason_line, now),
+        company_properties(profile, fit, llm_reason, now), {"ps_reason": code_reason},
     )
-    note = build_note(profile, fit, reason_line, drafting, draft_status, dropped_fields, cost_usd, now)
+    note = build_note(profile, fit, llm_reason or code_reason, drafting, draft_status, dropped_fields, cost_usd, now)
     note_id = await create_note(client, up.company_id, note, now)
     log.info("%s: %s company %s, note %s", profile.domain, "created" if up.created else "updated",
              up.company_id, note_id)
@@ -375,14 +410,14 @@ async def ensure_properties(client: HubSpotClient) -> list[str]:
     base = "/crm/v3/properties/companies"
     resp = await client.request("GET", f"{base}/groups/{GROUP['name']}", allow_404=True)
     if resp.status_code == 404:
-        await client.request("POST", f"{base}/groups", GROUP)
+        await client.request("POST", f"{base}/groups", GROUP, safe_retry=False)
         actions.append(f"created group {GROUP['name']}")
     else:
         actions.append(f"group {GROUP['name']} exists")
     for prop in PROPERTIES:
         resp = await client.request("GET", f"{base}/{prop['name']}", allow_404=True)
         if resp.status_code == 404:
-            await client.request("POST", base, prop)
+            await client.request("POST", base, prop, safe_retry=False)
             actions.append(f"created {prop['name']}")
             continue
         current = resp.json()

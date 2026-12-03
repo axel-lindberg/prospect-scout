@@ -318,3 +318,20 @@ One real gap and two bookkeeping fixes:
 - **Still non-deterministic upstream:** the two runs on the same cached pages gave confidence high
   and then medium (one core field dropped in the second), so the note history shows facts changing
   between runs. That's the M6 stability question again, now visible to a rep.
+
+### M5 code review fixes
+
+- **A just-deleted company could fail the sync.** The search index lags for deletes too, so search
+  can return a company that is gone; the PATCH then got a 404 and the domain failed. Now a 404 on
+  the update means "deleted": forget the id and create (searching again would return the same
+  stale id). The fake HubSpot has a `stale` list to test this.
+- **`--no-draft` (or a failed draft) overwrote the LLM-written `ps_reason`** with a line written by
+  code. Now `ps_reason` is updated only when a draft step wrote one; a new company still gets the
+  code line, so the field is never empty.
+- **A note over the 65,536-char limit was cut mid-HTML.** Now whole facts are left out from the end
+  ("N more fact(s) left out"), so the HTML stays valid.
+- **A SQLite error opening the local id table crashed the run after the tokens were spent**, with no
+  report printed. It's now a per-domain `hubspot failed` (exit 1), and the reports print.
+- **Setup creates were retried on 5xx**, so a create that worked but answered 502 would come back as
+  a 409 error. Creates in `setup_hubspot.py` now follow the same rule as company and note creates:
+  retry only on 429. Running the script again is the recovery, since it is idempotent.

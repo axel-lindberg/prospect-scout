@@ -49,8 +49,8 @@ class Env:
         self.ids = CompanyIds(tmp_path / "test.db")
 
     def sync(self, p: CompanyProfile | None = None, drafting: Drafting | None = DRAFTING):
-        return asyncio.run(sync_company(self.client, self.ids, p or profile(), FIT, "B2B analytics software.",
-                                        drafting, None, ["markets"], 0.0042, NOW))
+        return asyncio.run(sync_company(self.client, self.ids, p or profile(), FIT, drafting, None,
+                                        ["markets"], 0.0042, NOW))
 
 
 @pytest.fixture
@@ -249,3 +249,48 @@ def test_ensure_properties_refuses_a_wrong_type(env):
     env.server.properties["ps_fit_score"]["type"] = "string"
     with pytest.raises(HubSpotError, match="ps_fit_score exists with type"):
         asyncio.run(ensure_properties(env.client))
+
+
+# ------------------------------------------------------------------------- review fixes
+
+
+def test_company_deleted_but_still_in_search_is_created_not_failed(env):
+    """Search can still return a just-deleted company; the PATCH then 404s."""
+    stale = env.server.add_company({"domain": "acme.example"})
+    env.server.stale[stale] = env.server.companies.pop(stale)  # deleted, still in the search index
+    result = env.sync()
+    assert result.created and result.company_id != stale
+    assert env.ids.get("acme.example") == result.company_id
+
+
+def test_no_draft_keeps_an_existing_reason(env):
+    first = env.sync()
+    assert env.server.companies[first.company_id]["ps_reason"] == "B2B analytics software."
+    env.sync(drafting=None)
+    assert env.server.companies[first.company_id]["ps_reason"] == "B2B analytics software."
+
+
+def test_no_draft_on_a_new_company_gets_a_code_reason(env):
+    result = env.sync(drafting=None)
+    assert env.server.companies[result.company_id]["ps_reason"].startswith("Tier A (75/100, no draft)")
+
+
+def test_long_note_drops_whole_facts_and_stays_valid():
+    from prospect_scout.hubspot import MAX_NOTE_CHARS
+    from prospect_scout.schemas import Signal
+
+    long_quote = "x" * 300
+    signals = [Signal(kind="other", evidence=ev(f"signal {i}", long_quote), date=None) for i in range(400)]
+    p = profile().model_copy(update={"signals": signals})
+    body = build_note(p, FIT, "x", DRAFTING, None, [], 0.0, NOW)
+    assert len(body) <= MAX_NOTE_CHARS
+    assert "more fact(s) left out" in body
+    assert body.count("<li>") == body.count("</li>") and body.count("<ul>") == body.count("</ul>") == 1
+    assert body.endswith("</p>") and "Cost: $" in body
+
+
+def test_setup_create_is_not_blindly_retried(env):
+    env.server.fail["POST /crm/v3/properties/companies"] = [502]
+    with pytest.raises(HubSpotError) as e:
+        asyncio.run(ensure_properties(env.client))
+    assert e.value.status == 502 and env.sleeps == []

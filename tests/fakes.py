@@ -48,6 +48,7 @@ class FakeHubSpot:
         self.requests: list[tuple[str, str]] = []
         self.fail: dict[str, list[int]] = {}
         self.search_lag = search_lag
+        self.stale: dict[str, dict] = {}  # deleted companies still in the search index: id -> properties
         self._next = 1000
 
     def add_company(self, props: dict, created_at: str = "2025-01-01T00:00:00Z") -> str:
@@ -85,9 +86,10 @@ class FakeHubSpot:
             for group in body["filterGroups"]:
                 (f,) = group["filters"]
                 assert f["operator"] == "EQ"
-                for cid, props in self.companies.items():
-                    if cid in self.indexed and props.get(f["propertyName"]) == f["value"]:
-                        results.append({"id": cid, "properties": props, "createdAt": self.created_at[cid]})
+                indexed = {cid: p for cid, p in self.companies.items() if cid in self.indexed} | self.stale
+                for cid, props in indexed.items():
+                    if props.get(f["propertyName"]) == f["value"]:
+                        results.append({"id": cid, "properties": props, "createdAt": self.created_at.get(cid, "")})
             return httpx.Response(200, json={"total": len(results), "results": results})
         if method == "POST" and path == cp:
             cid = self._id()

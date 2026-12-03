@@ -88,12 +88,12 @@ GOOD = DraftResponse(
 )
 
 
+async def no_sleep(s):
+    pass
+
+
 def run_hubspot(cli, settings, monkeypatch, server, responses) -> int:
     llm = FakeLLM(responses)
-
-    async def no_sleep(s):
-        pass
-
     monkeypatch.setattr(cli, "make_llm", lambda s: llm)
     monkeypatch.setattr(cli, "make_hubspot", lambda s: HubSpotClient("t", server.client(), sleep=no_sleep))
     return asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True))
@@ -127,7 +127,7 @@ def test_hubspot_without_draft_uses_a_code_reason_line(cli, settings, monkeypatc
     server = FakeHubSpot()
     llm = FakeLLM([b2b_software()])
     monkeypatch.setattr(cli, "make_llm", lambda s: llm)
-    monkeypatch.setattr(cli, "make_hubspot", lambda s: HubSpotClient("t", server.client()))
+    monkeypatch.setattr(cli, "make_hubspot", lambda s: HubSpotClient("t", server.client(), sleep=no_sleep))
     assert asyncio.run(cli.run_full(["acme.example"], settings, False, with_draft=False, to_hubspot=True)) == 0
     (props,) = server.companies.values()
     assert props["ps_reason"].startswith("Tier A (")
@@ -141,3 +141,16 @@ def test_hubspot_without_token_exits_2_before_any_llm_call(cli, settings, monkey
     assert asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True)) == 2
     assert "HUBSPOT_TOKEN is not set" in capsys.readouterr().err
     assert llm.calls == []
+
+
+def test_hubspot_local_db_error_keeps_the_report(cli, settings, monkeypatch, capsys):
+    import sqlite3
+
+    def broken(path):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(cli, "CompanyIds", broken)
+    assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
+    out = capsys.readouterr().out
+    assert "hubspot failed: local id database: database is locked" in out
+    assert "passed checks" in out
