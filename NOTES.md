@@ -34,3 +34,42 @@ A running log of what went wrong while building. It becomes the README's "things
   fixtures, will reflect that locale.
 - **Harmless warning:** importing trafilatura triggers a urllib3 `DependencyWarning`
   about SOCKS support. Nothing in our code uses it.
+
+## M2: extract + verify
+
+- **The LLM never fills `domain` or `pages_used`.** The model gets an `ExtractedProfile`
+  schema (`CompanyProfile` without those two fields), and code sets them. This leaves the
+  model two fewer things to get wrong.
+- **The verifier catches real hallucinations on the first real run.** On `stripe.com`
+  (2026-12-03, gpt-4.1-mini) 2–6 fields per run were dropped. I checked all of them by hand:
+  every one was a real `quote_not_found`, not a verifier bug. In almost every case the
+  model *stitched* a quote together. It joined a blog heading to the paragraph under it
+  and silently left out the date line in between, or joined pricing-table cells with
+  "...". The fact was often true, but the quote wasn't word for word, so the field was
+  dropped. The prompt now forbids joining and skipping lines, but the model still does it.
+  Option for later (decide with eval numbers in M6): accept a quote split on "..." if every
+  part is found in order on the same page, close together. This would recover true facts,
+  but it relaxes the main guarantee, so I haven't done it.
+- **A verified quote isn't always a supporting quote.** Klarna's `name` was "verified" with
+  the quote "Vardagsappen för dina pengar", which is on the page but doesn't contain
+  "Klarna". A prompt rule didn't fix it. Fix: a deterministic check that `name` must appear
+  inside its own quote (`value_not_in_quote`). Other fields can't be checked like this
+  (e.g. `customer_type=b2b` from a Swedish quote). That "wrong despite verified" risk is
+  what the M6 eval measures.
+- **Temperature 0 isn't deterministic.** The same cached input gave different drops
+  across runs (2 vs. 6 on Stripe, and Klarna's name kept in one run, dropped in the
+  next). `extract_temperature` is a setting (default 0; `none` for models that reject the
+  parameter, since an empty env value crashed settings parsing). For the M6 eval this means
+  cached pages aren't enough for reproducible numbers. Either cache the LLM output per
+  fixture, or run each company several times and report the spread.
+- **Semantic slips the verifier can't see.** In one run Stripe's `pricing_change` signal
+  was just "has pay-as-you-go pricing", and the prompt now defines `pricing_change` more
+  strictly. Old blog posts (2023–2024) come back as signals because nothing checks dates;
+  recency matters for scoring (M3). One run returned `one_liner` in Swedish despite the
+  "values in English" rule.
+- **Locale again.** Stripe's quotes are mostly Swedish (`/se/` pages). Verification works
+  on them unchanged, since NFKC + casefold handle å/ä/ö.
+- **Cost.** About 8.8k input tokens for 4 Stripe pages, 1.4k for Klarna's single page:
+  $0.005 and $0.001 per company, 5–19 s per call.
+- **The OpenAI SDK logs through an `httpx2` logger**, not `httpx`. It's silenced in the CLI
+  along with `httpx` and `openai`.
