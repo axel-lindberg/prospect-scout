@@ -27,7 +27,12 @@ ALLOWED: dict[str, frozenset[str]] = {
     "public_pricing": YES_NO,
 }
 
-Reason = Literal["missing_proof", "unknown_url", "quote_too_long", "quote_not_found", "invalid_value"]
+# Fields whose value must appear inside its own quote (a name is only proven by a quote that names it).
+VALUE_IN_QUOTE = frozenset({"name"})
+
+Reason = Literal[
+    "missing_proof", "unknown_url", "quote_too_long", "quote_not_found", "invalid_value", "value_not_in_quote"
+]
 UNKNOWN = Evidence(value=None, source_url=None, quote=None)
 
 # Typographic characters the LLM may swap for plain ones (or the other way round).
@@ -69,7 +74,12 @@ def _url_key(url: str) -> str:
     return url.strip().rstrip("/")
 
 
-def check_evidence(ev: Evidence, pages: dict[str, tuple[str, str]], allowed: frozenset[str] | None) -> tuple[Evidence, Reason | None]:
+def check_evidence(
+    ev: Evidence,
+    pages: dict[str, tuple[str, str]],
+    allowed: frozenset[str] | None = None,
+    value_in_quote: bool = False,
+) -> tuple[Evidence, Reason | None]:
     """Check one Evidence against `pages` ({url_key: (url, normalized_text)}).
 
     Returns the cleaned Evidence and None if it passes or is simply unknown, or
@@ -91,6 +101,8 @@ def check_evidence(ev: Evidence, pages: dict[str, tuple[str, str]], allowed: fro
         value = value.casefold()
         if value not in allowed:
             return UNKNOWN, "invalid_value"
+    if value_in_quote and normalize(value) not in normalize(ev.quote):
+        return UNKNOWN, "value_not_in_quote"
     return Evidence(value=value, source_url=page[0], quote=ev.quote.strip()), None
 
 
@@ -105,14 +117,14 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
     updates: dict[str, Evidence] = {}
 
     for name in EVIDENCE_FIELDS:
-        ev, reason = check_evidence(getattr(profile, name), index, ALLOWED.get(name))
+        ev, reason = check_evidence(getattr(profile, name), index, ALLOWED.get(name), name in VALUE_IN_QUOTE)
         updates[name] = ev
         if reason:
             dropped.append(Dropped(name, reason))
 
     signals: list[Signal] = []
     for i, sig in enumerate(profile.signals):
-        ev, reason = check_evidence(sig.evidence, index, None)
+        ev, reason = check_evidence(sig.evidence, index)
         if reason:
             dropped.append(Dropped(f"signals[{i}]:{sig.kind}", reason))
         elif ev.value is not None:  # an "unknown" signal says nothing: leave it out silently

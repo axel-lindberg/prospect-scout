@@ -90,6 +90,13 @@ def test_normalize():
 # --- other drop reasons ---------------------------------------------------------------------
 
 
+def test_name_must_appear_in_its_quote():
+    """Klarna, real run: name "Klarna" backed by a real quote that never says Klarna."""
+    p = profile(name=ev("Acme Analytics", quote="Pricing intelligence for B2B software teams"))
+    assert reasons(verify(p, PAGES)) == {"name": "value_not_in_quote"}
+    assert verify(profile(name=ev("ACME analytics", quote="Acme Analytics")), PAGES).dropped == []
+
+
 def test_value_without_quote_or_url_is_dropped():
     p = profile(name=ev("Acme", quote=None), markets=ev("global", url=None, quote="across the Nordics"))
     assert reasons(verify(p, PAGES)) == {"name": "missing_proof", "markets": "missing_proof"}
