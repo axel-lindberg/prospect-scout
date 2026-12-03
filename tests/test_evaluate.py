@@ -64,6 +64,11 @@ def test_grade_names_by_containment():
     assert grade("name", long_label, "AB") == "wrong"  # too short
     assert grade("name", long_label, "Acme") == "correct"
     assert grade("name", label(name="Acme"), "Acmesoft") == "wrong"  # not a whole word
+    assert grade("name", label(name="Stripe, Inc."), "Inc") == "wrong"  # legal suffix only
+    assert grade("name", label(name="Stripe, Inc."), "Stripe") == "correct"
+    assert grade("name", label(name="Fathom Analytics"), "Analytics") == "wrong"  # not the distinctive part
+    assert grade("name", label(name="Fathom"), "Fathom Analytics") == "correct"
+    assert grade("name", label(name="Doktor.se"), "Doktor.se") == "correct"
 
 
 def test_label_accepts_yaml_booleans_and_single_values():
@@ -350,6 +355,23 @@ def test_partial_runs_never_touch_committed_results(eval_cli, settings, tmp_path
         asyncio.run(module.run_eval(args(**kw), settings))
         assert (results / "draft_ratings.csv").read_text() == "domain,subject\nstripe.com,kept\n"
         assert not (results / "eval.md").exists() and (results / "partial" / "eval.md").exists()
+
+
+def test_failed_runs_and_drafts_and_no_drafts_are_partial(eval_cli, settings, tmp_path, monkeypatch):
+    module, args = eval_cli
+
+    async def failing(labels, settings, icp, inner, samples=3, with_drafts=True):
+        return [Run("stripe.com", 0, "verified", error="not in the eval LLM cache")], [DraftSample("stripe.com", "?", None, error="x")]
+
+    monkeypatch.setattr(module, "evaluate", failing)
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "draft_ratings.csv").write_text("domain,subject\nstripe.com,rated\n")
+    assert asyncio.run(module.run_eval(args(set="main"), settings)) == 1
+    assert (results / "draft_ratings.csv").read_text() == "domain,subject\nstripe.com,rated\n"
+    assert not (results / "eval.md").exists()
+    assert module.partial_reasons("main", args(no_drafts=True), [], []) == ["--no-drafts"]
+    assert module.partial_reasons("holdout", args(no_drafts=True), [], []) == []
 
 
 def test_prune_is_refused_for_fewer_samples(eval_cli, settings):

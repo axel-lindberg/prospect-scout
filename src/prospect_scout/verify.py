@@ -53,9 +53,15 @@ _CURRENCY = re.compile(r"[$€£¥¢]|(?<![a-z])(usd|eur|gbp|sek|nok|dkk|chf|kr|
 _PERCENT_FEE = re.compile(r"\d\s*%.{0,40}\b(per|each|transaction|transaktion|avgift|fee)")
 
 
+def looks_like_amount(text: str) -> bool:
+    """True if `text` (normalized) has a digit and a currency marker ("€49", "199 kr")."""
+    return bool(re.search(r"\d", text) and _CURRENCY.search(text))
+
+
 def looks_like_price(text: str) -> bool:
-    """True if `text` (normalized) contains something that reads as a price."""
-    return bool(re.search(r"\d", text) and _CURRENCY.search(text)) or bool(_PERCENT_FEE.search(text))
+    """True if `text` (normalized) contains something that reads as a price: an amount, or a
+    percentage fee ("2.9% per transaction")."""
+    return looks_like_amount(text) or bool(_PERCENT_FEE.search(text))
 
 
 def _name_in_quote(value: str, readings: list[str]) -> Reason | None:
@@ -63,18 +69,18 @@ def _name_in_quote(value: str, readings: list[str]) -> Reason | None:
 
 
 def _price_in_quote(value: str, readings: list[str]) -> Reason | None:
-    """yes needs a price in its quote; no must not have one (its own proof contradicts it)."""
-    priced = any(looks_like_price(r) for r in readings)
-    if value == "yes" and not priced:
+    """yes needs a price in its quote; no must not show an amount (its own proof contradicts it).
+    For "no" only a currency amount counts: "99.9% uptime per month" is not a price."""
+    if value == "yes" and not any(looks_like_price(r) for r in readings):
         return "no_price_in_quote"
-    if value == "no" and priced:
+    if value == "no" and any(looks_like_amount(r) for r in readings):
         return "price_in_quote"
     return None
 
 
 # Extra checks that the quote supports the value, not just that it is on the page.
-# Each gets the cleaned value and the readings of the quote: the page text it matched, plus
-# the LLM's own copy when that has no wildcard (then it has the page's exact characters and
+# Each gets the cleaned value and the readings of the quote, one per excerpt: the page text
+# each excerpt matched, plus the LLM's own excerpts when the quote has no wildcard (then it has the page's exact characters and
 # differs only in spacing; glued cells like "99 krPer" hide a currency word from a regex). Most fields can't be checked like
 # this (e.g. customer_type); the M6 eval measures how often those are wrong.
 QUOTE_CHECKS: dict[str, Callable[[str, list[str]], Reason | None]] = {
@@ -90,9 +96,8 @@ _CHAR_MAP = str.maketrans(
         **dict.fromkeys("“”„‟″", '"'),
         **dict.fromkeys("‐‑‒–—―−", "-"),
         **dict.fromkeys("​‌‍⁠﻿­", ""),
-        # Control characters (not tab/newline/CR) become one placeholder, before whitespace is
-        # collapsed: LLM output sometimes has one where the page has ·, ’ or an emoji.
-        **dict.fromkeys([*map(chr, range(0x00, 0x09)), "\x0b", "\x0c", *map(chr, range(0x0e, 0x20)), "\x7f"], "\x00"),
+        # Control characters that are not whitespace become one placeholder ("\x00").
+        **dict.fromkeys([c for c in map(chr, [*range(0x00, 0x20), 0x7F]) if not c.isspace()], "\x00"),
     }
 )
 _WS = re.compile(r"\s+")
@@ -118,6 +123,17 @@ def normalize(text: str) -> str:
     """Unicode NFKC, plain quotes/dashes, collapsed whitespace, case-folded."""
     text = unicodedata.normalize("NFKC", text).translate(_CHAR_MAP)
     return _WS.sub(" ", text).strip().casefold()
+
+
+# Whitespace-like control characters (\x0b, \x0c, \x1c-\x1f). In page text they are whitespace;
+# in an LLM quote they stand for a character the model garbled, so there they are placeholders.
+_QUOTE_CONTROL = str.maketrans(dict.fromkeys([c for c in map(chr, range(0x00, 0x20)) if c.isspace() and c not in "\t\n\r "], "\x00"))
+
+
+def normalize_quote(quote: str) -> str:
+    """normalize() for an LLM quote: every control character (except tab, newline, CR) becomes
+    the one-character placeholder that match_quote treats as a wildcard."""
+    return normalize(quote.translate(_QUOTE_CONTROL))
 
 
 def _url_key(url: str) -> str:
@@ -229,13 +245,16 @@ def check_evidence(
         return UNKNOWN, "unknown_url"
     if len(ev.quote) > MAX_QUOTE_CHARS:
         return UNKNOWN, "quote_too_long"
-    quote = normalize(ev.quote)
+    quote = normalize_quote(ev.quote)
     page, spans = next(((pg, sp) for pg in candidates if (sp := match_quote(quote, pg[1]))), (None, None))
     if page is None:
         return UNKNOWN, "quote_not_found"
     # Extra checks read the page text the excerpts matched, not the LLM's copy of it, which may
     # differ in spaces and wildcards ("Starter \x0049" for "Starter €49").
-    readings = [" ".join(page[1][s:e] for s, e in spans)] + ([] if _CONTROL in quote else [quote])
+    # One reading per excerpt, so a name can't "appear" across a " ... " join.
+    readings = [page[1][s:e] for s, e in spans]
+    if _CONTROL not in quote:
+        readings += [p for p in ELLIPSIS.split(quote) if p.strip()]
     if allowed is not None:
         value = value.casefold()
         if value not in allowed:
@@ -272,7 +291,7 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
             dropped.append(Dropped(f"signals[{i}]:{sig.kind}", reason))
         elif ev.value is not None:  # an "unknown" signal says nothing: leave it out silently
             page_text = texts[ev.source_url]  # check_evidence set it to the page the quote was found on
-            start, end = find_quote(normalize(ev.quote), page_text)
+            start, end = find_quote(normalize_quote(ev.quote), page_text)
             signals.append(Signal(kind=sig.kind, evidence=ev, date=find_date(page_text, page_text[start:end])))
 
     for d in dropped:

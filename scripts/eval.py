@@ -73,16 +73,33 @@ def write_ratings(path: Path, rows: list[dict]) -> None:
 TITLES = {"main": "Evaluation results", "holdout": "Evaluation results: holdout set (smaller companies, not used for tuning)"}
 
 
-async def run_set(name: str, args, settings, icp, inner) -> list:
-    """Run one labelled set and write its report. Drafts (for hand ratings) only for the main set."""
+def partial_reasons(name: str, args, runs: list, drafts: list) -> list[str]:
+    """Why this run must not overwrite the committed results and ratings (empty = it may)."""
+    reasons = []
+    if args.only:
+        reasons.append("--only")
+    if args.samples != DEFAULT_SAMPLES:
+        reasons.append(f"--samples {args.samples}")
+    if name == "main" and args.no_drafts:
+        reasons.append("--no-drafts")
+    if any(r.error for r in runs):
+        reasons.append("failed runs")
+    if any(d.error for d in drafts):
+        reasons.append("failed drafts")
+    return reasons
+
+
+async def run_set(name: str, args, settings, icp, inner) -> tuple[list, list]:
+    """Run one labelled set and write its report. Drafts (for hand ratings) only for the main set.
+    Returns (runs, drafts)."""
     labels_path, stem = EVAL_SETS[name]
     labels = load_labels(labels_path)
     if args.only:
         labels.companies = [c for c in labels.companies if c.domain in args.only]
     with_drafts = name == "main" and not args.no_drafts
     runs, drafts = await evaluate(labels, settings, icp, inner, samples=args.samples, with_drafts=with_drafts)
-    # A partial run (--only, other --samples) must not overwrite the committed results or ratings.
-    partial = bool(args.only) or args.samples != DEFAULT_SAMPLES
+    # A partial or failed run must not overwrite the committed results, nor the hand ratings.
+    partial = partial_reasons(name, args, runs, drafts)
     out = RESULTS / "partial" if partial else RESULTS
     out.mkdir(parents=True, exist_ok=True)
     rel = out.relative_to(ROOT)
@@ -101,10 +118,14 @@ async def run_set(name: str, args, settings, icp, inner) -> list:
         json.dumps(runs_json(runs), indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8"
     )
     failed = [r for r in runs if r.error]
-    print(f"{name}: {len(runs)} runs, {len(failed)} failed; wrote {', '.join(written)}")
+    note = f" (partial: {', '.join(partial)}; committed results untouched)" if partial else ""
+    print(f"{name}: {len(runs)} runs, {len(failed)} failed; wrote {', '.join(written)}{note}")
     for r in failed[:10]:
         print(f"  {r.domain} {r.variant} sample {r.sample}: {r.error}")
-    return runs
+    for d in drafts:
+        if d.error:
+            print(f"  {d.domain} draft: {d.error}")
+    return runs, drafts
 
 
 async def run_eval(args, settings) -> int:
@@ -123,11 +144,14 @@ async def run_eval(args, settings) -> int:
         except MissingAPIKeyError:
             print("no OPENAI_API_KEY: replaying recorded answers only (like --offline)", file=sys.stderr)
     try:
-        runs = [r for n in names for r in await run_set(n, args, settings, icp, inner)]
+        runs, drafts = [], []
+        for n in names:
+            r, d = await run_set(n, args, settings, icp, inner)
+            runs, drafts = runs + r, drafts + d
     finally:
         if inner:
             await inner.aclose()
-    failed = any(r.error for r in runs)
+    failed = any(r.error for r in runs) or any(d.error for d in drafts)
     if args.prune:
         if failed or args.only or args.no_drafts or args.set != "all" or args.samples != DEFAULT_SAMPLES:
             print(f"not pruning: --prune needs a full run of every set (--set all, --samples {DEFAULT_SAMPLES}, "

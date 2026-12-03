@@ -40,7 +40,7 @@ from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.llm import LLMClient, LLMError, ParseResult, Usage
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel
 from prospect_scout.score import score
-from prospect_scout.verify import ELLIPSIS, EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, find_quote, normalize
+from prospect_scout.verify import ELLIPSIS, EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, find_quote, normalize, normalize_quote
 
 log = logging.getLogger(__name__)
 
@@ -127,10 +127,20 @@ def load_labels(path: Path = LABELS_PATH) -> LabelSet:
         return LabelSet.model_validate(yaml.safe_load(f))
 
 
+_LEGAL_SUFFIX = re.compile(r"(?<!\w)(inc|ab|ltd|llc|gmbh|plc|corp|co|as|asa|oy|oyj|aps|a/s|sa|bv|nv|ag)\.?(?!\w)")
+
+
+def _bare_name(name: str) -> str:
+    """A company name without legal suffixes and punctuation: "Stripe, Inc." -> "stripe"."""
+    text = _LEGAL_SUFFIX.sub(" ", normalize(name))
+    return " ".join(re.sub(r"[^\w.]+", " ", text).split()).strip(" .")
+
+
 def grade(field_name: str, label: Label, value: str | None) -> Grade:
-    """Compare one extracted value with its label. Names match if the shorter is a whole-word
-    part of the longer and at least 3 characters ("Stripe" vs "Stripe, Inc.", but not "AB" for
-    "Acme Analytics AB"); enum values must be one of the accepted values."""
+    """Compare one extracted value with its label. Names are compared without legal suffixes
+    ("Inc", "AB", ...): the shorter must be a whole-word part of the longer and contain the
+    label's first word ("Fathom" for "Fathom Analytics", but not "Analytics", "AB" or "Inc").
+    Enum values must be one of the accepted values."""
     accepted = label.accepted(field_name)
     known = value is not None and value.strip().casefold() not in UNKNOWN_VALUES
     if accepted is None:
@@ -139,9 +149,12 @@ def grade(field_name: str, label: Label, value: str | None) -> Grade:
         return "missed"
     v = normalize(value)
     if field_name == "name":
-        short, long = sorted((normalize(label.name), v), key=len)
-        whole_word = re.search(rf"(?<!\w){re.escape(short)}(?!\w)", long)
-        return "correct" if len(short) >= 3 and whole_word else "wrong"
+        name, given = _bare_name(label.name), _bare_name(value)
+        short, long = sorted((name, given), key=len)
+        first = name.split()[0] if name else ""
+        whole_word = short and re.search(rf"(?<!\w){re.escape(short)}(?!\w)", long)
+        has_first = re.search(rf"(?<!\w){re.escape(first)}(?!\w)", given) if first else None
+        return "correct" if whole_word and has_first else "wrong"
     return "correct" if v in {normalize(a) for a in accepted} else "wrong"
 
 
@@ -317,7 +330,7 @@ def date_sides(page_text: str, quote: str) -> dict:
     """The dates around a signal quote: inside it, the nearest before and the nearest after
     (within dates.WINDOW chars). Used to check the "closest date on either side" rule."""
     text = normalize(page_text)
-    span = find_quote(normalize(quote), text)  # also finds quotes shortened with "..."
+    span = find_quote(normalize_quote(quote), text)  # also finds quotes shortened with "..."
     if span is None:
         return {}
     start, end = span

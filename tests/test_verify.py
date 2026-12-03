@@ -35,6 +35,9 @@ def profile(**overrides) -> CompanyProfile:
     return CompanyProfile(**(fields | overrides))
 
 
+NULL_EV = Evidence(value=None, source_url=None, quote=None)
+
+
 def reasons(result) -> dict[str, str]:
     return {d.field: d.reason for d in result.dropped}
 
@@ -168,6 +171,28 @@ def test_quote_checks_read_the_page_not_the_llm_copy():
 def test_whitespace_like_control_characters_are_wildcards_too():
     p = profile(signals=[Signal(kind="funding", evidence=ev("Series A", quote="We\x1fve raised a €12M Series A"), date=None)])
     assert verify(p, PAGES).dropped == []
+
+
+def test_whitespace_control_characters_in_page_text_are_still_whitespace():
+    """Only the LLM's quote treats \\x0c as a garbled character; on the page it is a space."""
+    pages = PAGES | {PRICING: "Plans\x0cfrom €49 per month"}
+    p = profile(pricing_model=ev("tiered_subscription", PRICING, "Plans from €49 per month"),
+                public_pricing=ev("yes", PRICING, "Plans from €49 per month"))
+    assert verify(p, pages).dropped == []
+
+
+def test_a_percentage_is_not_an_amount_for_public_pricing_no():
+    pages = PAGES | {PRICING: "Contact sales for enterprise plans with 99.9% uptime per month."}
+    p = profile(pricing_model=ev("contact_sales", PRICING, "Contact sales for enterprise plans"),
+                public_pricing=ev("no", PRICING, "Contact sales for enterprise plans with 99.9% uptime per month."))
+    assert verify(p, pages).dropped == []
+
+
+def test_name_must_be_inside_one_excerpt_not_across_the_join():
+    pages = {HOME: "Welcome to Acme. Our product: Analytics dashboards for teams.", PRICING: fixture("acme_pricing.txt")}
+    p = profile(name=ev("Acme Analytics", quote="Welcome to Acme ... Analytics dashboards for teams"),
+                one_liner=NULL_EV, customer_type=NULL_EV, is_software=NULL_EV, markets=NULL_EV, signals=[])
+    assert reasons(verify(p, pages)) == {"name": "value_not_in_quote"}
 
 
 def test_find_quote_returns_positions_in_the_page_text():
