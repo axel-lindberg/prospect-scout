@@ -4,6 +4,7 @@ Written for OpenAI strict structured outputs: every field is required, optional 
 `X | None` with no default, and enums are StrEnum.
 """
 
+import datetime as dt
 from enum import StrEnum
 from typing import Literal
 
@@ -35,11 +36,25 @@ class CustomerType(StrEnum):
     unknown = "unknown"
 
 
-class Signal(BaseModel):
-    """A pricing-related signal worth mentioning in outreach."""
+SignalKind = Literal["pricing_change", "new_product", "expansion", "funding", "hiring_pricing_role", "other"]
 
-    kind: Literal["pricing_change", "new_product", "expansion", "funding", "hiring_pricing_role", "other"]
+
+class ExtractedSignal(BaseModel):
+    """A signal as the LLM returns it. Its date is found by code (see Signal)."""
+
+    kind: SignalKind
     evidence: Evidence
+
+
+class Signal(BaseModel):
+    """A pricing-related signal worth mentioning in outreach.
+
+    `date` is never filled by the LLM: verify.py takes it from the page text next to the
+    verified quote (dates.find_date). None = no date found."""
+
+    kind: SignalKind
+    evidence: Evidence
+    date: dt.date | None
 
 
 class ExtractedProfile(BaseModel):
@@ -52,7 +67,7 @@ class ExtractedProfile(BaseModel):
     pricing_model: Evidence
     public_pricing: Evidence
     markets: Evidence
-    signals: list[Signal]
+    signals: list[ExtractedSignal]
 
 
 class FieldFix(BaseModel):

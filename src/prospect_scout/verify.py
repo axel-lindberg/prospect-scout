@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
+from prospect_scout.dates import find_date
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel, Signal
 
 log = logging.getLogger(__name__)
@@ -142,7 +143,8 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
     """Check every field of `profile` against `pages` ({url: text}, as fetched and shown to the LLM).
 
     Returns a new profile with unsupported fields set to unknown and unsupported signals
-    removed. The input profile is not modified.
+    removed. Each kept signal gets the date found next to its quote on the page (or None).
+    The input profile is not modified.
     """
     index = {_url_key(url): (url, normalize(text)) for url, text in pages.items()}
     dropped: list[Dropped] = []
@@ -160,7 +162,8 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
         if reason:
             dropped.append(Dropped(f"signals[{i}]:{sig.kind}", reason))
         elif ev.value is not None:  # an "unknown" signal says nothing: leave it out silently
-            signals.append(Signal(kind=sig.kind, evidence=ev))
+            page_text = index[_url_key(ev.source_url)][1]
+            signals.append(Signal(kind=sig.kind, evidence=ev, date=find_date(page_text, normalize(ev.quote))))
 
     for d in dropped:
         log.info("%s: dropped %s (%s)", profile.domain, d.field, d.reason)

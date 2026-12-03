@@ -1,5 +1,7 @@
 """verify.py: a quote must appear word for word in its own source page (PLAN.md §5.3)."""
 
+import datetime as dt
+
 import pytest
 
 from prospect_scout.schemas import CompanyProfile, Evidence, Signal
@@ -27,7 +29,7 @@ def profile(**overrides) -> CompanyProfile:
         pricing_model=ev("tiered_subscription", PRICING, "Starter\n€49 per month"),
         public_pricing=ev("yes", PRICING, "€199 per month"),
         markets=ev("Nordics and Germany", quote="across the Nordics and Germany"),
-        signals=[Signal(kind="funding", evidence=ev("Series A, €12M", quote="We’ve raised a €12M Series A"))],
+        signals=[Signal(kind="funding", evidence=ev("Series A, €12M", quote="We’ve raised a €12M Series A"), date=None)],
         pages_used=[HOME, PRICING],
     )
     return CompanyProfile(**(fields | overrides))
@@ -72,7 +74,7 @@ def test_case_whitespace_and_typography_are_ignored():
         name=ev("Acme Analytics", quote="  ACME   analytics "),
         pricing_model=ev("tiered_subscription", PRICING, "starter €49 per month"),  # newline in page
         public_pricing=ev("yes", PRICING, "€199 per month"),  # page has a non-breaking space
-        signals=[Signal(kind="funding", evidence=ev("Series A", quote="We've raised a €12M Series A"))],  # straight '
+        signals=[Signal(kind="funding", evidence=ev("Series A", quote="We've raised a €12M Series A"), date=None)],  # straight '
         one_liner=ev("Pricing intelligence", quote="willing to pay - and turn it into tiered plans"),  # - vs —
     )
     assert verify(p, PAGES).dropped == []
@@ -174,15 +176,29 @@ def test_unknown_is_not_a_drop():
 def test_signals_are_checked_one_by_one():
     p = profile(
         signals=[
-            Signal(kind="funding", evidence=ev("Series A", quote="raised a €12M Series A")),
-            Signal(kind="expansion", evidence=ev("Opening in the US", quote="expand into the US")),
-            Signal(kind="new_product", evidence=ev(None, url=None)),
-            Signal(kind="expansion", evidence=ev("UK expansion", quote="expand into the UK")),
+            Signal(kind="funding", evidence=ev("Series A", quote="raised a €12M Series A"), date=None),
+            Signal(kind="expansion", evidence=ev("Opening in the US", quote="expand into the US"), date=None),
+            Signal(kind="new_product", evidence=ev(None, url=None), date=None),
+            Signal(kind="expansion", evidence=ev("UK expansion", quote="expand into the UK"), date=None),
         ]
     )
     result = verify(p, PAGES)
     assert result.dropped_fields == ["signals[1]:expansion"]
     assert [s.evidence.value for s in result.profile.signals] == ["Series A", "UK expansion"]
+
+
+def test_verified_signals_get_a_date_from_the_page_not_the_llm():
+    blog = "https://acme.example/blog"
+    pages = PAGES | {blog: fixture("acme_blog.txt")}
+    llm_date = dt.date(2020, 1, 1)  # whatever came in is replaced
+    p = profile(
+        signals=[
+            Signal(kind="expansion", evidence=ev("Berlin office", blog, "Acme opens an office in Berlin"), date=llm_date),
+            Signal(kind="funding", evidence=ev("Series A", quote="raised a €12M Series A"), date=llm_date),
+        ]
+    )
+    result = verify(p, pages)
+    assert [s.date for s in result.profile.signals] == [dt.date(2025, 12, 17), None]
 
 
 def test_input_profile_is_not_modified():
