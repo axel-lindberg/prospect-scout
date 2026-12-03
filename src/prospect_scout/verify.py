@@ -217,6 +217,37 @@ def match_quote(quote: str, text: str) -> list[tuple[int, int]] | None:
     return None
 
 
+# What normalize_quote() turns into a placeholder, in an LLM quote as written.
+_RAW_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def fill_wildcards(raw_quote: str, quote: str, text: str, spans: list[tuple[int, int]]) -> str:
+    """The LLM's quote with each control character replaced by the page character it matched,
+    so a stored quote (and the HubSpot note) never shows a garbled character. `quote` is
+    normalize_quote(raw_quote) and `spans` is match_quote(quote, text). The filled-in characters
+    come from the normalized page, so a letter comes back lowercase. If the characters can't be
+    lined up, the matched page excerpts (normalized) are returned instead."""
+    if not _RAW_CONTROL.search(raw_quote):
+        return raw_quote
+    pieces = [page.replace(" ", "") for page in (text[s:e] for s, e in spans)]
+    parts = [p for p in ELLIPSIS.split(quote) if p.strip()]
+    options = ([[quote]] if len(spans) == 1 else []) + [parts]
+    for excerpts in options:
+        if len(excerpts) != len(pieces):
+            continue
+        found: list[str] = []
+        for excerpt, piece in zip(excerpts, pieces):
+            pattern = "".join("(.)" if c == _CONTROL else re.escape(c) for c in excerpt.replace(" ", ""))
+            if not (m := re.fullmatch(pattern, piece, re.S)):
+                break
+            found += m.groups()
+        else:
+            if len(found) == len(_RAW_CONTROL.findall(raw_quote)):
+                fill = iter(found)
+                return _RAW_CONTROL.sub(lambda _: next(fill), raw_quote)
+    return " ... ".join(text[s:e] for s, e in spans)
+
+
 def find_quote(quote: str, text: str) -> tuple[int, int] | None:
     """(start, end) of a normalized quote in normalized page text, from the first excerpt to
     the last, or None. See match_quote."""
@@ -261,7 +292,8 @@ def check_evidence(
             return UNKNOWN, "invalid_value"
     if quote_check and (reason := quote_check(value, readings)):
         return UNKNOWN, reason
-    return Evidence(value=value, source_url=page[0], quote=ev.quote.strip()), None
+    stored = fill_wildcards(ev.quote.strip(), quote, page[1], spans)
+    return Evidence(value=value, source_url=page[0], quote=stored), None
 
 
 def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:

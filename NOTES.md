@@ -595,3 +595,14 @@ Again no number in `results/` changed.
   excerpts, ignores spaces and allows rare wildcards, and the stored quote is the LLM's text. Every
   character of an excerpt is still on the page (except a wildcard, at most 1 per 10 characters). The
   principle text should say so; that's the owner's call, so it's not changed here.
+
+### "No fact without proof" wording (owner's decision)
+
+- CLAUDE.md and PLAN.md §1 now say what verify.py checks: every part of the quote is on the page
+  ("..." joins allowed, spacing ignored, nothing else may differ), not "word for word". We kept the
+  LLM's quote as the stored quote rather than the matched page text: the page text has HTML-to-text
+  glue ("99 krPer månad") that a rep searching the live page wouldn't find.
+- **Stored quotes no longer carry control characters.** Each is replaced by the page character it
+  matched (from the normalized page, so a letter comes back lowercase). One real case in the eval:
+  Storyblok's "a CMS that was built for the world \x01." where the page has an emoji. Its draft prompt
+  changed with it, so that one draft was recorded again; no eval number changed.

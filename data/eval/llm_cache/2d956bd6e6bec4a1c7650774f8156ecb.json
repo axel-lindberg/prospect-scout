@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Storyblok is a B2B software company with a tiered subscription pricing model, fitting well for pricing strategy discussions.",
+  "subject": "Question about your tiered subscription pricing",
+  "body": "Hi, I noticed Storyblok uses a tiered subscription pricing model for its CMS platform. We help B2B software companies test and set prices based on customer data rather than guesses. Would you be open to a brief chat about how data-driven pricing could support your current model?",
+  "fact_used": "tiered_subscription"
+ },
+ "usage": {
+  "input_tokens": 699,
+  "output_tokens": 105,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.724
+}

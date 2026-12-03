@@ -1,6 +1,6 @@
 """LLM extraction (PLAN.md §5.2): one call per company with all fetched page texts.
 
-The LLM only reads text and returns facts, each with a source URL and a word-for-word quote.
+The LLM only reads text and returns facts, each with a source URL and a quote from that page.
 Nothing from the LLM is trusted: verify.py checks every quote. Fields that fail are sent
 back once (repair) for an exact quote or null, and the result is verified again.
 """

@@ -195,6 +195,24 @@ def test_name_must_be_inside_one_excerpt_not_across_the_join():
     assert reasons(verify(p, pages)) == {"name": "value_not_in_quote"}
 
 
+def test_stored_quote_gets_the_page_character_for_a_control_character():
+    pages = PAGES | {HOME: "We’ve raised a €12M Series A to grow across Europe. Acme Analytics"}
+    sig = Signal(kind="funding", evidence=ev("Series A", quote="We\x01ve raised a €12M Series A"), date=None)
+    kept = verify(profile(signals=[sig]), pages).profile.signals[0].evidence.quote
+    assert kept == "We've raised a €12M Series A"  # normalize() makes ’ a plain '
+
+
+def test_stored_quote_is_filled_per_excerpt():
+    from prospect_scout.verify import fill_wildcards, match_quote, normalize, normalize_quote
+
+    page = normalize("Starter plan · €49 per month for small teams. Growth plan · €199 per month for larger teams.")
+    raw = "Starter plan \x01 €49 per month ... Growth plan \x01 €199 per month"
+    quote = normalize_quote(raw)
+    spans = match_quote(quote, page)
+    assert fill_wildcards(raw, quote, page, spans) == "Starter plan · €49 per month ... Growth plan · €199 per month"
+    assert fill_wildcards("No controls", "no controls", page, spans) == "No controls"
+
+
 def test_find_quote_returns_positions_in_the_page_text():
     from prospect_scout.verify import find_quote
 
