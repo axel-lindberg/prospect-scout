@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Pleo",
+  "one_liner": "Pleo offers smart corporate payment cards and automated expense management software for businesses.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "per_seat",
+  "public_pricing": "yes",
+  "markets": "Europe"
+ },
+ "usage": {
+  "input_tokens": 3242,
+  "output_tokens": 56,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.917
+}

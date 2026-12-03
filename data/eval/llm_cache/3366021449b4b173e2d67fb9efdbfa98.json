@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "SavvyCal",
+   "source_url": "https://savvycal.com/company",
+   "quote": "Company \u0000 SavvyCal"
+  },
+  "one_liner": {
+   "value": "SavvyCal is a scheduling software that helps users book meetings efficiently while protecting their focus time.",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal is billed per user. When you invite colleagues to your team, we grant them paid access and adjust your seat count to match"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal does the heavy lifting, whether you\u0000re booking as a group or sharing the load."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "SavvyCal is billed per user. When you invite colleagues to your team, we grant them paid access and adjust your seat count to match"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "Basic $10/user/mo ... Premium $17/user/mo"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://savvycal.com/stripe",
+   "quote": "Choose any one-time price from your Stripe account, in whatever currency it\u0000s set up in."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4312,
+  "output_tokens": 321,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.878
+}

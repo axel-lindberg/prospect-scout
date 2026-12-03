@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://www.cervera.se/prismatch",
+     "quote": "Vi erbjuder alla våra medlemmar Prismatch. För oss är det viktigt att vi erbjuder kvalitetsprodukter till rätt pris. Som medlem i Klubb Cervera erbjuder vi även prismatch på hela vårt sortiment. Prismatch kan endast användas av privatpersoner."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4489,
+  "output_tokens": 92,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.256
+}

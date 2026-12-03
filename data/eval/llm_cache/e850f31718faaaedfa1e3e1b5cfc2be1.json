@@ -1,0 +1,47 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård.",
+     "source_url": "https://doktor.se/om-oss",
+     "quote": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård."
+    }
+   },
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2c",
+     "source_url": "https://doktor.se/",
+     "quote": "När du väljer oss som vårdgivare får du bland annat: ... Få hjälp nu ... Recensionerna hämtas från Appstore och har inte verifierats av oss."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://doktor.se/om-oss",
+     "quote": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "contact_sales",
+     "source_url": "https://doktor.se/",
+     "quote": "Patientavgiften varierar beroende på om du söker digital eller fysisk vård. Det kan också vara olika patientavgifter beroende på vilken region du är folkbokförd i, ärende och ålder. Se mer nedan!"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3397,
+  "output_tokens": 290,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.549
+}

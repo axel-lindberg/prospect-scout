@@ -1,0 +1,66 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Kvadrat",
+   "source_url": "https://kvadrat.se/",
+   "quote": "SVERIGES VASSASTE KONSULTER TILL DIN TJÄNST ... Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+  },
+  "one_liner": {
+   "value": "Kvadrat is a network of specialist consultants offering services in system development, technology, digitalization, information management, leadership, organizational and business development.",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt",
+   "quote": "Vi finns på elva orter runt om i landet."
+  },
+  "signals": [
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/ramavtal-med-science-parks-och-lead",
+     "quote": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland."
+    }
+   },
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Viktoria Fahlin tillträder som ny VD för Kvadrat Stockholm AB.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/viktoria-fahlin-ny-vd-for-kvadrat-stockholm",
+     "quote": "Viktoria Fahlin tillträder som ny VD för Kvadrat Stockholm AB."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1987,
+  "output_tokens": 517,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.642
+}

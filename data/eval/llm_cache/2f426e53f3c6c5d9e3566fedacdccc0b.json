@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Transistor",
+  "one_liner": "Podcast hosting and distribution platform that allows users to upload audio and video episodes and publish them to major podcast apps and platforms.",
+  "customer_type": "both",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 5137,
+  "output_tokens": 63,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.898
+}

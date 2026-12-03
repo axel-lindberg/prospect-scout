@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "HiQ",
+   "source_url": "https://hiq.se/",
+   "quote": "HiQ är Software-First – ingenjörerna som bygger system som fungerar i produktion, i realtid, där det verkligen spelar roll."
+  },
+  "one_liner": {
+   "value": "HiQ delivers innovative, customized software and system development services that optimize business operations and improve digital infrastructure, integrating AI and providing secure, scalable IT foundations.",
+   "source_url": "https://hiq.se/",
+   "quote": "Vi levererar innovativa, skräddarsydda lösningar som optimerar verksamheten och förbättrar er digitala infrastruktur. AI är inte ett tillägg. Det är en del av hur modern mjukvara byggs."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+   "quote": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster... gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://hiq.se/",
+   "quote": "Vi levererar innovativa, skräddarsydda lösningar som optimerar verksamheten och förbättrar er digitala infrastruktur. ... Vi blir en integrerad del av er verksamhet, oavsett om ni behöver en enskild expert eller ett helt team."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://hiq.se/",
+   "quote": "Kontakta oss Lämna dina uppgifter så återkommer vi inom kort."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://hiq.se/",
+   "quote": "Kontakta oss Lämna dina uppgifter så återkommer vi inom kort."
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+   "quote": "... gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5113,
+  "output_tokens": 449,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.733
+}

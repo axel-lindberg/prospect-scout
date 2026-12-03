@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Tibber",
+  "one_liner": "A digital electricity company offering an app-based service that helps consumers lower their electricity bills by automating consumption and smart charging of electric vehicles.",
+  "customer_type": "b2c",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "Sweden, Norway, Germany, Netherlands"
+ },
+ "usage": {
+  "input_tokens": 2997,
+  "output_tokens": 76,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.748
+}

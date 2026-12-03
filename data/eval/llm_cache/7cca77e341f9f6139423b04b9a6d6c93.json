@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Teamtailor",
+   "source_url": "https://teamtailor.com/",
+   "quote": "Teamtailor AISurfaces matches, drafts job ads, summarizes resumes."
+  },
+  "one_liner": {
+   "value": "Teamtailor is specialized in hiring, building systems that help companies make better hiring decisions.",
+   "source_url": "https://www.teamtailor.com/en-us/about",
+   "quote": "Teamtailor is specialized in hiring, building systems that help companies make better hiring decisions."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://www.teamtailor.com/en-us/about",
+   "quote": "Used by 13,000+ companies around the world, Teamtailor helps hiring teams attract, engage and hire the right people"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://teamtailor.com/",
+   "quote": "With AI running through the whole hiring process, helping your team move faster, stay sharper and spend less time on admin."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://www.teamtailor.com/en-us/pricing",
+   "quote": "Let us give you a quote Schedule a call to get your custom quote"
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://www.teamtailor.com/en-us/pricing",
+   "quote": "Schedule a call to get your custom quote"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.teamtailor.com/en-us/about",
+   "quote": "Used by 13,000+ companies around the world"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2290,
+  "output_tokens": 311,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.755
+}

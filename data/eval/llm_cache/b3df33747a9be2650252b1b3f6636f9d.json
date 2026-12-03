@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://transistor.fm/pricing",
+     "quote": "All prices in USD. Billed monthly. Starter ... Professional ... Business ... Start a free trial — Starter ... Start a free trial — Professional ... Start a free trial — Business"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5976,
+  "output_tokens": 69,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.955
+}

@@ -375,3 +375,234 @@ One real gap and two bookkeeping fixes:
 - **Small ones:** `--fetch-only --hubspot` is rejected instead of silently skipping HubSpot; clients
   are closed with an `AsyncExitStack`, so a failing `make_llm` can't leak the HubSpot client; and
   `CompanyIds` closes its connection if creating the table fails.
+
+## M6: evaluation
+
+- **The eval set.** 30 companies, fetched 2026-12-03 with the normal fetcher (robots.txt, cache) and
+  saved as `data/eval/pages/<domain>.json`: 18 B2B SaaS, 4 edge cases (Klarna, Spotify, Tibber,
+  Polestar), 5 consumer brands and retailers, 3 consultancies. Four candidates were left out:
+  `hm.com` and `knowit.se` returned no HTML, and **`duolingo.com` and `voi.com` returned status
+  `ok` with 8 and 0 characters of text** (JavaScript-only pages). The fetcher should treat a near-empty
+  homepage as an error; not changed here (fetch is M1 scope), but `eval.py --fetch` refuses fixtures
+  under 200 chars.
+- **Labels describe the fetched text, not the company.** `public_pricing: no` for Mentimeter and
+  Planday, whose pricing pages show amounts only through JavaScript; `name: unknown` for Spotify,
+  because its fetched page is only song titles and never says "Spotify". The labels are a first pass
+  written by Claude from the fixture text and need a review by a person (`labeled_by` in
+  `labels.yaml`, shown in `eval.md`). Some are arguable: consultancies are labelled
+  `pricing_model: unknown`, and the agent's `contact_sales` (from "Contact us") counts as wrong. I didn't
+  change any label after seeing results.
+- **Reproducible by recording, not by temperature.** Every LLM answer is saved in
+  `data/eval/llm_cache/` (one JSON file per call, keyed by a hash of model, temperature, prompts, schema
+  and sample number) and replayed after that. `python scripts/eval.py --offline` rebuilds
+  `results/eval.md` exactly, with no API key. Each company runs 3 samples to measure stability. The
+  `no_repair` variant replays the first answer of the `verified` run, so the two differ only by the
+  repair call. A change to the *verifier* costs nothing to re-evaluate except the repair calls whose
+  input changed. `--prune` deletes recorded answers the current code no longer uses (41 after the
+  verifier change).
+- **The baseline** (one prompt, plain values, no quotes, no verification, same pages) is a fair
+  comparison: it is told to use null for anything the pages don't say. It still never did: 0%
+  correct-unknown.
+
+### First run: what the numbers said (before any fix)
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first answer) | Tier agreement |
+|---|---|---|---|---|---|
+| verify + repair | 75% | 13% | 54% | 27% | 92% |
+| verify, no repair | 65% | 13% | 65% | 27% | 78% |
+| baseline | 94% | 18% | 0% | – | 97% |
+
+The verifier mostly lost true facts: of the dropped graded values, **68 were right and 24 wrong**. I read
+every drop by reason:
+
+- **`unknown_url` (27), a verifier bug.** The model cites `https://pleo.io/se/about` for a page stored as
+  `https://www.pleo.io/se/about`. fetch.py has treated `www.x` and `x` as one site since M1; verify.py
+  didn't. Every one of these was a true value. Fix: URL keys ignore the scheme, a leading `www.` and host
+  case (two fetched URLs with one key are both checked).
+- **`quote_not_found` with "..." (56), the M2 open question.** Pricing facts sit in tables, so the
+  model quotes several cells joined with "..." (Linear "Basic $10 per user/month ... Business $16 per
+  user/month", Pleo, Storyblok, Lemlist, Basecamp, Stripe). Each part is on the page; the joined string
+  isn't. The repair then asks for one contiguous span, and the model quotes the whole table, which
+  fails `quote_too_long`. So the same true pricing facts were lost in every sample. Measured on the
+  recorded first answers: with each part >= 12 chars, in order, within **600** chars, 14 would pass;
+  within **1,500**, 40 (32 right, 4 wrong, and the wrong ones were mostly Planday
+  `public_pricing=yes` with no amount, which the price check still rejects). Within 3,000 only a few
+  more pass, including a Spotify song-list "quote". **Decision: accept "..." quotes** with parts >= 12
+  chars, in order, on one page, within 1,500 chars. The 300-char quote limit and the price check still
+  apply, and the note shows the quote with its "..." so a person sees it was shortened. Every
+  character of proof is still on the page. Only the gaps are new.
+- **`missing_proof` (26): true negatives.** `is_software: no` for a jeans shop comes with no quote,
+  because there's nothing to quote for an absence. Most were right. But the same pattern carries the
+  wrong `contact_sales`/`no` guesses for consultancies. **Kept strict:** no proof, no fact.
+- **One contradiction code can catch:** Polestar `public_pricing=no` with the quote "...privatleasing
+  från 6 995 kr/mån". Now `price_in_quote`: a "no" whose own quote shows a price is dropped.
+
+### After the fixes (same recorded answers, plus new repair calls)
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first answer) | Tier agreement | Cost | LLM time |
+|---|---|---|---|---|---|---|---|
+| verify + repair | **83%** | 14% | 51% | **19%** | 92% | $0.0039 | 11.2 s |
+| verify, no repair | 75% | 13% | 65% | 19% | 88% | $0.0024 | 8.5 s |
+| baseline | 94% | 18% | 0% | – | 97% | $0.0016 | 2.1 s |
+
+36 kept values now rely on a "..." quote (29 right, 3 wrong by my labels). Dropped graded values: 37
+right, 19 wrong. The verifier still loses about 2 true facts for each error it catches, mostly negatives
+without a quote and quotes over 300 chars.
+
+### What it means, honestly
+
+- **The baseline is more accurate on these 30 companies**, and it isn't close: 94% vs 83%. They are
+  well-known companies with easy sites, and `gpt-4.1-mini` knows many of them, so a model that answers
+  every field gets most of them right. The cost shows on the pages that don't say: for Spotify's page
+  of song titles the baseline answered every field from memory, including `public_pricing: yes` with no
+  price anywhere, and scored it **tier A (80) in all 3 samples**. The pipeline gave 30–50 (C/B). The
+  baseline never once said unknown (0% vs 51%), and it is wrong more often when it answers (18% vs 14%).
+  Its values also carry no quote, so a rep can't check them. The trade is accuracy on easy, famous
+  companies for answers that can be checked and an honest "unknown". On the small, unknown companies
+  outbound actually targets, the memory advantage should shrink. That's an untested claim; the next eval
+  set should include them.
+- **Repair is worth it:** +8 points of accuracy and +4 points of tier agreement for +60% cost
+  ($0.0024 → $0.0039 per company), with the wrong rate about the same (13% → 14%). Kept on.
+- **"Wrong despite verified" is 14%, and it is semantic, not invented text.** The quote is real but the
+  reading is debatable: "Contact us" → `contact_sales` for consultancies and Upsales (11 of the cases),
+  `customer_type=both` for IKEA, Oatly, Shopify and Klarna, `is_software=yes` for HiQ ("Software-First")
+  and Tibber (an electricity company with an app). **Decision: no LLM judge now.** A judge would make
+  the same borderline calls with another LLM. Tighter field definitions in the extraction prompt are
+  the cheaper next step (e.g. `contact_sales` needs a pricing or quote page, not a contact form). That
+  change means re-recording the eval (about $0.50 and 6 minutes), so it waits for a separate decision.
+- **Tier stability is 90% (27/30 companies).** Klarna gives C, B and A in its 3 samples on the same
+  page, swinging on `customer_type` b2c/both. That's the M3 worry, measured. HiQ goes B/A/A. Running
+  extraction twice and scoring unknown when the runs disagree would fix it at 2x the extraction cost.
+  Not done.
+- **Signals almost never score.** 44 verified signals, only 6 dated, so 38 count for nothing
+  (`count_undated: false`). The date-layout question from M3 is moot at this size: only 2 signals had
+  different dates on both sides of the quote. **Decision: keep "closest date wins".** The real gap is
+  that news and blog pages rarely put dates where trafilatura keeps them.
+- **The drafts are correct but generic.** 19 drafts, 0 flagged by the checks. But 11 of the first 15
+  cite `pricing_model` ("I noticed Pleo uses a tiered subscription pricing model..."), because
+  undated signals aren't citable either. Hand ratings in `results/draft_ratings.csv` are left for a
+  person to fill in. Rating my own drafts would not be an independent check.
+- **Cost of the eval itself:** $0.50 for the 264 recorded calls kept (plus the 41 pruned repair calls),
+  5.7 minutes for the first recording at 4 in parallel. Re-running offline takes about 1.3 seconds.
+
+### M6 follow-up: prompt changes and a holdout set
+
+- **A holdout set to keep the tuning honest.** 17 smaller, less famous companies (9 small SaaS, 4
+  retailers, a healthcare provider, a staffing firm and 2 consultancies), labelled and committed
+  *before* any LLM ran on them (commit `aa6e50c`), then run once with the untuned prompt for a "before"
+  number (commit `f982ddf`). Report: `results/eval_holdout.md`. Fetching them found one new fetch bug:
+  **`cygni.se` redirects to `accenture.com`, and the fetcher followed it and collected Accenture's
+  pages**, so a run would have researched the wrong company. A redirect to another site should be an
+  error (fetch scope, not changed here).
+- **The famous-company theory was wrong.** The baseline scores 92% on the holdout too (94% on the main
+  set), so its lead is not mostly memory of well-known companies. Most facts on these sites are simply
+  easy to read, and a model that always answers gets most of them right.
+- **The prompt changes** (one commit, `extract.py`): (1) say that " ... " excerpts are accepted (>= 12
+  chars each, in page order) and ask for single price lines; (2) a "no" needs a quote too (what the
+  company sells instead, or "contact sales"); (3) tighter definitions: `both` needs consumers AND
+  businesses on the page, `is_software` is "no" for service firms with an app, a general "contact us"
+  is not `contact_sales`, `public_pricing` is null when the pages say nothing about price. The quote
+  limits in the prompts come from `verify.py`'s constants (tested), so they can't drift apart.
+- **The first re-run showed the model now writes quotes the matcher rejected.** `quote_not_found` went
+  from 55 to 103. Reading them: table cells glued by HTML-to-text ("99 krPer användare/månad",
+  "Basic$10/user/mo") while the model writes the natural space; an ellipsis at the start or end of a
+  single excerpt; and 18 of 2,384 recorded quotes with a control character where the page has ·, ’ or
+  an emoji (the LLM output, not our parsing). Fix in `verify.find_quote`: ignore spaces when matching,
+  ignore an ellipsis at either end, let a control character match exactly one character. Still dropped,
+  correctly: translated or paraphrased quotes, a meta-sentence ("Contact sales for pricing is not
+  explicitly stated, but...") passed off as a quote, and right quotes cited with the wrong URL (PLAN
+  §5.3 says a wrong URL fails; a quote found on another fetched page could be re-pointed, but that's a
+  spec change to decide on, not a fix).
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first) | Tier agreement |
+|---|---|---|---|---|---|
+| Main, before → after | 83% → 83% | 14% → **7%** | 51% → **67%** | 19% → 19% | 92% → 94% |
+| Holdout, before → after | 75% → 76% | 13% → **9%** | 37% → 37% | 30% → **24%** | 78% → **88%** |
+| Baseline (unchanged) | 94% / 92% | 18% / 18% | 0% / 0% | – | 97% / 100% |
+
+- **What the changes did: fewer wrong answers, not more right ones.** Accuracy is flat, but the rate of
+  wrong values halved on the main set and fell by a third on the holdout, and tier agreement on the
+  holdout rose 10 points. On the holdout, `customer_type` went 92% → 98% and `is_software` 84% → 92%,
+  both with 0% wrong. For an outbound tool that's the better trade: a wrong "B2B software" puts a
+  bad prospect in tier A, while an unknown just lowers confidence.
+- **Pricing got worse on the holdout:** `pricing_model` 46% → 38%, `public_pricing` 47% → 39%. Two
+  causes, read from the runs but **not acted on**, since acting on them would tune to the holdout: (a)
+  Mio's price list is cells like "Pris: 599:-" (11 chars, under the 12-char excerpt minimum, while every
+  part is on the page); (b) the consultancy/staffing/healthcare `contact_sales` guess survived the
+  new definition: Omegapoint's "Ska vi ta nästa steg tillsammans?" ("Shall we take the next step
+  together?") passes as proof of contact-sales pricing. Next round: lower `MIN_SPLIT_PART` to 8 or so
+  (the main-set measurement in M6 showed no difference between 5 and 12), and a deterministic check
+  that a `contact_sales` quote mentions price, pricing, quote or offer. Both must be checked on a **new**
+  holdout set, since this one has now been looked at.
+- **Repair is worth less with the new prompt:** +3 points on the main set (was +8), +8 on the
+  holdout (was +13), at +60% cost. The first answers are better, so there's less to repair. Still on.
+- **Cost:** the 406 recordings kept for both sets cost $0.76 (286 older ones were pruned). A full
+  re-record of both sets takes about 6 minutes; an offline rebuild about 2 seconds.
+- **Drafts were regenerated** from the new profiles (still unrated). Still mostly `pricing_model` facts.
+
+### M6 code review
+
+None of these changed a number in `results/`: the recorded answers never hit them. They are holes,
+now closed.
+
+- **A malformed `source_url` crashed the whole company.** The new `_url_key` uses `urlsplit`, which
+  raises on "https://[x.com/p"; nothing caught it, so `run.py`, HubSpot sync and the eval would stop.
+  Now such a URL matches no page: `unknown_url`.
+- **A quote of control characters proved anything.** Each one was a one-character wildcard, so
+  "\x01\x01\x01\x01" matched every page. Now a quote needs 10 real characters per wildcard.
+- **The extra checks read the LLM's copy, not the page.** With wildcards and ignored spaces, the two
+  can differ: "Starter \x0049 per month" hides the € that makes `public_pricing=no` a contradiction.
+  The checks now read the matched page text, and also the LLM's copy when it has no wildcard (it then
+  has the page's exact characters; glued cells like "99 krPer" hide "kr" from the price regex, and the
+  LLM's spacing restores it). `yes` needs a price in either reading; `no` fails if either shows one.
+- **Control characters that count as whitespace** (\x0b, \x0c, \x1c-\x1f) were collapsed into spaces
+  before matching, so they weren't wildcards as documented. `normalize` now turns every control
+  character into one placeholder first.
+- **`--prune --samples 1` would have deleted samples 1 and 2** of every company, and they can't be
+  recorded again identically (temperature 0 isn't deterministic). Prune now needs the default 3 samples.
+- **A partial run (`--only`, other `--samples`) overwrote the committed results**, and the drafts CSV
+  with them, losing every other company's hand ratings. Partial runs now write to `results/partial/`
+  (gitignored) and never touch the ratings.
+- **A hand rating like "2.5" or "n/a" crashed the report** after all the LLM work. Ratings must be 1, 2 or
+  3; other rows are left out and counted in the report.
+- **Name grading was too lenient:** "AB" counted as correct for "Acme Analytics AB". Names now need a
+  whole-word match of at least 3 characters. No eval value was affected.
+- **Accepted, not fixed:** since spaces are ignored, "no table" matches "notable". The reviewer's
+  suggestion (spaces in the quote optional) matches that too: glued table cells and a split word look
+  the same in the text. The risk is a meaning change made only by moving spaces; the eval saw none.
+- The label-count test no longer fails when a 31st company is added.
+
+### M6 second code review
+
+Again no number in `results/` changed.
+
+- **My first-review fix broke page text.** To make whitespace-like control characters (\x0b, \x0c,
+  \x1c-\x1f) wildcards in LLM quotes, I mapped them in `normalize`, which also runs on page text. A page
+  with "Plans\x0cfrom" then no longer matched the honest quote "Plans from". Now only the quote is
+  mapped (`normalize_quote`); in page text they are whitespace again.
+- **A percentage counted as an amount for `public_pricing=no`.** "Contact sales... 99.9% uptime per
+  month" looked like a price (the percentage-fee pattern), so a correct "no" was dropped. The "no"
+  contradiction now needs a currency amount; "yes" still accepts a percentage fee.
+- **A name could appear across a " ... " join.** "Welcome to Acme ... Analytics dashboards" passed
+  for "Acme Analytics". The checks now read each excerpt on its own.
+- **A run with failed companies or drafts, or with `--no-drafts`, overwrote the committed results**,
+  and a failed draft dropped that company's hand ratings from the CSV. Any of these now makes the run
+  partial (written to `results/partial/`, ratings untouched), and failed drafts give exit code 1.
+- **Name grading accepted "Inc" for "Stripe, Inc."** Names are now compared without legal suffixes,
+  and the answer must contain the label's first word ("Fathom" for "Fathom Analytics", not
+  "Analytics").
+- **Open: the "word-for-word" wording in CLAUDE.md / PLAN.md §1.** The verifier now accepts "..."
+  excerpts, ignores spaces and allows rare wildcards, and the stored quote is the LLM's text. Every
+  character of an excerpt is still on the page (except a wildcard, at most 1 per 10 characters). The
+  principle text should say so; that's the owner's call, so it's not changed here.
+
+### "No fact without proof" wording (owner's decision)
+
+- CLAUDE.md and PLAN.md §1 now say what verify.py checks: every part of the quote is on the page
+  ("..." joins allowed, spacing ignored, nothing else may differ), not "word for word". We kept the
+  LLM's quote as the stored quote rather than the matched page text: the page text has HTML-to-text
+  glue ("99 krPer månad") that a rep searching the live page wouldn't find.
+- **Stored quotes no longer carry control characters.** Each is replaced by the page character it
+  matched (from the normalized page, so a letter comes back lowercase). One real case in the eval:
+  Storyblok's "a CMS that was built for the world \x01." where the page has an emoji. Its draft prompt
+  changed with it, so that one draft was recorded again; no eval number changed.

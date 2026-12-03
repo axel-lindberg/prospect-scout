@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Buttondown is the last email platform you’ll switch to.",
+     "source_url": "https://buttondown.com/",
+     "quote": "Buttondown is the last email platform you’ll switch to."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://buttondown.com/",
+     "quote": "Buttondown won me over with their superior product and second to none customer service. ... Our automations, personalizations, and editor help you send the right message to the right people. ... Our API is feature-complete & beloved in the industry."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://buttondown.com/pricing",
+     "quote": "All of these prices assume that you're sending at most one email a day to your entire subscriber base. If you're sending more than that, you'll need to contact us and we can talk about what usage-based pricing would look like for you."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3949,
+  "output_tokens": 209,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.286
+}

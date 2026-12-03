@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Mio",
+  "one_liner": "Retailer selling sofas, furniture, and home decor products.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "one_time",
+  "public_pricing": "yes",
+  "markets": "Sweden"
+ },
+ "usage": {
+  "input_tokens": 2793,
+  "output_tokens": 53,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.895
+}

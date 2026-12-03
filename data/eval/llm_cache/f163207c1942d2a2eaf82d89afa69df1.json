@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Transistor",
+   "source_url": "https://transistor.fm/",
+   "quote": "The podcasts you love are powered by Transistor"
+  },
+  "one_liner": {
+   "value": "Transistor is a podcast hosting platform that lets you upload audio or video episodes once and publish them to every major podcast app.",
+   "source_url": "https://transistor.fm/",
+   "quote": "Upload your audio or video episode once, and we'll publish it to every major podcast app."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://transistor.fm/about",
+   "quote": "Today, we serve over 40,000 podcasts of all types. Our customers include indie podcasters, small businesses, and enterprise companies."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://transistor.fm/",
+   "quote": "Upload your audio or video episode once, and we'll publish it to every major podcast app."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://transistor.fm/pricing",
+   "quote": "Starter - 40,000 monthly audio downloads ... Professional - 200,000 monthly audio downloads ... Business - 400,000 monthly audio downloads"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://transistor.fm/pricing",
+   "quote": "Starter - 40,000 monthly audio downloads ... Professional - 200,000 monthly audio downloads ... Business - 400,000 monthly audio downloads"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://transistor.fm/about",
+   "quote": "We help you distribute your show to platforms like Apple Podcasts, YouTube, and Spotify."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5908,
+  "output_tokens": 328,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.599
+}

@@ -45,6 +45,16 @@ def test_prompt_contains_every_page_with_its_url(settings):
     assert "acme.example" in call["user"]
 
 
+def test_prompts_state_the_verifier_limits():
+    """The prompts tell the model the same quote rules verify.py enforces."""
+    from prospect_scout.verify import MAX_QUOTE_CHARS, MIN_SPLIT_PART
+
+    for prompt in (SYSTEM_PROMPT, REPAIR_INSTRUCTIONS):
+        assert f"at least {MIN_SPLIT_PART} characters" in prompt
+        assert f"at most {MAX_QUOTE_CHARS} characters" in prompt
+        assert '" ... "' in prompt
+
+
 def test_domain_and_pages_used_are_set_by_code(settings):
     result = run(FakeLLM([llm_output()]), settings)
     assert result.profile.domain == "acme.example"

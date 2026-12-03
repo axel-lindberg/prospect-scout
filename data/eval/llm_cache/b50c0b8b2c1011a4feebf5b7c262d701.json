@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://www.planday.com/pricing",
+     "quote": "Starter Per user/month Min. 5 users / Upgrade or cancel anytime ... Plus Per user/month ... Pro Customised pricing."
+    }
+   },
+   {
+    "field": "signals[2]",
+    "evidence": {
+     "value": "Dave Lee appointed as Planday’s new CEO effective 1 May 2023.",
+     "source_url": "https://www.planday.com/resources/press",
+     "quote": "Xero, the global small business platform, today announces Dave Lee has been appointed as Planday’s new CEO, effective 1 May 2023."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4731,
+  "output_tokens": 137,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.298
+}

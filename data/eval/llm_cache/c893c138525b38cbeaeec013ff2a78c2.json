@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Jollyroom",
+  "one_liner": "An online retailer selling a wide range of children's and baby products, including toys, clothing, and maternity items.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "one_time",
+  "public_pricing": "yes",
+  "markets": "Nordics, expanding into Europe"
+ },
+ "usage": {
+  "input_tokens": 3716,
+  "output_tokens": 68,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.978
+}

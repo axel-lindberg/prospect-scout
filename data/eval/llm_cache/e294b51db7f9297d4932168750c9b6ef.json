@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2c",
+     "source_url": "https://www.mio.se/alltid-lagt-pris",
+     "quote": "Prisvärda produkter för hemmet På Mio hittar du alltid prisvärda produkter för hemmets alla rum."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "one_time",
+     "source_url": "https://www.mio.se/alltid-lagt-pris",
+     "quote": "Pris: 5:- ... Pris: 8.995:- ... Pris: 6.995:- ... Pris: 599:- ... Pris: 3.995:-"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.mio.se/alltid-lagt-pris",
+     "quote": "Pris: 5:- ... Pris: 8.995:- ... Pris: 6.995:- ... Pris: 599:- ... Pris: 3.995:-"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3763,
+  "output_tokens": 198,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.707
+}

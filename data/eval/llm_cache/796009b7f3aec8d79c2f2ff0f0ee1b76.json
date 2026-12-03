@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Simple Analytics",
+  "one_liner": "Privacy-first web analytics tool that measures website traffic without cookies or personal data.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 3457,
+  "output_tokens": 56,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.011
+}

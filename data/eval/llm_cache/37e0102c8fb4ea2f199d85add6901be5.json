@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Kvadrat",
+     "source_url": "https://kvadrat.se/",
+     "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2118,
+  "output_tokens": 99,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.465
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Klarna",
+  "one_liner": "Klarna offers a smart payment app with features like cashback, payment options, and financial management.",
+  "customer_type": "b2c",
+  "is_software": "yes",
+  "pricing_model": "freemium",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 929,
+  "output_tokens": 62,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.611
+}

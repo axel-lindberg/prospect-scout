@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Omegapoint",
+  "one_liner": "Omegapoint provides cybersecurity consulting, secure digital innovation, and development of secure AI and cloud solutions for businesses.",
+  "customer_type": "b2b",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "Northern Europe"
+ },
+ "usage": {
+  "input_tokens": 4744,
+  "output_tokens": 66,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.258
+}

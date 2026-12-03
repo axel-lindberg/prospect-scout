@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Basecamp",
+   "source_url": "https://basecamp.com/",
+   "quote": "So we invented Basecamp, and have been improving it ever since."
+  },
+  "one_liner": {
+   "value": "The famously straightforward, easiest-to-use project management platform.",
+   "source_url": "https://basecamp.com/",
+   "quote": "The famously straightforward, easiest-to-use project management platform."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://basecamp.com/",
+   "quote": "Today, Basecamp is used across every industry, and nearly a million people, teams, companies, and non-profits worldwide rely on it daily for all sorts of things."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://basecamp.com/",
+   "quote": "So we invented Basecamp, and have been improving it ever since. In software, longevity like this isn’t luck — it’s proof it works."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://basecamp.com/pricing",
+   "quote": "Freelancer $29/mo ... Pro $79/mo ... Pro Plus $99/mo ... Pro Unlimited $199/mo, billed annually"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://basecamp.com/pricing",
+   "quote": "Freelancer $29/mo ... Pro $79/mo ... Pro Plus $99/mo ... Pro Unlimited $199/mo, billed annually"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://basecamp.com/",
+   "quote": "233 countries ... 52,000 cities"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5937,
+  "output_tokens": 315,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.359
+}

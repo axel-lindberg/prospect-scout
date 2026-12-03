@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://transistor.fm/pricing",
+     "quote": "Podcast hosting pricing Try us free for 14 days. All prices in USD. Billed monthly. Starter ... Professional ... Business"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://transistor.fm/pricing",
+     "quote": "All prices in USD. Billed monthly. Starter - 40,000 monthly audio downloads ... Professional - 200,000 monthly audio downloads ... Business - 400,000 monthly audio downloads"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 6039,
+  "output_tokens": 126,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.936
+}

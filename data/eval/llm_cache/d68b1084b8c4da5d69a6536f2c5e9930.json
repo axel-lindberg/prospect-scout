@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Klarna",
+  "one_liner": "A financial services company offering payment solutions, banking, savings, and cashback rewards through an app and card.",
+  "customer_type": "b2c",
+  "is_software": "yes",
+  "pricing_model": "freemium",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 929,
+  "output_tokens": 63,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.164
+}

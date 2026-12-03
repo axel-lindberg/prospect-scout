@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Quinyx",
+  "one_liner": "AI-powered workforce management platform for scheduling, forecasting, compliance, and employee engagement.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 3383,
+  "output_tokens": 57,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.928
+}

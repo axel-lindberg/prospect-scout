@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "signals[3]:expansion",
+    "evidence": {
+     "value": "Quinyx continues to grow internationally and announces healthcare innovators like Well Pharmacy (UK), Apotea (Sweden) and Wello (North America) as customers, in addition to global retail brand Kiko Milano and PostNord TPL, the Nordic's largest third-party logistics service.",
+     "source_url": "https://www.quinyx.com/about",
+     "quote": "Quinyx continues to grow internationally and announces healthcare innovators like Well Pharmacy (UK), Apotea (Sweden) and Wello (North America) as customers, in addition to global retail brand Kiko Milano and PostNord TPL, the Nordic's largest third-party logistics service."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4265,
+  "output_tokens": 152,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.1
+}

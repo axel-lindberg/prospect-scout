@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "signals[3]:expansion",
+    "evidence": {
+     "value": "Quinyx continues our international expansion and open two new offices, one in Boston, US and one in Amsterdam, the Netherlands.",
+     "source_url": "https://www.quinyx.com/about",
+     "quote": "2019 Quinyx continues our international expansion and open two new offices, one in Boston, US and one in Amsterdam, the Netherlands."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4238,
+  "output_tokens": 90,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.627
+}

@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Upsales is a B2B software company with a tiered subscription pricing model planning a pricing change soon, fitting our software pricing solution perfectly.",
+  "subject": "Question about your upcoming pricing change",
+  "body": "Hi, I noticed Upsales is planning a new AI-based pricing model launch soon. We help B2B software companies test and set prices using data instead of guesses. Would you be open to a quick chat about how we might support your pricing efforts?",
+  "fact_used": "Upsales Introduces New AI-Based Pricing Model Following AI Agent Workspace Launch"
+ },
+ "usage": {
+  "input_tokens": 820,
+  "output_tokens": 115,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.384
+}

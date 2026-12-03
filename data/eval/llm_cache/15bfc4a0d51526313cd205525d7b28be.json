@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Tally",
+  "one_liner": "A free, intuitive online form builder that allows anyone to create unlimited forms and submissions with advanced features and AI assistance.",
+  "customer_type": "both",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 2495,
+  "output_tokens": 62,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.902
+}

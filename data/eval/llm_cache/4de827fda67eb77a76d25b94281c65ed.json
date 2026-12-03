@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Netlight",
+  "one_liner": "An international digital consultancy partnering in digital transformation from strategy to implementation.",
+  "customer_type": "b2b",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "Europe and North America"
+ },
+ "usage": {
+  "input_tokens": 921,
+  "output_tokens": 56,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.858
+}

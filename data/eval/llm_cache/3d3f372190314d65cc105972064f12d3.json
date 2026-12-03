@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Basecamp is a B2B software company, fitting our target customer profile well.",
+  "subject": "Pricing insights for your project management platform",
+  "body": "Hi, I noticed Basecamp is known as an easy-to-use project management platform. We help B2B software companies learn what their customers are willing to pay, so pricing decisions are based on data, not guesses. Would you be open to a brief chat about how this might help your pricing approach?",
+  "fact_used": "The famously straightforward, easiest-to-use project management platform."
+ },
+ "usage": {
+  "input_tokens": 579,
+  "output_tokens": 111,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.485
+}

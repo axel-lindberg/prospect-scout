@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Spotify",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "one_liner": {
+   "value": "Spotify offers music streaming services.",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs ... Popular artists ... Popular albums and singles ... Popular radio ... Featured Charts"
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs ... Popular artists ... Popular albums and singles ... Popular radio ... Featured Charts"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "pricing_model": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1686,
+  "output_tokens": 172,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.005
+}

@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
+
+# partial eval runs (--only, other --samples)
+results/partial/

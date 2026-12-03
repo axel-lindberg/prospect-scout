@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Sweden",
+     "source_url": "https://bokio.se/om-oss",
+     "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram som gör livet enklare för småföretagare, entreprenörer och redovisningskonsulter."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 8032,
+  "output_tokens": 75,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.165
+}

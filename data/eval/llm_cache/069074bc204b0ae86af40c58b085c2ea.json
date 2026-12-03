@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://basecamp.com/pricing",
+     "quote": "Freelancer $29/mo | 3 projects 10 GB storage Includes up to 5 users ... Pro $79/mo | 8 projects 25 GB storage Includes up to 10 users ... Pro Plus $99/mo | 12 projects 100 GB storage Includes up to 15 users ... Pro Unlimited $199/mo, billed annually | UNLIMITED projects 1000 GB (1 TB) storage UNLIMITED users"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://basecamp.com/pricing",
+     "quote": "Freelancer $29/mo | 3 projects 10 GB storage Includes up to 5 users ... Pro $79/mo | 8 projects 25 GB storage Includes up to 10 users ... Pro Plus $99/mo | 12 projects 100 GB storage Includes up to 15 users ... Pro Unlimited $199/mo, billed annually | UNLIMITED projects 1000 GB (1 TB) storage UNLIMITED users"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 6068,
+  "output_tokens": 235,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.185
+}

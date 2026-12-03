@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "HiQ uses a contact sales pricing model, matching our software's focus on data-driven price setting for B2B software companies.",
+  "subject": "Pricing approach at HiQ",
+  "body": "Hi,\nI noticed HiQ uses a contact sales model for pricing. We build software that helps B2B software companies understand what customers are willing to pay, enabling data-driven price setting and testing. Would you be open to a brief chat about how this could support your pricing strategy?",
+  "fact_used": "contact_sales"
+ },
+ "usage": {
+  "input_tokens": 706,
+  "output_tokens": 106,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.654
+}

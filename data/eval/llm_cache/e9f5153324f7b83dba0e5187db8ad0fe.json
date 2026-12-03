@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Nudie Jeans",
+  "one_liner": "Sells organic cotton jeans and apparel designed for durability and sustainability.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "one_time",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 1744,
+  "output_tokens": 55,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.882
+}

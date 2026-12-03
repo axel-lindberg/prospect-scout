@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Buttondown",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown won me over with their superior product and second to none customer service.\""
+  },
+  "one_liner": {
+   "value": "Buttondown is an email newsletter platform that helps creators send and manage their newsletters with high deliverability, automation, and personalization features.",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown is the last email platform you’ll switch to. ... Our automations, personalizations, and editor help you send the right message to the right people."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://buttondown.com/",
+   "quote": "We power single individuals and enterprise-grade businesses without compromising on either."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown is just a newsletter backend service... Our API is feature-complete & beloved in the industry."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://buttondown.com/pricing",
+   "quote": "We charge you mostly for active subscribers, and let you decide the rest."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://buttondown.com/pricing",
+   "quote": "We charge you mostly for active subscribers... Are you registered as a 501(c)(3) non-profit... You can get a 50% discount on your plan."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://buttondown.com/",
+   "quote": "We power single individuals and enterprise-grade businesses without compromising on either."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3674,
+  "output_tokens": 323,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.727
+}

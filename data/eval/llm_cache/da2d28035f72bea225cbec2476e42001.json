@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://www.rewardful.com/pricing",
+     "quote": "Rewardful charges a subscription fee and takes 0% of affiliate-attributed revenue. Amount From $49/month Based on monthly affiliate-attributed revenue ... Enterprise is tiered. Higher usage moves to a higher tier."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.rewardful.com/pricing",
+     "quote": "Amount From $49/month Based on monthly affiliate-attributed revenue ... Up to $7,500/month in affiliate-attributed revenue ... Up to $15,000/month in affiliate-attributed revenue ... Enterprise is tiered."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3800,
+  "output_tokens": 152,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.408
+}

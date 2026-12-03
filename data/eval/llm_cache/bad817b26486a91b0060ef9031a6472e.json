@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Teamtailor is a B2B software company with a contact sales pricing model, fitting our focus on helping B2B software firms set prices based on customer data.",
+  "subject": "Pricing approach for your hiring software",
+  "body": "Hi,\nI see Teamtailor builds systems to help companies improve hiring decisions and uses a contact sales pricing model. We help B2B software companies discover what customers will pay, so pricing is based on data, not guesses. Would you be open to a brief chat about how this might fit your pricing process?",
+  "fact_used": "contact_sales"
+ },
+ "usage": {
+  "input_tokens": 633,
+  "output_tokens": 121,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.582
+}

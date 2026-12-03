@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Rewardful",
+  "one_liner": "Affiliate and referral management platform for SaaS companies with native Stripe integration to launch and scale affiliate programs.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 2870,
+  "output_tokens": 61,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.95
+}

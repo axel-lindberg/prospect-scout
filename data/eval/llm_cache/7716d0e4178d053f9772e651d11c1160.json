@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Mentimeter is a B2B software company offering interactive engagement tools, fitting well with our pricing software for B2B software firms.",
+  "subject": "helping with pricing for your software",
+  "body": "Hi,\nI see Mentimeter offers interactive engagement software for meetings and events. We help B2B software companies understand what customers are willing to pay, so pricing decisions are based on data, not guesses. Would you be open to a brief chat about how this might support your pricing strategy?",
+  "fact_used": "Mentimeter sells interactive engagement software for meetings, classrooms, and live events including brainstorming tools, quizzes, live polls, and surveys."
+ },
+ "usage": {
+  "input_tokens": 632,
+  "output_tokens": 134,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.721
+}

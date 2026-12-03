@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Oatly",
+   "source_url": "https://oatly.com/",
+   "quote": "the Original Oat Drink Company"
+  },
+  "one_liner": {
+   "value": "Oatly sells oat-based dairy alternative products including oat drinks, cooking products, chilled oat drinks, spreads, oatgurt, ice cream, cold foam, and soft serve.",
+   "source_url": "https://oatly.com/",
+   "quote": "Products > Oat Drink > Cooking > Chilled Oat Drinks > Spread > Oatgurt > Ice Cream > Cold Foam > Soft Serve"
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://oatly.com/",
+   "quote": "the Original Oat Drink Company"
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://oatly.com/",
+   "quote": "the Original Oat Drink Company"
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "UK and EU (at least)",
+   "source_url": "https://www.oatly.com/random-answers/17-facts-about-oatly-and-nutrition",
+   "quote": "The content of this article is intended for audiences in the UK and EU; different regulatory rules may apply to other countries."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5980,
+  "output_tokens": 269,
+  "cached_input_tokens": 5760
+ },
+ "latency_s": 6.024
+}

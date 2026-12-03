@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Creators just want to reach their audience, but why is that so weird right now? Social platforms come & go. Email providers grow and stop supporting you. Or they’ll shut down, despite the fact that you need your email to work like it’s a utility that you can depend on.",
+     "source_url": "https://buttondown.com/",
+     "quote": "Creators just want to reach their audience, but why is that so weird right now? Social platforms come & go. Email providers grow and stop supporting you. Or they’ll shut down, despite the fact that you need your email to work like it’s a utility that you can depend on."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://buttondown.com/",
+     "quote": "Buttondown is just a newsletter backend service, and wasn't trying to transform itself into a full-on social network or curated feed. ... Our API is feature-complete & beloved in the industry."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://buttondown.com/pricing",
+     "quote": "All of these prices assume that you're sending at most one email a day to your entire subscriber base. If you're sending more than that, you'll need to contact us and we can talk about what usage-based pricing would look like for you."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3898,
+  "output_tokens": 287,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.627
+}

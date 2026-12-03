@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Quinyx is a B2B software company with a contact sales pricing model, fitting well for our pricing data solution.",
+  "subject": "Pricing insights for your sales model",
+  "body": "Hi,\nI noticed Quinyx uses a contact sales pricing model for its AI-powered workforce management platform. We help B2B software companies understand what customers are willing to pay, so pricing decisions are based on data, not guesses. Would you be open to a brief chat about how this could support your pricing strategy?",
+  "fact_used": "contact_sales"
+ },
+ "usage": {
+  "input_tokens": 722,
+  "output_tokens": 113,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.564
+}

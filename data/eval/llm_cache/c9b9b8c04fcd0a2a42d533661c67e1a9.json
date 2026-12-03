@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "HiQ",
+  "one_liner": "HiQ provides software-first IT consulting and development services including AI integration, digital design, cybersecurity, cloud solutions, and managed services to optimize and secure digital infrastructures.",
+  "customer_type": "b2b",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "Nordics and Europe"
+ },
+ "usage": {
+  "input_tokens": 4342,
+  "output_tokens": 75,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.675
+}

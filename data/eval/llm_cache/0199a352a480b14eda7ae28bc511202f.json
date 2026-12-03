@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Naturkompaniet",
+  "one_liner": "A Swedish outdoor retail store selling outdoor clothing and equipment from many well-known brands.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "one_time",
+  "public_pricing": "yes",
+  "markets": "Sweden"
+ },
+ "usage": {
+  "input_tokens": 1336,
+  "output_tokens": 59,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.811
+}

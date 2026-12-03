@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Spotify",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "one_liner": {
+   "value": "Spotify offers music streaming services with access to songs, albums, and radio stations.",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs ... Popular radio ... Featured Charts ... Home Search Your Library Premium"
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs ... Popular radio ... Featured Charts ... Home Search Your Library Premium"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify offers music streaming services ... Home Search Your Library Premium"
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://spotify.com/",
+   "quote": "Premium"
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://spotify.com/",
+   "quote": "Top Songs - Global ... Top 50 - Global"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1686,
+  "output_tokens": 209,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.555
+}

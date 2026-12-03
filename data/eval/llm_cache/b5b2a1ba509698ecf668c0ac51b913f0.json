@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "PostHog",
+   "source_url": "https://posthog.com/",
+   "quote": "Join 500,000+ teams already shipping with PostHog."
+  },
+  "one_liner": {
+   "value": "PostHog is a single place to ingest, store, and query your product and company data including analytics, errors, replays, and business data.",
+   "source_url": "https://posthog.com/",
+   "quote": "PostHog is the single place to ingest, store, and query your product and company data. Analytics, replays, errors, and logs, stitched together on-the-fly to answer any question you have."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://posthog.com/about",
+   "quote": "PostHog is a single platform for people who build things."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://posthog.com/",
+   "quote": "PostHog ingests and stores your analytics, errors, replays, and business data so you and your agents can query and act on it."
+  },
+  "pricing_model": {
+   "value": "usage_based",
+   "source_url": "https://posthog.com/pricing",
+   "quote": "PostHog has per-product usage-based pricing. This means you only pay for what you use, such as events captured, sessions recorded, and flags requested."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://posthog.com/pricing",
+   "quote": "PostHog is free to use and each product has a generous free monthly allowance (1M events for analytics, 5K session replays, 1M feature flag requests, and more). There is no minimum spend or annual contracts needed and you can set billing limits so you're never surprised."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://posthog.com/",
+   "quote": "Join 500,000+ teams already shipping with PostHog."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 9139,
+  "output_tokens": 388,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.79
+}

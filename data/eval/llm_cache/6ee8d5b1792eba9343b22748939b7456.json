@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://www.fortnox.se/produkt/prislista",
+     "quote": "Alla priser är exklusive moms. Om inget annat anges avser priserna per användare och månad vid 12 månaders avtalsperiod. Bokföring 199 kr/mån Bokföring & Fakturering 368 kr/mån Bokföring, Fakturering & Lön 597 kr/mån Bokföring, Fakturering, Lön & Analys 896 kr/mån."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.fortnox.se/produkt/prislista",
+     "quote": "Bokföring 199 kr/mån Bokföring & Fakturering 368 kr/mån Bokföring, Fakturering & Lön 597 kr/mån Bokföring, Fakturering, Lön & Analys 896 kr/mån."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 8442,
+  "output_tokens": 214,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.06
+}

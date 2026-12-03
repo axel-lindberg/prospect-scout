@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://stripe.com/se/pricing",
+     "quote": "Få tillgång till en komplett betalningsplattform med enkla pay-as-you-go-priser. Inga startavgifter, månadsavgifter eller dolda avgifter. ... 2 % om valutaväxling krävs för internationella kort ... per genomförd transaktion för Klarna ... per lyckad debitering för kort från EES och Storbritannien ... 0,25 % startavgifter för plattformar som implementerar sin egen prisstrategi för betalningar."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://stripe.com/",
+     "quote": "135+ valutor och betalningsmetoder som stöds. ... 50 % av Fortune 100-företagen har använt Stripe för att växa sina företag ... Expandera verksamheten tryggt och säkert ... Skala upp globalt med en enda integration."
+    }
+   },
+   {
+    "field": "signals[1]:expansion",
+    "evidence": {
+     "value": "PayTo available in Australia ... Businesses in Australia can now offer PayTo. Accept one-off and recurring direct debits with PayTo to get real-time payment confirmation and funds deposited into your Stripe balance instantly.",
+     "source_url": "https://stripe.com/se/blog",
+     "quote": "PayTo available in Australia ... Businesses in Australia can now offer PayTo. Accept one-off and recurring direct debits with PayTo to get real-time payment confirmation and funds deposited into your Stripe balance instantly."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 9428,
+  "output_tokens": 327,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.877
+}

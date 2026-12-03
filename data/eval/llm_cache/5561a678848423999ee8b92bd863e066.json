@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Pleo is a B2B software company with a per-seat pricing model, fitting well with our pricing data software for B2B SaaS companies.",
+  "subject": "help with pricing per user",
+  "body": "Hi, I noticed Pleo uses a per-seat pricing model for its corporate card and expense management software. We help B2B software companies understand what customers are willing to pay, so pricing decisions are based on data, not guesses. Would you be open to a quick chat about how this might help your pricing strategy?",
+  "fact_used": "per_seat"
+ },
+ "usage": {
+  "input_tokens": 670,
+  "output_tokens": 118,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.217
+}

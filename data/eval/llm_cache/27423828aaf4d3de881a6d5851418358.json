@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Klarna",
+     "source_url": "https://klarna.com/",
+     "quote": "Dina Klarna-transaktioner har inbyggt köparskydd och avancerat bedrägeriskydd."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1759,
+  "output_tokens": 57,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.489
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Tuple",
+  "one_liner": "Screen sharing and remote collaboration software designed specifically for software developers to enable seamless pair programming and remote control.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "per_seat",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 2788,
+  "output_tokens": 60,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.114
+}

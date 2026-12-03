@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Plausible Analytics",
+  "one_liner": "Privacy-friendly, lightweight web analytics software providing simple, cookie-free website traffic insights as a Google Analytics alternative.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 6286,
+  "output_tokens": 64,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.057
+}

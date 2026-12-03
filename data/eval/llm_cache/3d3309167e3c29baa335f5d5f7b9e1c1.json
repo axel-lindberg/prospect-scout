@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.pleo.io/se/pricing",
+     "quote": "99 krPer användare/månad ... 174 krPer användare/månad ... 224 krPer användare/månad"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4082,
+  "output_tokens": 64,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.246
+}

@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Kvadrat",
+     "source_url": "https://kvadrat.se/",
+     "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+    }
+   },
+   {
+    "field": "signals[0]",
+    "evidence": {
+     "value": "Kvadrat Linköping has signed a framework agreement with Linköping Science Park, Norrköping Science Park and LEAD in Östergötland to offer specialists in growth, entrepreneurship, process management, cluster development, testbed environments and business coaching.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/ramavtal-med-science-parks-och-lead",
+     "quote": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland. Ramavtalet markerar ett fördjupat och fortsatt samarbete där Kvadrat erbjuder specialister inom områden som tillväxt och entreprenörskap, processledning, klusterutveckling, testbäddsmiljöer och affärscoachning i regionen."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2265,
+  "output_tokens": 253,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.222
+}

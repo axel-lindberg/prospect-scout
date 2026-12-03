@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Polestar",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "Om Polestar Polestars bilar sätter en ny standard för elektrisk prestanda."
+  },
+  "one_liner": {
+   "value": "Polestar sells electric performance cars with minimalist design, innovative technology, and sustainable solutions.",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "Polestars bilar sätter en ny standard för elektrisk prestanda. De präglas av minimalistisk design, innovativ teknik, hållbara lösningar och kompromisslöshet."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "Polestars bilar sätter en ny standard för elektrisk prestanda."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån. ... Erbjudandet gäller Polestar 4 coupé med finansieringsalternativ ”Polestar Privatleasing\" vid leverans senast 2026-12-31."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "I dag har vi spaces, kontor, produktionsanläggningar och service points i många länder."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2760,
+  "output_tokens": 353,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.767
+}

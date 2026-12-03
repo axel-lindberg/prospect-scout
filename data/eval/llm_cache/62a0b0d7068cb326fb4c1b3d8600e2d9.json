@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "One tool to run your company. Essentials for staying organized. Includes: Trial AI capabilities like generating docs, or autofilling databases ... AI agents handle repetitive tasks autonomously, so your team doesn’t have to.",
+     "source_url": "https://www.notion.com/pricing",
+     "quote": "One tool to run your company. Essentials for staying organized. Includes: Trial AI capabilities like generating docs, or autofilling databases ... AI agents handle repetitive tasks autonomously, so your team doesn’t have to."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "Notion AI ... AI agents handle repetitive tasks autonomously ... Run custom code on Notion to extend agents, sync data, and trigger workflows.",
+     "source_url": "https://www.notion.com/pricing",
+     "quote": "Notion AI ... AI agents handle repetitive tasks autonomously ... Run custom code on Notion to extend agents, sync data, and trigger workflows."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5288,
+  "output_tokens": 202,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.601
+}

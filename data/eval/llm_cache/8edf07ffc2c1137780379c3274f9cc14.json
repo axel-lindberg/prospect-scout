@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "Pricing is based on the number of users.",
+     "source_url": "https://www.lemlist.com/pricing",
+     "quote": "Pricing is based on the number of users. Go for Enterprise if you need a custom plan for larger teams with specific volume, security, flexibility, or support requirements."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "$69$55/ month UsersUnlimited - Unlimited users & Email senders ... $109$87/ month User(s) ... Custom",
+     "source_url": "https://www.lemlist.com/pricing",
+     "quote": "$69$55/ month UsersUnlimited - Unlimited users & Email senders ... $109$87/ month User(s) ... Custom"
+    }
+   },
+   {
+    "field": "signals",
+    "evidence": {
+     "value": "Get 1 entire month of Lemlist for free ... $69$55/ month UsersUnlimited ... $109$87/ month User(s) ... Custom",
+     "source_url": "https://www.lemlist.com/pricing",
+     "quote": "Get 1 entire month of Lemlist for free ... $69$55/ month UsersUnlimited ... $109$87/ month User(s) ... Custom"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4029,
+  "output_tokens": 247,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.476
+}

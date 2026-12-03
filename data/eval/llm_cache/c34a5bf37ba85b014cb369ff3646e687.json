@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Spotify uses a tiered subscription pricing model, matching our focus on helping tiered subscription B2B software companies with pricing.",
+  "subject": "Question about your subscription pricing",
+  "body": "Hi, I noticed Spotify uses a tiered subscription pricing model. We build software that helps companies test and set prices based on customer willingness to pay. Would you be interested in exploring how data could support your pricing decisions?",
+  "fact_used": "tiered_subscription"
+ },
+ "usage": {
+  "input_tokens": 557,
+  "output_tokens": 92,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.264
+}

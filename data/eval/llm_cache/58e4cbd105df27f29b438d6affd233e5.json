@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "PostHog",
+  "one_liner": "PostHog provides an all-in-one product analytics and data platform that ingests, stores, and queries product and business data to help teams understand user behavior, track errors, run experiments, and ship improvements.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "usage_based",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 8368,
+  "output_tokens": 83,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.691
+}

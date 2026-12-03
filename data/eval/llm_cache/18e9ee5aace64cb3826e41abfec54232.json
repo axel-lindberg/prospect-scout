@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Pleo",
+   "source_url": "https://pleo.io/",
+   "quote": "Från första kortdragningen till slutlig avstämning ger Pleo dig full kontroll över företagsutgifterna"
+  },
+  "one_liner": {
+   "value": "Pleo offers smart corporate cards and automated expense management software for businesses.",
+   "source_url": "https://pleo.io/se/about",
+   "quote": "Pleo hanterar utgifter åt nytänkande företag. Våra smarta företagskort hjälper tusentals verksamheter i hela Europa."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://pleo.io/se/about",
+   "quote": "Pleo hanterar utgifter åt nytänkande företag. Våra smarta företagskort hjälper tusentals verksamheter i hela Europa."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://pleo.io/se/about",
+   "quote": "Plattformen samlar hela företagets utgiftshantering på ett och samma ställe – från företagskort, utlägg och leverantörsfakturor till prenumerationer, realtidskategorisering av utgifter och cash management."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://www.pleo.io/se/pricing",
+   "quote": "99 kr Per användare/månad ... 174 kr Per användare/månad ... 224 kr Per användare/månad"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.pleo.io/se/pricing",
+   "quote": "99 kr Per användare/månad ... 174 kr Per användare/månad ... 224 kr Per användare/månad"
+  },
+  "markets": {
+   "value": "Europe",
+   "source_url": "https://pleo.io/se/about",
+   "quote": "Mer än 40 000+ företag använder våra företagskort i 16 europeiska länder."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4013,
+  "output_tokens": 386,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.781
+}

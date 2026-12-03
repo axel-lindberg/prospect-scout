@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Shopify",
+  "one_liner": "An all-in-one commerce platform that enables businesses to create online stores, accept payments, and sell across multiple channels including AI chats and marketplaces.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 3486,
+  "output_tokens": 69,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.951
+}

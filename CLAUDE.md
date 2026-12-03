@@ -9,9 +9,10 @@ drafts a first email (never sent), and logs everything to HubSpot. An eval set m
 1. **Code decides, the LLM explains.** Fetching, fact checking, scoring, dedup and HubSpot
    writes are deterministic, tested Python. The LLM only extracts facts from text and writes
    the reason line and the email draft.
-2. **No fact without proof.** Every extracted field has a `source_url` and a word-for-word
-   `quote`. Code checks the quote is in the fetched page text; if not, the field becomes
-   unknown and the drop is logged.
+2. **No fact without proof.** Every extracted field has a `source_url` and a `quote` from
+   that page. Code checks every part of the quote against the fetched page text: excerpts
+   may be joined with "...", spacing is ignored, and nothing else may differ. If the check
+   fails, the field becomes unknown and the drop is logged.
 3. **Measure everything.** Every run logs tokens, cost, time and dropped fields. The eval
    runs on cached pages so results are reproducible.
 4. **Never send anything.** Email drafts are saved as HubSpot notes, never sent.
@@ -43,6 +44,10 @@ python scripts/run.py --fetch-only stripe.com klarna.com   # fetch only, no key 
 python scripts/run.py stripe.com                          # fetch -> extract -> verify -> score -> draft (add --json, -v, --no-draft)
 python scripts/setup_hubspot.py                          # once: create ps_* company properties (needs HUBSPOT_TOKEN)
 python scripts/run.py --hubspot stripe.com                # ... -> upsert company + note in HubSpot
+python scripts/eval.py --offline                         # rebuild results/eval*.md from saved pages + recorded LLM answers
+python scripts/eval.py --set holdout                     # only the holdout set (labelled before any run; never tune on it)
+python scripts/eval.py                                   # same, recording any answer not yet recorded (needs key)
+python scripts/eval.py --fetch                           # save page fixtures for new labelled domains
 
 # test (offline)
 pytest

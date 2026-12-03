@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Cervera",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "one_liner": {
+   "value": "Cervera sells quality kitchen, tableware, and home products through physical stores and online.",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://cervera.se/prismatch",
+   "quote": "Prismatch kan endast användas av privatpersoner"
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://cervera.se/prismatch",
+   "quote": "Som medlem i Klubb Cervera erbjuder vi även prismatch på hela vårt sortiment. Det betyder att om du inom 14 dagar hittar samma vara till ett lägre pris och att produkten finns i lager hos någon annan återförsäljare betalar vi tillbaka mellanskillnaden."
+  },
+  "markets": {
+   "value": "Sweden, Norway, Finland",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4397,
+  "output_tokens": 397,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.302
+}

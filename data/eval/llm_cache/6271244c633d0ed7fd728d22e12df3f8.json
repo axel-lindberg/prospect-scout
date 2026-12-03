@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "PostHog is a B2B software company with a usage-based pricing model, matching our focus on helping such companies set prices with data.",
+  "subject": "Question about your pricing model",
+  "body": "Hi,\nI noticed PostHog uses per-product pricing where customers pay based on usage like events captured and sessions recorded. We help B2B software companies set and test prices using real customer data instead of guesses. Would you be open to a brief chat about how this might work for you?",
+  "fact_used": "PostHog has per-product usage-based pricing. This means you only pay for what you use, such as events captured, sessions recorded, and flags requested."
+ },
+ "usage": {
+  "input_tokens": 948,
+  "output_tokens": 141,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.149
+}

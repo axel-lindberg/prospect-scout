@@ -1,0 +1,137 @@
+# Holdout set: smaller, less famous companies, labelled BEFORE any LLM run on them and never
+# used to tune prompts or checks. Same rules as labels.yaml (labels describe the fetched text in
+# data/eval/pages/<domain>.json). Report: results/eval_holdout.md.
+#
+# Left out when fetching (2026-12-03): timeedit.com and zoezi.se (55 and 101 chars: JavaScript
+# pages), hemnet.se (no HTML), cygni.se (redirects to accenture.com, and the fetcher then
+# collected Accenture's pages).
+as_of: 2026-12-03
+labeled_by: Claude (first pass from the fixture text, to be reviewed by Axel)
+
+companies:
+  # --- small B2B SaaS ------------------------------------------------------------------------
+  - domain: bokio.se
+    name: Bokio
+    customer_type: b2b                  # "för småföretagare, entreprenörer och redovisningskonsulter"
+    is_software: yes
+    pricing_model: tiered_subscription  # Basic / Premium / Business / Plus
+    public_pricing: yes                 # "49 kr/mån"
+    tier: A
+  - domain: usefathom.com
+    name: Fathom
+    customer_type: [b2b, both]          # website owners
+    is_software: yes
+    pricing_model: [tiered_subscription, usage_based]   # plans by monthly pageviews
+    public_pricing: yes                 # "From $15/month"
+    tier: A
+  - domain: buttondown.com
+    name: Buttondown
+    customer_type: [b2b, both]          # creators and businesses
+    is_software: yes
+    pricing_model: [usage_based, tiered_subscription]   # "We charge you mostly for active subscribers"
+    public_pricing: no                  # pricing page text has no amounts
+    tier: A
+  - domain: tally.so
+    name: Tally
+    customer_type: [b2b, both]          # "Creators and teams"
+    is_software: yes
+    pricing_model: [freemium, tiered_subscription]   # free + Pro / Business
+    public_pricing: no                  # Pro / Business named, no amounts in the text
+    tier: A
+  - domain: savvycal.com
+    name: SavvyCal
+    customer_type: [b2b, both]
+    is_software: yes
+    pricing_model: [per_seat, tiered_subscription]   # "Basic$10/user/mo", "Premium$17/user/mo"
+    public_pricing: yes
+    tier: A
+  - domain: tuple.app
+    name: Tuple
+    customer_type: b2b                  # engineering teams
+    is_software: yes
+    pricing_model: [per_seat, tiered_subscription]   # Standard "per user per month" / Enterprise
+    public_pricing: no                  # the Standard amount is not in the text
+    tier: A
+  - domain: transistor.fm
+    name: Transistor
+    customer_type: [b2b, both]          # podcasters, "high-volume shows and networks"
+    is_software: yes
+    pricing_model: tiered_subscription  # Starter / Professional / Business
+    public_pricing: no                  # "All prices in USD", but no amounts in the text
+    tier: A
+  - domain: rewardful.com
+    name: Rewardful
+    customer_type: b2b                  # "helps SaaS companies"
+    is_software: yes
+    pricing_model: [tiered_subscription, usage_based]   # plans by affiliate revenue
+    public_pricing: yes                 # "Starting at $49/mo"
+    tier: A
+  - domain: simpleanalytics.com
+    name: Simple Analytics
+    customer_type: [b2b, both]          # "website owners and marketing teams"
+    is_software: yes
+    pricing_model: [tiered_subscription, per_seat, freemium, usage_based]   # pageview estimate, +€20/user, free hobby tier
+    public_pricing: yes                 # "+€20/mo per extra user"
+    tier: A
+
+  # --- edge cases ------------------------------------------------------------------------------
+  - domain: doktor.se
+    name: Doktor.se
+    customer_type: b2c                  # patients
+    is_software: no                     # a healthcare provider, digital and physical clinics
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+  - domain: academicwork.se
+    name: Academic Work
+    customer_type: b2b                  # staffing and recruitment for organisations
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+
+  # --- retail ---------------------------------------------------------------------------------
+  - domain: mio.se
+    name: Mio
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: yes                 # "Pris: 8.995:-"
+    tier: C
+  - domain: naturkompaniet.se
+    name: Naturkompaniet
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: unknown             # no prices or price talk in the text
+    tier: C
+  - domain: cervera.se
+    name: Cervera
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: no                  # talks about its prices (prismatch), no amounts
+    tier: C
+  - domain: jollyroom.se
+    name: Jollyroom
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: yes                 # "499 kr"
+    tier: C
+
+  # --- consultancies --------------------------------------------------------------------------
+  - domain: omegapoint.se
+    name: Omegapoint
+    customer_type: b2b
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+  - domain: kvadrat.se
+    name: Kvadrat
+    customer_type: b2b
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C

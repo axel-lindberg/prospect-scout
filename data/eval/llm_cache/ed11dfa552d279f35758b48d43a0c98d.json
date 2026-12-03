@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Omegapoint",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet."
+  },
+  "one_liner": {
+   "value": "Omegapoint helps organizations develop and secure their digital business through cybersecurity consulting, application development, cloud services, and AI solutions.",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. ... Vi hjälper dig med säker affärsutveckling ... Applikationsutveckling och molntjänster ... AI som är cybersäker ... Defensiv och offensiv säkerhet (penetrationstester) ... Säkra integrationer och dataflöden."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Vi hjälper dig med säker affärsutveckling ... Applikationsutveckling och molntjänster ... Defensiv och offensiv säkerhet (penetrationstester) ... Vi är marknadsledare och uppfyller de allra högsta säkerhetskraven i PMFS och KSF genom vår produkt Craton."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Ska vi ta nästa steg tillsammans?"
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Ska vi ta nästa steg tillsammans?"
+  },
+  "markets": {
+   "value": "northern Europe",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5515,
+  "output_tokens": 430,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.234
+}

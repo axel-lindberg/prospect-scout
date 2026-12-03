@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Notion",
+  "one_liner": "An all-in-one workspace software that combines docs, projects, meetings, and tools to help teams organize knowledge and collaborate efficiently, enhanced with AI capabilities.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "per_seat",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 4341,
+  "output_tokens": 71,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.238
+}

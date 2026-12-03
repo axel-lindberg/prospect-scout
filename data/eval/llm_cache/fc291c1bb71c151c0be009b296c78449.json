@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://jollyroom.se/",
+     "quote": "499 kr ... 699 kr ... 2 795 kr ... 269 kr ... 249 kr ... 395 kr ... 209 kr ... 649 kr ... 499 kr ... 449 kr ... 299 kr ... 1 799 kr ... 2 499 kr ... 339 kr ... 369 kr ... 399 kr"
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Nordics",
+     "source_url": "https://www.jollyroom.se/kundservice/om-oss",
+     "quote": "Jollyroom är Nordens största barn- och babybutik på nätet ... Efter att ha vunnit nr. 1 positionen på den Nordiska marknaden har vi nu påbörjat expansionen in i Europa."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4684,
+  "output_tokens": 183,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.789
+}
