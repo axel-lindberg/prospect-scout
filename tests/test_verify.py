@@ -87,6 +87,57 @@ def test_trailing_slash_in_url_is_tolerated_and_canonicalised():
     assert result.profile.name.source_url == HOME
 
 
+def test_www_and_scheme_in_url_are_tolerated_and_canonicalised():
+    """fetch.py treats www.x and x as one site; the LLM often drops or adds the "www."."""
+    for url in ("https://www.acme.example/pricing", "http://acme.example/pricing/", "https://WWW.Acme.example/pricing"):
+        result = verify(profile(pricing_model=ev("tiered_subscription", url, "Starter\n€49 per month")), PAGES)
+        assert result.dropped == [] and result.profile.pricing_model.source_url == PRICING
+    other_path = profile(pricing_model=ev("tiered_subscription", "https://www.acme.example/prices", "Starter"))
+    assert reasons(verify(other_path, PAGES)) == {"pricing_model": "unknown_url"}
+
+
+def test_two_fetched_urls_with_one_key_are_both_checked():
+    pages = {"https://acme.example/p": "Page one text here.", "https://www.acme.example/p": "Starter plan €49 per month"}
+    result = verify(profile(public_pricing=ev("yes", "https://acme.example/p", "€49 per month")), pages | PAGES)
+    assert result.profile.public_pricing.source_url == "https://www.acme.example/p"
+
+
+# --- quotes shortened with "..." ------------------------------------------------------------
+
+
+def test_split_quote_passes_when_every_part_is_in_order_and_close():
+    p = profile(
+        pricing_model=ev("tiered_subscription", PRICING, "Starter €49 per month ... Growth €199 per month"),
+        public_pricing=ev("yes", PRICING, "Starter €49 per month… Contact sales for a custom quote"),
+    )
+    assert verify(p, PAGES).dropped == []
+
+
+@pytest.mark.parametrize("quote", [
+    "Growth €199 per month ... Starter €49 per month",  # out of order
+    "Starter ... Growth €199 per month",  # a part shorter than MIN_SPLIT_PART
+    "Starter €49 per month ... Enterprise plan is free",  # a part not on the page
+    "Starter €49 per month ... Growth ...",  # a short part at the end
+])
+def test_split_quote_fails(quote):
+    assert reasons(verify(profile(pricing_model=ev("tiered_subscription", PRICING, quote)), PAGES)) == {
+        "pricing_model": "quote_not_found"
+    }
+
+
+def test_split_quote_parts_must_be_close_together():
+    far = {PRICING: "Starter €49 per month\n" + "feature line\n" * 200 + "Growth €199 per month"}
+    p = profile(pricing_model=ev("tiered_subscription", PRICING, "Starter €49 per month ... Growth €199 per month"))
+    assert reasons(verify(p, PAGES | far))["pricing_model"] == "quote_not_found"
+
+
+def test_split_signal_quote_gets_the_date_inside_its_span():
+    page = "News\nWe raised a €12M Series A to expand.\n14 March 2026\nThe round was led by Example Ventures."
+    sig = Signal(kind="funding", evidence=ev("Series A", "https://acme.example/news", "We raised a €12M Series A ... The round was led by Example"), date=None)
+    result = verify(profile(signals=[sig]), PAGES | {"https://acme.example/news": page})
+    assert result.dropped == [] and result.profile.signals[0].date == dt.date(2026, 3, 14)
+
+
 def test_normalize():
     assert normalize("  We’ve raised\n\n— A ") == "we've raised - a"
 
@@ -108,6 +159,14 @@ def test_public_pricing_yes_needs_a_price_in_the_quote():
     p = profile(public_pricing=ev("no", PRICING, "Contact sales for a custom quote."))
     assert verify(p, PAGES).dropped == []
 
+
+
+def test_public_pricing_no_with_a_price_in_its_quote_is_dropped():
+    """Seen in the M6 eval: "no" proven by a quote with "från 6 995 kr/mån" in it."""
+    p = profile(public_pricing=ev("no", PRICING, "Growth\n€199 per month"))
+    assert reasons(verify(p, PAGES)) == {"public_pricing": "price_in_quote"}
+    ok = profile(public_pricing=ev("no", PRICING, "Contact sales for a custom quote."))
+    assert verify(ok, PAGES).dropped == []
 
 @pytest.mark.parametrize(
     "text",

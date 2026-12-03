@@ -10,6 +10,7 @@ import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
+from urllib.parse import urlsplit
 
 from prospect_scout.dates import find_date
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel, Signal
@@ -18,6 +19,12 @@ log = logging.getLogger(__name__)
 
 EVIDENCE_FIELDS = ("name", "one_liner", "customer_type", "is_software", "pricing_model", "public_pricing", "markets")
 MAX_QUOTE_CHARS = 300
+# A quote shortened with "..." passes if every part is on the page, in order, within
+# MAX_SPLIT_SPAN chars from the start of the first part to the end of the last, and each part
+# has at least MIN_SPLIT_PART chars. Pricing facts sit in tables, so the LLM quotes several
+# cells joined by "..."; the M6 eval measured this (NOTES.md). MAX_QUOTE_CHARS still applies.
+MIN_SPLIT_PART = 12
+MAX_SPLIT_SPAN = 1500
 UNKNOWN_VALUES = {"", "unknown", "null", "none", "n/a"}
 YES_NO = frozenset({"yes", "no"})
 
@@ -37,6 +44,7 @@ Reason = Literal[
     "invalid_value",
     "value_not_in_quote",
     "no_price_in_quote",
+    "price_in_quote",
 ]
 
 # A price: a digit plus a currency marker ("€49", "49 EUR", "199 kr", "99:-", "30¢"),
@@ -55,7 +63,12 @@ def _name_in_quote(value: str, quote: str) -> Reason | None:
 
 
 def _price_in_quote(value: str, quote: str) -> Reason | None:
-    return "no_price_in_quote" if value == "yes" and not looks_like_price(quote) else None
+    """yes needs a price in its quote; no must not have one (its own proof contradicts it)."""
+    if value == "yes" and not looks_like_price(quote):
+        return "no_price_in_quote"
+    if value == "no" and looks_like_price(quote):
+        return "price_in_quote"
+    return None
 
 
 # Extra checks that the quote supports the value, not just that it is on the page.
@@ -102,8 +115,43 @@ def normalize(text: str) -> str:
 
 
 def _url_key(url: str) -> str:
-    """Match URLs exactly except for surrounding whitespace and a trailing slash."""
-    return url.strip().rstrip("/")
+    """Match URLs exactly except for the scheme, a leading "www.", case in the host, surrounding
+    whitespace and a trailing slash. fetch.py treats www.x and x as the same site, and the LLM
+    often drops the "www." of a page it was shown."""
+    s = url.strip()
+    parts = urlsplit(s if "://" in s else "//" + s)
+    host = (parts.hostname or "").removeprefix("www.")
+    rest = parts.path + (f"?{parts.query}" if parts.query else "")
+    return (host + rest).rstrip("/")
+
+
+_ELLIPSIS = re.compile(r"\s*\.\.\.\s*")  # "…" is "..." after NFKC
+
+
+def find_quote(quote: str, text: str) -> tuple[int, int] | None:
+    """(start, end) of a normalized quote in normalized page text, or None.
+
+    An exact match first. Otherwise, if the quote is shortened with "...", every part must be
+    found in order (see MIN_SPLIT_PART, MAX_SPLIT_SPAN); the span covers first to last part."""
+    if not quote:
+        return None
+    if (i := text.find(quote)) >= 0:
+        return i, i + len(quote)
+    parts = [p for p in _ELLIPSIS.split(quote) if p.strip()]
+    if len(parts) < 2 or any(len(p) < MIN_SPLIT_PART for p in parts):
+        return None
+    start = text.find(parts[0])
+    while start >= 0:  # try each place the first part occurs
+        pos = start + len(parts[0])
+        for p in parts[1:]:
+            pos = text.find(p, pos)
+            if pos < 0 or pos + len(p) - start > MAX_SPLIT_SPAN:
+                break
+            pos += len(p)
+        else:
+            return start, pos
+        start = text.find(parts[0], start + 1)
+    return None
 
 
 def check_evidence(
@@ -112,7 +160,7 @@ def check_evidence(
     allowed: frozenset[str] | None = None,
     quote_check: Callable[[str, str], Reason | None] | None = None,
 ) -> tuple[Evidence, Reason | None]:
-    """Check one Evidence against `pages` ({url_key: (url, normalized_text)}).
+    """Check one Evidence against `pages` ({url_key: [(url, normalized_text), ...]}).
 
     Returns the cleaned Evidence and None if it passes or is simply unknown, or
     (UNKNOWN, reason) if it was dropped.
@@ -122,13 +170,14 @@ def check_evidence(
         return UNKNOWN, None
     if not ev.quote or not ev.quote.strip() or not ev.source_url or not ev.source_url.strip():
         return UNKNOWN, "missing_proof"
-    page = pages.get(_url_key(ev.source_url))
-    if page is None:
+    candidates = pages.get(_url_key(ev.source_url))
+    if not candidates:
         return UNKNOWN, "unknown_url"
     if len(ev.quote) > MAX_QUOTE_CHARS:
         return UNKNOWN, "quote_too_long"
     quote = normalize(ev.quote)
-    if quote not in page[1]:
+    page = next((pg for pg in candidates if find_quote(quote, pg[1])), None)
+    if page is None:
         return UNKNOWN, "quote_not_found"
     if allowed is not None:
         value = value.casefold()
@@ -146,7 +195,10 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
     removed. Each kept signal gets the date found next to its quote on the page (or None).
     The input profile is not modified.
     """
-    index = {_url_key(url): (url, normalize(text)) for url, text in pages.items()}
+    index: dict[str, list[tuple[str, str]]] = {}
+    for url, text in pages.items():  # two fetched URLs can share a key (x/p and www.x/p)
+        index.setdefault(_url_key(url), []).append((url, normalize(text)))
+    texts = {url: text for pages_ in index.values() for url, text in pages_}
     dropped: list[Dropped] = []
     updates: dict[str, Evidence] = {}
 
@@ -162,8 +214,9 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
         if reason:
             dropped.append(Dropped(f"signals[{i}]:{sig.kind}", reason))
         elif ev.value is not None:  # an "unknown" signal says nothing: leave it out silently
-            page_text = index[_url_key(ev.source_url)][1]
-            signals.append(Signal(kind=sig.kind, evidence=ev, date=find_date(page_text, normalize(ev.quote))))
+            page_text = texts[ev.source_url]  # check_evidence set it to the page the quote was found on
+            start, end = find_quote(normalize(ev.quote), page_text)
+            signals.append(Signal(kind=sig.kind, evidence=ev, date=find_date(page_text, page_text[start:end])))
 
     for d in dropped:
         log.info("%s: dropped %s (%s)", profile.domain, d.field, d.reason)

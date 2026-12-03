@@ -125,6 +125,7 @@ PROBLEMS = {
     "invalid_value": "the value is not one of the allowed values",
     "value_not_in_quote": "the quote does not contain the value",
     "no_price_in_quote": "public_pricing is yes, but the quote shows no price",
+    "price_in_quote": "public_pricing is no, but the quote shows a price",
 }
 
 _SIGNAL_ID = re.compile(r"signals\[(\d+)\]")
