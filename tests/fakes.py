@@ -79,6 +79,8 @@ class FakeHubSpot:
                 code = codes.pop(0)
                 return httpx.Response(code, json={"message": "fake failure", "correlationId": "corr-1"})
         body = json.loads(request.content) if request.content else None
+        if method == "GET" and path == "/account-info/v3/details":
+            return httpx.Response(200, json={"portalId": 4242, "uiDomain": "app-eu1.hubspot.com"})
         cp = "/crm/v3/objects/companies"
         pp = "/crm/v3/properties/companies"
         if method == "POST" and path == f"{cp}/search":

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from fakes import FakeHubSpot, FakeLLM
+from prospect_scout import pipeline
 from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.hubspot import HubSpotClient
 from prospect_scout.llm import LLMError
@@ -28,7 +29,7 @@ def cli(monkeypatch):
     async def fake_fetch(domains, settings):
         return [FetchResult(d, "ok", [Page(HOME, fixture("acme_home.txt"), from_cache=True)]) for d in domains]
 
-    monkeypatch.setattr(module, "fetch_domains", fake_fetch)
+    monkeypatch.setattr(pipeline, "fetch_domains", fake_fetch)
     return module
 
 
@@ -72,7 +73,7 @@ def test_a_crash_in_the_draft_step_keeps_the_report(cli, settings, monkeypatch, 
     async def broken_draft(*args, **kwargs):
         raise ValueError("bad number")
 
-    monkeypatch.setattr(cli, "draft", broken_draft)
+    monkeypatch.setattr(pipeline, "draft", broken_draft)
     assert run_cli(cli, settings, monkeypatch, [b2b_software()]) == 1
     out = capsys.readouterr().out
     assert "draft failed: ValueError: bad number" in out
@@ -149,7 +150,7 @@ def test_hubspot_local_db_error_keeps_the_report(cli, settings, monkeypatch, cap
     def broken(path):
         raise sqlite3.OperationalError("database is locked")
 
-    monkeypatch.setattr(cli, "CompanyIds", broken)
+    monkeypatch.setattr(pipeline, "CompanyIds", broken)
     assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
     out = capsys.readouterr().out
     assert "hubspot failed: local id database: database is locked" in out
@@ -160,7 +161,7 @@ def test_hubspot_local_db_os_error_keeps_the_report(cli, settings, monkeypatch, 
     def broken(path):
         raise PermissionError("read-only directory")
 
-    monkeypatch.setattr(cli, "CompanyIds", broken)
+    monkeypatch.setattr(pipeline, "CompanyIds", broken)
     assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
     assert "hubspot failed: local id database: read-only directory" in capsys.readouterr().out
 
