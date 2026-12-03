@@ -24,7 +24,7 @@ from prospect_scout.config import ICP, Settings, get_settings, load_icp  # noqa:
 from prospect_scout.draft import Drafting, draft  # noqa: E402
 from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
-from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, make_llm  # noqa: E402
+from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, Usage, make_llm  # noqa: E402
 from prospect_scout.schemas import FitResult  # noqa: E402
 from prospect_scout.score import score  # noqa: E402
 from prospect_scout.verify import EVIDENCE_FIELDS  # noqa: E402
@@ -67,6 +67,9 @@ async def research(
                 report.drafting = await draft(result.profile, report.fit, icp, llm, settings)
             except LLMError as e:
                 report.draft_error = f"draft failed: {e}"
+            except Exception as e:  # a bug in the draft checks must not lose the batch's reports
+                logging.getLogger("run").exception("%s: draft crashed", f.domain)
+                report.draft_error = f"draft failed: {type(e).__name__}: {e}"
         return report
 
     return list(await asyncio.gather(*(one(f) for f in fetched)))
@@ -108,7 +111,7 @@ def print_report(r: DomainReport) -> None:
         _print_usage("draft usage", d.model, d.llm_calls, d.usage, d.cost_usd, d.latency_s)
 
 
-def _print_usage(label: str, model: str, calls: int, u, cost: float, latency: float) -> None:
+def _print_usage(label: str, model: str, calls: int, u: Usage, cost: float, latency: float) -> None:
     print(
         f"  {label:<15} {model}, {calls} call(s): {u.input_tokens:,} in ({u.cached_input_tokens:,} cached)"
         f" / {u.output_tokens:,} out tokens, ${cost:.4f}, {latency:.1f} s"

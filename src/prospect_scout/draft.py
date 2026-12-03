@@ -11,11 +11,12 @@ a reason line written by code.
 """
 
 import datetime as dt
+import json
 import logging
 import re
 import time
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from prospect_scout.config import ICP, Settings
 from prospect_scout.llm import LLMClient, LLMError, Usage
@@ -44,8 +45,8 @@ Rules:
 - Do not write any number (price, percentage, year, count, duration, "15 minutes") unless that
   exact number appears in the facts or the sender description.
 - The email mentions exactly one concrete fact about the company from the list, in your own
-  words. Set `fact_used` to that fact's value, copied exactly as given (the text in quotes
-  after the fact id, not the evidence quote).
+  words. Set `fact_used` to that fact's value, copied exactly as given (the JSON string after
+  the fact id, without its surrounding quotes; not the evidence quote).
 - subject: at most {MAX_SUBJECT_WORDS} words. body: at most {MAX_BODY_WORDS} words, plain text, start with
   "Hi," (no name), no placeholders like [Name] or {{{{company}}}}, no signature (the rep adds it).
   End with one low-pressure question.
@@ -106,6 +107,10 @@ def draft_facts(profile: CompanyProfile, icp: ICP, today: dt.date) -> list[Fact]
     return facts
 
 
+def _js(text: str) -> str:
+    return json.dumps(text, ensure_ascii=False)
+
+
 def build_user_prompt(profile: CompanyProfile, fit: FitResult, facts: list[Fact], sender: str) -> str:
     company = profile.name.value or profile.domain
     lines = [
@@ -118,14 +123,17 @@ def build_user_prompt(profile: CompanyProfile, fit: FitResult, facts: list[Fact]
     ]
     for f in facts:
         when = f" (dated {f.date.isoformat()})" if f.date else ""
-        lines.append(f'- {f.field}{when}: "{f.value}"  evidence: "{f.quote}"')
+        # JSON strings, so a value with its own double quotes can't end early
+        lines.append(f"- {f.field}{when}: {_js(f.value)}  evidence: {_js(f.quote)}")
     return "\n".join(lines)
 
 
 # ------------------------------------------------------------------------------- checks
 
-# A number with optional separators: "1,000", "1.05", "2.9", "1 000" (space as thousands separator).
-_NUMBER = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
+# A number with optional separators: "1,000", "1.05", "2.9". A no-break or thin space is a
+# thousands separator ("1 000"). A plain space is one only on the generous side (see _numbers).
+_NUMBER = re.compile(r"\d{1,3}(?:[\u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
+_NUMBER_SPACED = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
 # Terms that contain digits but are not numbers. Everything else with a digit is checked,
 # including "Q4", "v2" and "10x".
 _NOT_NUMBERS = re.compile(r"\b(?:B2B2C|B2B|B2C|B2G|D2C|C2C|P2P)\b", re.IGNORECASE)
@@ -154,12 +162,36 @@ def parse_number(token: str) -> str:
         parts = t.split(sep)
         thousands = len(parts) > 2 or (len(parts[-1]) == 3 and parts[0] != "0")
         t = "".join(parts) if thousands else ".".join(parts)
+    if t.count(".") > 1:
+        raise ValueError(f"not one number: {token!r}")
     return format(Decimal(t).normalize(), "f")
 
 
-def _numbers(text: str) -> set[str]:
-    """Every number in `text`, by value (see parse_number), so "$0.03" and "$3" differ."""
-    return {parse_number(n) for n in _NUMBER.findall(_NOT_NUMBERS.sub(" ", text))}
+def _parse_token(token: str) -> set[str]:
+    """parse_number, but never raises: a token that isn't one number ("1.5,2.5", "2.0,1.0")
+    is read as a comma-separated list, and as a last resort as its digits."""
+    try:
+        return {parse_number(token)}
+    except (ValueError, InvalidOperation):
+        pass
+    out = set()
+    for part in token.split(","):
+        try:
+            out.add(parse_number(part))
+        except (ValueError, InvalidOperation):
+            out.add(re.sub(r"\D", "", part).lstrip("0") or "0")
+    return out
+
+
+def _numbers(text: str, spaced_thousands: bool = False) -> set[str]:
+    """Every number in `text`, by value (see parse_number), so "$0.03" and "$3" differ.
+    `spaced_thousands` also reads "10 000" as 10000 (as well as 10 and 0). It is for the
+    allowed side only: in a draft, "3 200-seat teams" is two numbers, not 3200."""
+    text = _NOT_NUMBERS.sub(" ", text)
+    found = set().union(*(_parse_token(n) for n in _NUMBER.findall(text)))
+    if spaced_thousands:
+        found |= set().union(*(_parse_token(n) for n in _NUMBER_SPACED.findall(text)))
+    return found
 
 
 def allowed_numbers(facts: list[Fact], sender: str) -> set[str]:
@@ -168,7 +200,7 @@ def allowed_numbers(facts: list[Fact], sender: str) -> set[str]:
     would let almost any small number through."""
     texts = [sender] + [f"{f.value} {f.quote}" for f in facts]
     texts += [str(f.date.year) for f in facts if f.date]
-    return set().union(*(_numbers(t) for t in texts))
+    return set().union(*(_numbers(t, spaced_thousands=True) for t in texts))
 
 
 def _stems(text: str) -> set[str]:
@@ -176,12 +208,24 @@ def _stems(text: str) -> set[str]:
     return {w[:5] for w in _WORD.findall(normalize(text)) if len(w) >= 4 and w not in _STOPWORDS}
 
 
-def mentions(value: str, body: str) -> bool:
-    """Does `body` mention `value`? Content words (4+ letters) match by 5-letter stem. A value
-    with only short words ("US", "EU") needs one of them as a whole word, matching case for
-    words with capitals, so "US" is not found in "contact us"."""
+def mentions(value: str, body: str, ignore: set[str] = frozenset()) -> bool:
+    """Does `body` mention `value`?
+
+    Content words (4+ letters) match by 5-letter stem. Stems in `ignore` (the sender's own
+    words, e.g. "software") don't count, since the pitch uses them anyway. One shared stem is
+    enough for a value with 1-2 such words, two for a longer value (a one-liner is paraphrased,
+    so all of them is too strict). If every stem is ignored, all must appear.
+    An enum value ("one_time") must appear as a phrase ("one-time", "one time"): its single
+    content word ("time") would match almost any email. A value with only short
+    words ("US", "EU") needs one of them as a whole word, matching case for words with capitals,
+    so "US" is not found in "contact us"."""
+    if re.fullmatch(r"[a-z]+(?:_[a-z]+)+", value):  # enum value: the phrase itself
+        return bool(re.search(r"(?<!\w)" + re.escape(value).replace("_", "[ -]"), normalize(body)))
     if stems := _stems(value):
-        return bool(stems & _stems(body))
+        body_stems = _stems(body)
+        if not (own := stems - ignore):
+            return stems <= body_stems
+        return len(own & body_stems) >= (1 if len(own) <= 2 else 2)
     words = _WORD.findall(value)
     capitalised = [w for w in words if not w.islower()]
     if not words:  # no letters at all, e.g. a bare number
@@ -193,12 +237,13 @@ def mentions(value: str, body: str) -> bool:
 
 def match_fact(fact_used: str, facts: list[Fact]) -> Fact | None:
     """The fact whose value equals `fact_used` (after whitespace/case/quote normalisation)."""
-    target = normalize(fact_used).strip(" .\"'")
+    target = normalize(fact_used.replace('\\"', '"')).strip(" .\"'")  # a copied JSON escape too
     return next((f for f in facts if normalize(f.value).strip(" .\"'") == target), None)
 
 
-def check_draft(resp: DraftResponse, facts: list[Fact], numbers_ok: set[str], fit: FitResult) -> list[str]:
+def check_draft(resp: DraftResponse, facts: list[Fact], fit: FitResult, sender: str) -> list[str]:
     """Deterministic checks on one LLM draft. Returns the problems (empty list = passes)."""
+    numbers_ok = allowed_numbers(facts, sender)
     problems: list[str] = []
     for name in ("reason_line", "subject", "body"):
         if not getattr(resp, name).strip():
@@ -213,7 +258,7 @@ def check_draft(resp: DraftResponse, facts: list[Fact], numbers_ok: set[str], fi
     fact = match_fact(resp.fact_used, facts)
     if fact is None:
         problems.append(f"fact_used {resp.fact_used!r} is not the exact value of any listed fact")
-    elif not mentions(fact.value, f"{resp.subject}\n{resp.body}"):  # the reader sees both
+    elif not mentions(fact.value, f"{resp.subject}\n{resp.body}", ignore=_stems(sender)):  # the reader sees both
         problems.append(f"the email does not mention fact_used {fact.value!r}")
 
     email_extra = _numbers(f"{resp.subject} {resp.body}") - numbers_ok
@@ -283,7 +328,6 @@ async def draft(
 
     sender = settings.sender_description
     user = build_user_prompt(profile, fit, facts, sender)
-    numbers_ok = allowed_numbers(facts, sender)
 
     async def call(prompt: str) -> DraftResponse:
         start = time.perf_counter()
@@ -299,7 +343,7 @@ async def draft(
 
     result = Drafting("", None, None, model=settings.draft_model)
     resp = await call(user)
-    problems = check_draft(resp, facts, numbers_ok, fit)
+    problems = check_draft(resp, facts, fit, sender)
     result.first_problems = problems
     if problems:
         log.info("%s: draft failed checks, retrying: %s", profile.domain, "; ".join(problems))
@@ -311,7 +355,7 @@ async def draft(
         except LLMError as e:
             log.warning("%s: draft retry failed, keeping the first draft for review: %s", profile.domain, e)
         else:
-            second_problems = check_draft(second, facts, numbers_ok, fit)
+            second_problems = check_draft(second, facts, fit, sender)
             if _badness(second_problems) <= _badness(problems):  # keep the better one; the retry on a tie
                 resp, problems = second, second_problems
         if problems:

@@ -69,7 +69,7 @@ def run(llm, settings, p=None, fit=FIT_A):
 
 def check(resp: DraftResponse, settings, p=None) -> list[str]:
     facts = draft_facts(p or profile(), ICP_TEST, TODAY)
-    return check_draft(resp, facts, allowed_numbers(facts, settings.sender_description), FIT_A)
+    return check_draft(resp, facts, FIT_A, settings.sender_description)
 
 
 # ------------------------------------------------------------------------------- facts
@@ -97,6 +97,7 @@ def test_prompt_contains_only_verified_facts(settings):
     user = call["user"]
     assert '- signals[0]:funding (dated 2026-05-14): "Raised a €12M Series A"' in user
     assert '- markets: "Nordics"  evidence: "Serving teams across the Nordics"' in user
+    assert "e-commerce" in user
     assert settings.sender_description in user
     assert "+25 customer_type=b2b" in user
     for left_out in ("Acme Forecast", "Germany"):  # too old / undated
@@ -306,3 +307,59 @@ def test_retry_with_an_invented_number_does_not_replace_a_slightly_long_draft(se
     assert result.email.body == long_first.body
     assert result.email.needs_review is True
     assert result.email.problems[0].startswith("body has")
+
+
+# ------------------------------------------------------------------------------- second review
+
+
+@pytest.mark.parametrize("text, numbers", [
+    ("2.0,1.0", {"2", "1"}), ("1.5,2.5 USD", {"1.5", "2.5"}), ("OAuth 2.0,1.0 and v1.2.3.4", {"2", "1", "1234"}),
+])
+def test_odd_number_tokens_never_crash(text, numbers):
+    from prospect_scout.draft import _numbers
+    assert _numbers(text) == numbers
+
+
+def test_odd_numbers_in_a_quote_do_not_crash_the_draft(settings):
+    p = profile(markets=ev("Nordics", "Rated 4.5,4.8 by teams across the Nordics"))
+    result = run(FakeLLM([reply()]), settings, p)
+    assert result.email.needs_review is False
+
+
+def test_space_separated_numbers_in_a_draft_stay_separate(settings):
+    p = profile(pricing_model=ev("per_seat", "From 200 kr per seat, 3 seats included, 10 000 kr per year"))
+    body = "Hi,\n\nYour per-seat plans start at 200 kr with 3 seats included, 10 000 kr per year. Worth a chat?"
+    assert check(reply(fact_used="per_seat", body=body), settings, p) == []
+    body = "Hi,\n\nYour per-seat plans: 3 200-seat teams pay 10,000 kr a year. Worth a chat?"
+    assert check(reply(fact_used="per_seat", body=body), settings, p) == []  # 10,000 matches "10 000"
+
+
+def test_the_senders_own_words_do_not_count_as_a_mention(settings):
+    p = profile(one_liner=ev("Payment software for online businesses", "Acme is payment software for online businesses"))
+    pitch_only = "Hi,\n\nWe build software that helps B2B software companies set prices. Worth a chat?"
+    problems = check(reply(fact_used="Payment software for online businesses", body=pitch_only), settings, p)
+    assert any("does not mention" in x for x in problems)
+    named = "Hi,\n\nI saw Acme makes payment software for online stores. Worth a chat about pricing?"
+    assert check(reply(fact_used="Payment software for online businesses", body=named), settings, p) == []
+
+
+def test_enum_values_need_their_own_words():
+    assert mentions("one_time", "a one-time licence")
+    assert not mentions("one_time", "worth your time?")
+    assert mentions("usage_based", "your usage-based pricing")
+
+
+def test_long_values_need_two_shared_words():
+    value = "Product analytics software for e-commerce teams"
+    assert mentions(value, "Acme's product analytics for online shops")
+    assert not mentions(value, "a quick question about your product", ignore={"softw"})
+
+
+def test_values_with_double_quotes_are_json_in_the_prompt(settings):
+    p = profile(one_liner=ev('The "Stripe for X" platform', 'The "Stripe for X" platform'))
+    llm = FakeLLM([reply()])
+    run(llm, settings, p)
+    assert '- one_liner: "The \\"Stripe for X\\" platform"' in llm.calls[0]["user"]
+    facts = draft_facts(p, ICP_TEST, TODAY)
+    assert match_fact('The \\"Stripe for X\\" platform', facts).field == "one_liner"
+    assert match_fact('The "Stripe for X" platform', facts).field == "one_liner"

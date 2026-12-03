@@ -65,3 +65,14 @@ def test_exit_code_is_1_when_the_draft_call_fails(cli, settings, monkeypatch, ca
     out = capsys.readouterr().out
     assert "draft failed: rate limited" in out
     assert "1/1 ok, 1 draft(s) failed" in out
+
+
+def test_a_crash_in_the_draft_step_keeps_the_report(cli, settings, monkeypatch, capsys):
+    async def broken_draft(*args, **kwargs):
+        raise ValueError("bad number")
+
+    monkeypatch.setattr(cli, "draft", broken_draft)
+    assert run_cli(cli, settings, monkeypatch, [b2b_software()]) == 1
+    out = capsys.readouterr().out
+    assert "draft failed: ValueError: bad number" in out
+    assert "tier A" in out  # profile and fit are still printed

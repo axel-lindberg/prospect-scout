@@ -229,3 +229,22 @@ A running log of what went wrong while building. It becomes the README's "things
   so later steps (Make, M7) don't treat a run without drafts as a success.
 - **Known, not fixed:** if two facts have the same value, `fact_field` names the first one,
   so the audit trail may point at the wrong field's quote. Rare; revisit if the eval shows it.
+
+### M4 second code review
+
+- **A number in a quote could crash the whole batch.** "2.0,1.0" or "1.5,2.5" parsed to
+  "2.01.0" and `Decimal` raised. Since the CLI only caught `LLMError`, one bad quote lost every
+  domain's report. Fix: a token that isn't one number is read as a comma-separated list (last
+  resort: its digits), and the CLI catches any draft error per domain, logs the traceback and
+  keeps the profile and fit.
+- **The sender's own pitch counted as mentioning the fact.** One shared stem was enough, and
+  the default sender text says "software", so `one_liner="Payment software for online
+  businesses"` passed with an email about the sender only. Now the sender's words don't count,
+  values with 3+ content words need 2 shared ones, and enum values (`one_time`) must appear as
+  a phrase ("one-time"), since "time" alone matches "worth your time?". The cost: "subscription
+  tiers" doesn't count as "tiered_subscription", so such a draft gets a retry.
+- **"3 200-seat teams" was read as 3200.** A plain space now joins thousands only on the
+  allowed side (quotes like "10 000 kr" give 10, 0 and 10000), never in the draft.
+- **Fact values are JSON strings in the prompt**, so a value with its own `"` can't end early;
+  a copied `\"` escape still matches.
+- **Not a bug:** the review said `RunResult.email_draft` must allow None; it already does.
