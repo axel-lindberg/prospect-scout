@@ -22,6 +22,7 @@ from pathlib import Path
 import httpx
 
 from prospect_scout.config import Settings
+from prospect_scout.fetch import normalize_domain
 from prospect_scout.draft import Drafting, code_reason_line
 from prospect_scout.schemas import CompanyProfile, FitResult, PricingModel
 from prospect_scout.verify import EVIDENCE_FIELDS
@@ -67,6 +68,18 @@ class HubSpotError(Exception):
 
 class MissingTokenError(HubSpotError):
     pass
+
+
+class NoteError(HubSpotError):
+    """The company was upserted but creating the note failed. A 5xx or timeout may still have
+    stored the note, so check HubSpot before running again."""
+
+    def __init__(self, cause: HubSpotError, company_id: str, created: bool) -> None:
+        super().__init__(f"company {company_id} saved, but the note failed (it may exist anyway): {cause}",
+                         cause.status)
+        self.request_id = cause.request_id
+        self.company_id = company_id
+        self.created = created
 
 
 # --------------------------------------------------------------------------- client
@@ -162,10 +175,14 @@ class CompanyIds:
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(db_path)
-        self.conn.execute(
-            "CREATE TABLE IF NOT EXISTS hubspot_companies ("
-            " domain TEXT PRIMARY KEY, company_id TEXT NOT NULL, updated_at TEXT NOT NULL)"
-        )
+        try:
+            self.conn.execute(
+                "CREATE TABLE IF NOT EXISTS hubspot_companies ("
+                " domain TEXT PRIMARY KEY, company_id TEXT NOT NULL, updated_at TEXT NOT NULL)"
+            )
+        except sqlite3.Error:
+            self.conn.close()
+            raise
 
     def get(self, domain: str) -> str | None:
         row = self.conn.execute("SELECT company_id FROM hubspot_companies WHERE domain = ?", (domain,)).fetchone()
@@ -194,8 +211,12 @@ LOOKUP_PROPERTIES = ["domain", "name", "ps_tier", "ps_fit_score"]
 
 
 def bare_domain(domain: str | None) -> str:
-    d = (domain or "").strip().lower()
-    return d.removeprefix("www.")
+    """A domain as HubSpot may store it ("https://www.Stripe.com/", "stripe.com.") in our form,
+    "" if it isn't one. Same rules as the domains we fetch."""
+    try:
+        return normalize_domain(domain or "")
+    except ValueError:
+        return ""
 
 
 async def find_company(client: HubSpotClient, domain: str) -> tuple[str, dict] | None:
@@ -419,7 +440,18 @@ async def create_note(client: HubSpotClient, company_id: str, body: str, now: dt
 class SyncResult:
     company_id: str
     created: bool  # False: an existing company was updated
-    note_id: str
+    note_id: str | None  # None: the note failed (see NoteError)
+
+
+def trusted_reason(drafting: Drafting | None) -> str | None:
+    """The LLM's reason line, if it passed the draft checks. A blank line, or one the checks
+    flagged (made-up numbers, too long), never reaches ps_reason: the property carries no
+    NEEDS REVIEW warning, unlike the note."""
+    if drafting is None or not drafting.reason_line.strip():
+        return None
+    if drafting.email and any(p.startswith("reason_line") for p in drafting.email.problems):
+        return None
+    return drafting.reason_line.strip()
 
 
 async def sync_company(
@@ -439,14 +471,17 @@ async def sync_company(
     `drafting` None means no draft step ran (or it failed, see `draft_status`): ps_reason then
     gets a line written by code, unless the earlier reason still matches tier and score."""
     now = now or dt.datetime.now(dt.UTC)
-    llm_reason = drafting.reason_line if drafting else None
+    llm_reason = trusted_reason(drafting)
     code_reason = code_reason_line(fit, "no draft")
     up = await upsert_company(
         client, ids, profile.domain, profile.name.value or profile.domain,
         company_properties(profile, fit, llm_reason, now), None if llm_reason is not None else code_reason,
     )
     note = build_note(profile, fit, llm_reason or code_reason, drafting, draft_status, dropped_fields, cost_usd, now)
-    note_id = await create_note(client, up.company_id, note, now)
+    try:
+        note_id = await create_note(client, up.company_id, note, now)
+    except HubSpotError as e:
+        raise NoteError(e, up.company_id, up.created) from e
     log.info("%s: %s company %s, note %s", profile.domain, "created" if up.created else "updated",
              up.company_id, note_id)
     return SyncResult(up.company_id, up.created, note_id)

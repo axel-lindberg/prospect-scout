@@ -163,3 +163,38 @@ def test_hubspot_local_db_os_error_keeps_the_report(cli, settings, monkeypatch, 
     monkeypatch.setattr(cli, "CompanyIds", broken)
     assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
     assert "hubspot failed: local id database: read-only directory" in capsys.readouterr().out
+
+
+def test_note_failure_prints_the_company_id(cli, settings, monkeypatch, capsys):
+    server = FakeHubSpot()
+    server.fail["POST /crm/v3/objects/notes"] = [500]
+    assert run_hubspot(cli, settings, monkeypatch, server, [b2b_software(), GOOD]) == 1
+    out = capsys.readouterr().out
+    (cid,) = server.companies
+    assert f"created company {cid}, note -" in out
+    assert "the note failed (it may exist anyway)" in out
+
+
+def test_fetch_only_with_hubspot_is_rejected(cli, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["run.py", "--fetch-only", "--hubspot", "acme.example"])
+    with pytest.raises(SystemExit) as e:
+        cli.main()
+    assert e.value.code == 2
+    assert "can't be combined with --fetch-only" in capsys.readouterr().err
+
+
+def test_clients_are_closed_when_make_llm_fails(cli, settings, monkeypatch):
+    closed = []
+
+    class Hub:
+        async def aclose(self):
+            closed.append("hubspot")
+
+    def bad_llm(s):
+        raise ValueError("bad setting")
+
+    monkeypatch.setattr(cli, "make_hubspot", lambda s: Hub())
+    monkeypatch.setattr(cli, "make_llm", bad_llm)
+    with pytest.raises(ValueError):
+        asyncio.run(cli.run_full(["acme.example"], settings, as_json=False, to_hubspot=True))
+    assert closed == ["hubspot"]

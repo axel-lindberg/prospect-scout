@@ -353,3 +353,25 @@ One real gap and two bookkeeping fixes:
   returns the Stripe company from the double run.
 - **An `OSError` opening the local database** (e.g. a read-only directory) still crashed the run;
   now caught like `sqlite3.Error`. The HubSpot client is closed even if closing the LLM client fails.
+
+### M5 third code review
+
+- **A flagged reason line reached `ps_reason`.** The note marks a draft NEEDS REVIEW, but the CRM
+  property has no such warning, so a reason line with a made-up number ("Grew 300%") went
+  straight into the field reps read, and a blank one cleared it. Now `ps_reason` takes the LLM's
+  line only if it is non-blank and no draft check flagged `reason_line`; otherwise the
+  code-written line (tier, score, reasons). A body-only problem doesn't block a good reason line.
+- **Domain spellings broke the remembered id.** A rep's "https://www.Stripe.com/" or
+  "stripe.com." failed the domain check, so the id was forgotten, and the EQ search can't find
+  those spellings either: a duplicate. The check now uses `fetch.normalize_domain`, the same rule
+  as for fetched domains. Search itself still matches only `x` and `www.x` exactly. A company
+  whose HubSpot domain is spelled another way, and that we never created, would still be
+  duplicated on the first run. Rare, and fixable only by paging through companies, which is too
+  expensive.
+- **A failed note lost the company id.** The company was saved but the report showed only an
+  error, and since note creates aren't retried after a 5xx, the note may exist anyway. Now
+  `NoteError` keeps the company id, the CLI prints it ("note -") and says to check before
+  re-running.
+- **Small ones:** `--fetch-only --hubspot` is rejected instead of silently skipping HubSpot; clients
+  are closed with an `AsyncExitStack`, so a failing `make_llm` can't leak the HubSpot client; and
+  `CompanyIds` closes its connection if creating the table fails.

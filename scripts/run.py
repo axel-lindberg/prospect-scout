@@ -9,6 +9,7 @@
 
 import argparse
 import asyncio
+import contextlib
 import json
 import logging
 import sqlite3
@@ -27,7 +28,7 @@ from prospect_scout.draft import Drafting, draft  # noqa: E402
 from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
 from prospect_scout.hubspot import (  # noqa: E402
-    CompanyIds, HubSpotClient, HubSpotError, MissingTokenError, SyncResult, make_hubspot, sync_company,
+    CompanyIds, HubSpotClient, HubSpotError, MissingTokenError, NoteError, SyncResult, make_hubspot, sync_company,
 )
 from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, Usage, make_llm  # noqa: E402
 from prospect_scout.schemas import FitResult  # noqa: E402
@@ -93,6 +94,9 @@ async def sync_hubspot(reports: list[DomainReport], client: HubSpotClient, ids: 
                 client, ids, r.result.profile, r.fit, r.drafting, r.draft_error,
                 r.result.dropped_fields, r.cost_usd,
             )
+        except NoteError as e:  # keep the company id: the rep can find it, and check for the note
+            r.hubspot = SyncResult(e.company_id, e.created, None)
+            r.hubspot_error = f"hubspot failed: {e}"
         except HubSpotError as e:
             r.hubspot_error = f"hubspot failed: {e}"
         except Exception as e:  # keep the other domains' reports
@@ -132,8 +136,8 @@ def print_report(r: DomainReport) -> None:
     print_draft(r)
     if r.hubspot:
         h = r.hubspot
-        print(f"  {'hubspot':<15} {'created' if h.created else 'updated'} company {h.company_id}, note {h.note_id}")
-    elif r.hubspot_error:
+        print(f"  {'hubspot':<15} {'created' if h.created else 'updated'} company {h.company_id}, note {h.note_id or '-'}")
+    if r.hubspot_error:
         print(f"  {'hubspot':<15} {r.hubspot_error}")
     _print_usage("usage", res.model, res.llm_calls, res.usage, res.cost_usd, res.latency_s)
     if r.drafting and r.drafting.llm_calls:
@@ -224,21 +228,21 @@ async def run_full(
     except (OSError, yaml.YAMLError, ValidationError) as e:
         print(f"error: invalid config/icp.yaml: {e}", file=sys.stderr)
         return 2
-    hubspot = None
-    if to_hubspot:
+    async with contextlib.AsyncExitStack() as stack:  # closes every client made, whatever fails
+        hubspot = None
+        if to_hubspot:
+            try:
+                hubspot = make_hubspot(settings)  # before spending tokens
+            except MissingTokenError as e:
+                print(f"error: {e}. Run without --hubspot to skip HubSpot.", file=sys.stderr)
+                return 2
+            stack.push_async_callback(hubspot.aclose)
         try:
-            hubspot = make_hubspot(settings)  # before spending tokens
-        except MissingTokenError as e:
-            print(f"error: {e}. Run without --hubspot to skip HubSpot.", file=sys.stderr)
+            llm = make_llm(settings)
+        except MissingAPIKeyError as e:
+            print(f"error: {e}. Use --fetch-only to run without it.", file=sys.stderr)
             return 2
-    try:
-        llm = make_llm(settings)
-    except MissingAPIKeyError as e:
-        print(f"error: {e}. Use --fetch-only to run without it.", file=sys.stderr)
-        if hubspot:
-            await hubspot.aclose()
-        return 2
-    try:
+        stack.push_async_callback(llm.aclose)
         reports = await research(domains, settings, llm, icp, with_draft)
         if hubspot:
             try:
@@ -252,12 +256,6 @@ async def run_full(
                     await sync_hubspot(reports, hubspot, ids)
                 finally:
                     ids.close()
-    finally:
-        try:
-            await llm.aclose()
-        finally:
-            if hubspot:
-                await hubspot.aclose()
     if as_json:
         print(json.dumps([report_json(r) for r in reports], indent=2, ensure_ascii=False))
     else:
@@ -281,6 +279,8 @@ def main() -> int:
     parser.add_argument("--hubspot", action="store_true", help="upsert each company in HubSpot and attach a note")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every dropped field to stderr")
     args = parser.parse_args()
+    if args.fetch_only and args.hubspot:
+        parser.error("--hubspot needs the full run; it can't be combined with --fetch-only")
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     for noisy in ("httpx", "httpx2", "openai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

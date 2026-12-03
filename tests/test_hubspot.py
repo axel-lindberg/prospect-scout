@@ -338,3 +338,56 @@ def test_remembered_id_with_www_domain_is_still_used(env):
     first = env.sync()
     env.server.companies[first.company_id]["domain"] = "WWW.acme.example"
     assert env.sync().company_id == first.company_id
+
+
+# ------------------------------------------------------------------------- third review fixes
+
+
+def test_flagged_or_blank_reason_line_never_reaches_ps_reason(env):
+    from prospect_scout.hubspot import trusted_reason
+
+    flagged = EMAIL.model_copy(update={"needs_review": True, "problems": ["reason_line uses numbers not in the facts: 300"]})
+    assert trusted_reason(Drafting("Grew 300% last year.", flagged, None)) is None
+    assert trusted_reason(Drafting("  ", EMAIL, None)) is None
+    body_only = EMAIL.model_copy(update={"needs_review": True, "problems": ["body has 95 words (max 90)"]})
+    assert trusted_reason(Drafting("Fine line.", body_only, None)) == "Fine line."
+
+    result = env.sync(drafting=Drafting("Grew 300% last year.", flagged, None))
+    reason = env.server.companies[result.company_id]["ps_reason"]
+    assert reason.startswith("Tier A (75/100, no draft)") and "300" not in reason
+
+
+@pytest.mark.parametrize("stored", ["https://www.Acme.example/", "acme.example.", "ACME.EXAMPLE"])
+def test_remembered_id_survives_other_domain_spellings(env, stored):
+    first = env.sync()
+    env.server.companies[first.company_id]["domain"] = stored
+    assert env.sync().company_id == first.company_id
+    assert len(env.server.companies) == 1
+
+
+def test_note_failure_keeps_the_company_id(env):
+    from prospect_scout.hubspot import NoteError
+
+    env.server.fail["POST /crm/v3/objects/notes"] = [500]
+    with pytest.raises(NoteError) as e:
+        env.sync()
+    assert e.value.company_id in env.server.companies and e.value.created
+    assert "may exist anyway" in str(e.value) and e.value.request_id == "corr-1"
+
+
+def test_company_ids_closes_its_connection_if_setup_fails(tmp_path, monkeypatch):
+    import sqlite3
+
+    closed = []
+
+    class Conn:
+        def execute(self, *a):
+            raise sqlite3.OperationalError("database is locked")
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(sqlite3, "connect", lambda path: Conn())
+    with pytest.raises(sqlite3.OperationalError):
+        CompanyIds(tmp_path / "x.db")
+    assert closed == [True]
