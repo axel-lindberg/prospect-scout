@@ -1,0 +1,55 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Simple Analytics is a privacy-first web analytics tool that shows website owners and marketing teams their pageviews, referrers, campaigns and events, without cookies or personal data.",
+     "source_url": "https://www.simpleanalytics.com/about",
+     "quote": "Simple Analytics is a privacy-first web analytics tool that shows website owners and marketing teams their pageviews, referrers, campaigns and events, without cookies or personal data."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.simpleanalytics.com/about",
+     "quote": "Simple Analytics is a privacy-first web analytics tool that shows website owners and marketing teams their pageviews, referrers, campaigns and events, without cookies or personal data."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://www.simpleanalytics.com/pricing",
+     "quote": "Includes 1 user +€20/mo per extra user... Drag the slider to see what you pay for a certain amount of data points. Simple Analytics automatically calculates your data points (first looking back one month, then the average of the previous three months)."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.simpleanalytics.com/pricing",
+     "quote": "Includes 1 user +€20/mo per extra user... Drag the slider to see what you pay for a certain amount of data points."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "unknown",
+     "source_url": null,
+     "quote": null
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4298,
+  "output_tokens": 321,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.024
+}

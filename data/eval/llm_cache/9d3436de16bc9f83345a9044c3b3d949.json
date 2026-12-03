@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Kvadrat",
+  "one_liner": "Network of specialist consultants offering services in system development, technology, digitalization, information management, leadership, and organizational development.",
+  "customer_type": "b2b",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "Sweden"
+ },
+ "usage": {
+  "input_tokens": 1216,
+  "output_tokens": 65,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.717
+}

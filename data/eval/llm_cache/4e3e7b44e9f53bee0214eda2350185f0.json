@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Cervera",
+  "one_liner": "Retailer selling quality kitchen, tableware, and home products including cookware, coffee machines, and design classics.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "one_time",
+  "public_pricing": "yes",
+  "markets": "Sweden, Norway, Finland"
+ },
+ "usage": {
+  "input_tokens": 3626,
+  "output_tokens": 68,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.065
+}

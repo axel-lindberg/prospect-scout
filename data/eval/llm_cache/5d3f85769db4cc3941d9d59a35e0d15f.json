@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Bokio",
+   "source_url": "https://bokio.se/om-oss",
+   "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram som gör livet enklare för småföretagare, entreprenörer och redovisningskonsulter."
+  },
+  "one_liner": {
+   "value": "Bokio is an all-in-one cloud-based system for small businesses offering bank services and automated bookkeeping including invoicing, payroll, and tax filing.",
+   "source_url": "https://bokio.se/",
+   "quote": "Allt-i-ett för ditt företag med banktjänster och automatiserad bokföring. Betalningar, bokföring, fakturering, löner och deklaration i ett system."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://bokio.se/om-oss",
+   "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram som gör livet enklare för småföretagare, entreprenörer och redovisningskonsulter."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://bokio.se/om-oss",
+   "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram som gör livet enklare för småföretagare, entreprenörer och redovisningskonsulter."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.bokio.se/priser",
+   "quote": "I Bokio kan du välja mellan fyra prisplaner: Basic, Premium, Business och Plus. Varje plan har en fast prenumerationsavgift som betalas per kvartal eller år."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.bokio.se/priser",
+   "quote": "Basic (från 269 kr/mån)... Premium (från 359 kr/mån)... Business (från 459 kr/mån)... Plus (599 kr/mån)"
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://bokio.se/",
+   "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram..."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 7714,
+  "output_tokens": 454,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.357
+}

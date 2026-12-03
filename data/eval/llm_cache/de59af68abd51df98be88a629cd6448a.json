@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Vi hjälper dig att utveckla och effektivisera din affär genom moderna, skalbara digitala lösningar. Med säkerhet integrerad från start bygger vi säkra applikationer och plattformar som stödjer verksamhetens behov över tid."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "contact_sales",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Vi hjälper dig att utveckla och effektivisera din affär genom moderna, skalbara digitala lösningar. Med säkerhet integrerad från start bygger vi säkra applikationer och plattformar som stödjer verksamhetens behov över tid."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Vi hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa. Från rådgivning i de första vägvalen, till att leverera och driva lösningar som används varje dag, tar vi ansvar för att få förändring att fungera."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5467,
+  "output_tokens": 271,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.275
+}

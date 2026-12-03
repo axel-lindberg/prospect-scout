@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Omegapoint",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet."
+  },
+  "one_liner": {
+   "value": "Omegapoint helps businesses develop and secure their digital operations through cybersecurity, AI solutions, application development, and cloud services.",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa. Från rådgivning i de första vägvalen, till att leverera och driva lösningar som används varje dag, tar vi ansvar för att få förändring att fungera."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Vi hjälper dig med säker affärsutveckling... Med senior expertis stöttar vi dig i att bygga motståndskraft, etablera effektiv styrning och fatta välgrundade beslut kring risk och regelefterlevnad."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Vi hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa. Från rådgivning i de första vägvalen, till att leverera och driva lösningar som används varje dag, tar vi ansvar för att få förändring att fungera."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Vi hjälper dig att utveckla och effektivisera din affär genom moderna, skalbara digitala lösningar... Vi gör det tryggt för dig att växla upp."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Ingen information om priser visas på sidan, endast erbjudanden och tjänster beskrivs."
+  },
+  "markets": {
+   "value": "Northern Europe",
+   "source_url": "https://omegapoint.se/",
+   "quote": "Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5249,
+  "output_tokens": 484,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.021
+}

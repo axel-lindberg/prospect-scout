@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård.",
+     "source_url": "https://doktor.se/om-oss",
+     "quote": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2779,
+  "output_tokens": 90,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.092
+}

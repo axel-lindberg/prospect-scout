@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Rewardful",
+   "source_url": "https://rewardful.com/",
+   "quote": "Rewardful is an affiliate and referral management platform that helps SaaS companies launch and scale affiliate programs through native Stripe integration."
+  },
+  "one_liner": {
+   "value": "Rewardful is an affiliate and referral management platform that helps SaaS companies launch and scale affiliate programs through native Stripe integration.",
+   "source_url": "https://rewardful.com/",
+   "quote": "Rewardful is an affiliate and referral management platform that helps SaaS companies launch and scale affiliate programs through native Stripe integration."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://rewardful.com/",
+   "quote": "Your affiliate tracking software trusted by 3,000+ teams at SaaS, Tech and AI companies like"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://rewardful.com/",
+   "quote": "Rewardful is an affiliate and referral management platform that helps SaaS companies launch and scale affiliate programs through native Stripe integration."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.rewardful.com/pricing",
+   "quote": "Rewardful charges a subscription fee and takes 0% of affiliate-attributed revenue. Amount From $49/month Based on monthly affiliate-attributed revenue"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.rewardful.com/pricing",
+   "quote": "Starter Up to $7,500/month in affiliate-attributed revenue Start with Starter 14-day free trial Up to $15,000/month in affiliate-attributed revenue Start with Growth Up to $30,000/month on the entry Enterprise tier Book a Demo"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.rewardful.com/about-rewardful",
+   "quote": "Today, we proudly serve thousands of customers worldwide and from diverse industries (SaaS, Tech, eCommerce, etc), providing them with the tools they need to boost sales and elevate their brands through effortless affiliate marketing."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3375,
+  "output_tokens": 401,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 23.915
+}

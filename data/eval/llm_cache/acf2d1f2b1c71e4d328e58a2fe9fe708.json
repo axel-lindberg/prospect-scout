@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv.",
+     "source_url": "https://naturkompaniet.se/",
+     "quote": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1972,
+  "output_tokens": 91,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.176
+}

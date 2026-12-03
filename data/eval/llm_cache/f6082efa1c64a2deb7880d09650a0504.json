@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "SavvyCal",
+   "source_url": "https://savvycal.com/company",
+   "quote": "Company \\u00b7 SavvyCal"
+  },
+  "one_liner": {
+   "value": "SavvyCal is a scheduling tool that replaces the traditional scheduling routine with a high-fidelity week view and helps users manage meetings, protect focus time, and collect payments for bookings.",
+   "source_url": "https://savvycal.com/",
+   "quote": "You can feel confident sending a SavvyCal link. We\\u2019ve replaced the \u00147click-a-day, then click-a-time\u00148 routine with a high-fidelity week view, so recipients see every option at once."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal connects to Google, Microsoft 365 (Outlook), iCloud, and Fastmail calendars. It creates Zoom links on any calendar, Google Meet links for bookings on a Google calendar, and Microsoft Teams links for bookings on a Microsoft 365 work or school calendar."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "SavvyCal is billed per user. When you invite colleagues to your team, we grant them paid access and adjust your seat count to match, and we keep it in sync when someone leaves."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "| Feature | Basic$10/user/mo | Premium$17/user/mo |"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal connects to Google, Microsoft 365 (Outlook), iCloud, and Fastmail calendars."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4046,
+  "output_tokens": 407,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.288
+}

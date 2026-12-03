@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Fathom Analytics",
+     "source_url": "https://usefathom.com/about",
+     "quote": "Fathom Analytics started with a tweet and a screenshot."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://usefathom.com/pricing",
+     "quote": "Choose the monthly pageviews you need across all your sites. Every plan includes every feature, unlimited team members, and a 7-day free trial."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4915,
+  "output_tokens": 108,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.47
+}

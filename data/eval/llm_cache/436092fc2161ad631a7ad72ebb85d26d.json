@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Allt-i-ett för ditt företag med banktjänster och automatiserad bokföring.",
+     "source_url": "https://bokio.se/",
+     "quote": "Allt-i-ett för ditt företag med banktjänster och automatiserad bokföring."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Sweden",
+     "source_url": "https://www.bokio.se/om-oss",
+     "quote": "Bokio är ett svenskt, molnbaserat bokföringsprogram som gör livet enklare för småföretagare, entreprenörer och redovisningskonsulter."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 7847,
+  "output_tokens": 142,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.352
+}

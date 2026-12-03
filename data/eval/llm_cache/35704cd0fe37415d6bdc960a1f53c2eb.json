@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://academicwork.se/",
+     "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3300,
+  "output_tokens": 85,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.235
+}

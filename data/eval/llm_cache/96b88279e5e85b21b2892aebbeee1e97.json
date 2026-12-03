@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Tuple",
+     "source_url": "https://tuple.app/",
+     "quote": "Tuple has become our default tool for remote pairing at Shopify. The teams love it."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://tuple.app/pricing",
+     "quote": "Enterprise\nCustom pricing available\nContact us for more information"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3376,
+  "output_tokens": 85,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.356
+}

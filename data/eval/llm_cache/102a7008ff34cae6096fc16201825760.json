@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Buttondown",
+  "one_liner": "A simple, reliable email newsletter platform focused on creators and businesses to manage and send newsletters with high deliverability and strong customer support.",
+  "customer_type": "both",
+  "is_software": "yes",
+  "pricing_model": "usage_based",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 2903,
+  "output_tokens": 64,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.079
+}

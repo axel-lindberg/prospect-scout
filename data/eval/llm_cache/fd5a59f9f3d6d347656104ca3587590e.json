@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "SavvyCal",
+     "source_url": "https://savvycal.com/company",
+     "quote": "Company · SavvyCal"
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://savvycal.com/",
+     "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://savvycal.com/pricing",
+     "quote": "Basic$10/user/mo | Premium$17/user/mo"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4252,
+  "output_tokens": 125,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.068
+}

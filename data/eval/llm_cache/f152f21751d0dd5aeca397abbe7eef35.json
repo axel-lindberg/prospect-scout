@@ -1,0 +1,66 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Kvadrat",
+   "source_url": "https://kvadrat.se/",
+   "quote": "SVERIGES VASSASTE KONSULTER TILL DIN TJÄNST"
+  },
+  "one_liner": {
+   "value": "We are Sweden's largest network of independent consultants helping companies and organizations with system development, technology, digitalization, information management, leadership, organizational and business development.",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling."
+  },
+  "pricing_model": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://kvadrat.se/",
+   "quote": "Anlita Kvadrat\nHos oss hittar du drivna och motiverade spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling."
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt",
+   "quote": "Vi finns på elva orter runt om i landet."
+  },
+  "signals": [
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "Kvadrat Linköping has signed a framework agreement with Linköping Science Park, Norrköping Science Park and LEAD in Östergötland to offer specialists in growth, entrepreneurship, process management, cluster development, testbed environments and business coaching.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/ramavtal-med-science-parks-och-lead",
+     "quote": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland. Ramavtalet markerar ett fördjupat och fortsatt samarbete där Kvadrat erbjuder specialister inom områden som tillväxt och entreprenörskap, processledning, klusterutveckling, testbäddsmiljöer och affärscoachning i regionen."
+    }
+   },
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Viktoria Fahlin will become the new CEO of Kvadrat Stockholm AB starting July 1, 2025, bringing over 20 years of experience in IT, technology and business development consulting.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/viktoria-fahlin-ny-vd-for-kvadrat-stockholm",
+     "quote": "Viktoria Fahlin tillträder som ny VD för Kvadrat Stockholm AB. Med över 20 års erfarenhet av att bygga, leda och utveckla konsultverksamheter inom IT, teknik och affärsutveckling... Viktoria tillträder tjänsten den 1 juli 2025."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1721,
+  "output_tokens": 686,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 11.851
+}

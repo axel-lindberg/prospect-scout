@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Academic Work",
+  "one_liner": "Provides recruitment and staffing services to organizations and helps individuals find jobs, focusing on young professionals and early career talents.",
+  "customer_type": "b2b and b2c",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "Europe (Sweden, Norway, Denmark, Finland, Germany, Switzerland)"
+ },
+ "usage": {
+  "input_tokens": 2761,
+  "output_tokens": 80,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.063
+}

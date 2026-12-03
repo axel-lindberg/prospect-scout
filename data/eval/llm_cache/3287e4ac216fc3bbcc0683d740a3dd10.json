@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://www.rewardful.com/pricing",
+     "quote": "Starter Growth Enterprise Monthly affiliate-attributed revenue Up to $7,500 Up to $15,000 Up to $30,000 on entry tier Rewardful transaction fee 0% Managed Payouts Optional Campaigns 1 Unlimited Team members Up to 2 Affiliates Visitors Tracking and integrations All integrations Included REST API access Multiple currencies First- or last-touch attribution Coupon code tracking Double-sided incentives Self-referral fraud detection Branding and customization Branded affiliate portal Not included Custom domain Private invite-only campaigns Custom rewards Payouts and support PayPal mass payouts Wise bulk payouts Chat and email support Phone support One-click PayPal payouts Rewardful charges a subscription fee and takes 0% of affiliate-attributed revenue."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.rewardful.com/pricing",
+     "quote": "Starter Growth Enterprise Monthly affiliate-attributed revenue Up to $7,500 Up to $15,000 Up to $30,000 on entry tier Rewardful transaction fee 0% Managed Payouts Optional Campaigns 1 Unlimited Team members Up to 2 Affiliates Visitors Tracking and integrations All integrations Included REST API access Multiple currencies First- or last-touch attribution Coupon code tracking Double-sided incentives Self-referral fraud detection Branding and customization Branded affiliate portal Not included Custom domain Private invite-only campaigns Custom rewards Payouts and support PayPal mass payouts Wise bulk payouts Chat and email support Phone support One-click PayPal payouts"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3511,
+  "output_tokens": 328,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.128
+}

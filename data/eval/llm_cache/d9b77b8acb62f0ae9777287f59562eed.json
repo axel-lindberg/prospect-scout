@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Cervera",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "one_liner": {
+   "value": "Cervera sells quality kitchen, tableware, and home products both in physical stores and online.",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://www.cervera.se/prismatch",
+   "quote": "Prismatch kan endast användas av privatpersoner"
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": null,
+   "quote": null
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://cervera.se/",
+   "quote": "Beställ på cervera.se med leverans inom 1–4 arbetsdagar och enkla returer."
+  },
+  "markets": {
+   "value": "Sweden, Norway, Finland",
+   "source_url": "https://cervera.se/",
+   "quote": "Cervera är Sveriges ledande butik för kvalitetsprodukter till kök, dukning och hem – med 70 butiker i Sverige och onlinehandel i Sverige, Norge och Finland."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4131,
+  "output_tokens": 319,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.716
+}

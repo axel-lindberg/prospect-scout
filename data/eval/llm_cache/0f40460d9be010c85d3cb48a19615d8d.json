@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Doktor.se",
+   "source_url": "https://doktor.se/",
+   "quote": "Doktor.se - den moderna vårdcentralen"
+  },
+  "one_liner": {
+   "value": "Doktor.se offers digital and physical healthcare services including video and chat consultations, physical health centers, and health checks.",
+   "source_url": "https://doktor.se/",
+   "quote": "Doktor.se grundades 2016 och är en av Sveriges största vårdgivare som idag driver både digital och fysisk vård."
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://doktor.se/om-oss",
+   "quote": "I bolagets digifysiska verksamhet arbetar allt från sjuksköterskor, specialistsköterskor, allmänläkare, specialistläkare, psykologer, kuratorer, fysioterapeuter, dietister till rehabkoordinatorer."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://doktor.se/",
+   "quote": "Chatta med vårdcentralen Visste du att du kan chatta med din vårdcentral direkt i appen och få hjälp med rådgivning och tidsbokning?"
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://doktor.se/",
+   "quote": "Att välja en Doktor.se vårdcentral kostar inget men ger dig kontinuitet och tryggare vård. Välkommen! Patientavgiften varierar beroende på om du söker digital eller fysisk vård."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://doktor.se/",
+   "quote": "Patientavgiften varierar beroende på om du söker digital eller fysisk vård. Det kan också vara olika patientavgifter beroende på vilken region du är folkbokförd i, ärende och ålder. Se mer nedan!"
+  },
+  "markets": {
+   "value": "Sweden, Germany, starting Finland",
+   "source_url": "https://doktor.se/om-oss",
+   "quote": "Koncernen är per den 31 december 2024 verksamt i Sverige och Tyskland samt håller på att starta upp verksamhet i Finland."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2719,
+  "output_tokens": 439,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.845
+}

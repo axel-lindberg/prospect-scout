@@ -1,0 +1,55 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Kvadrat",
+     "source_url": "https://kvadrat.se/",
+     "quote": "SVERIGES VASSASTE KONSULTER TILL DIN TJÄNST Spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling. Sveriges största nätverk av egenföretagare Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://kvadrat.se/",
+     "quote": "SVERIGES VASSASTE KONSULTER TILL DIN TJÄNST Spetskonsulter inom systemutveckling, teknik, digitalisering, informationshantering, ledning, organisations- och verksamhetsutveckling. Sveriges största nätverk av egenföretagare Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "contact_sales",
+     "source_url": "https://kvadrat.se/",
+     "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring. Få en erfaren specialist som sätter ny fart framåt och löser problem ni inte visste fanns."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://kvadrat.se/",
+     "quote": "Vi är Sveriges största nätverk av egenföretagare som hjälper företag och organisationer till förändring. Få en erfaren specialist som sätter ny fart framåt och löser problem ni inte visste fanns."
+    }
+   },
+   {
+    "field": "signals",
+    "evidence": {
+     "value": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland.",
+     "source_url": "https://www.kvadrat.se/om-kvadrat/aktuellt/ramavtal-med-science-parks-och-lead",
+     "quote": "Kvadrat Linköping har ingått ett nytt ramavtal med Linköping Science Park, Norrköping Science Park och LEAD i Östergötland."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2060,
+  "output_tokens": 482,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.707
+}

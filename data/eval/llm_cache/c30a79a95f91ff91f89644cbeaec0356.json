@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "SavvyCal",
+   "source_url": "https://savvycal.com/company",
+   "quote": "Company \\u00b7 SavvyCal"
+  },
+  "one_liner": {
+   "value": "SavvyCal is a scheduling software that simplifies booking meetings with features like availability sharing, team scheduling, workflows, and payment collection.",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done. ... Paid bookings Connect Stripe and collect payment when someone books, so your time is never free by accident."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done. ... Work better together Wrangling several people’s availability by hand is just plain silly. SavvyCal does the heavy lifting, whether you’re booking as a group or sharing the load."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal helps you strike a balance between meeting with others and getting deep work done. ... Scheduling, in plain English Connect Claude, ChatGPT, or any assistant that supports MCP, then just ask. Your assistant can check your calendar, find open times, book and cancel meetings, and fine-tune your links. Included free on every plan."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "You pay per person on your team, and that’s it. The essentials come standard on every plan, with no add-ons to unlock."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://savvycal.com/pricing",
+   "quote": "| Feature | Basic$10/user/mo | Premium$17/user/mo | ... Basic is $120 per user per year instead of $144, and Premium is $200 instead of $240."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://savvycal.com/",
+   "quote": "SavvyCal connects to Google, Microsoft 365 (Outlook), iCloud, and Fastmail calendars. It creates Zoom links on any calendar, Google Meet links for bookings on a Google calendar, and Microsoft Teams links for bookings on a Microsoft 365 work or school calendar."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4046,
+  "output_tokens": 483,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 10.447
+}

@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://naturkompaniet.se/",
+     "quote": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv. Hos oss hittar du friluftskläder och friluftsutrustning från exempelvis Fjällräven, Tierra, Primus, Hanwag, Patagonia, Arc’teryx, Osprey, Barbour, Hilleberg, Haglöfs, Norröna, Hestra, Trangia, Houdini, The North Face och Black Diamond."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://naturkompaniet.se/",
+     "quote": "På vår sajt kan du handla friluftsutrustning dygnet runt."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1875,
+  "output_tokens": 188,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.853
+}

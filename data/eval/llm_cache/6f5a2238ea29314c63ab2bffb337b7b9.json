@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "both",
+     "source_url": "https://tally.so/",
+     "quote": "Creators\n· Sell products online\n· Grow your newsletter\n· Receive contact form messages\nProduct\n· Gather audience feedback\n· Receive feature requests\n· Conduct user research\nMarketing\n· Generate leads\n· Register users\n· Measure customer satisfaction"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3113,
+  "output_tokens": 81,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.978
+}

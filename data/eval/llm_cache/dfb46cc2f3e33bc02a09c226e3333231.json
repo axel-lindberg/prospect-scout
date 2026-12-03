@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Bokio",
+  "one_liner": "A Swedish cloud-based all-in-one platform offering automated bookkeeping, invoicing, payroll, and integrated business banking services for small businesses.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "Sweden"
+ },
+ "usage": {
+  "input_tokens": 7209,
+  "output_tokens": 69,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.091
+}

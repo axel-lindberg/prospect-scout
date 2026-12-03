@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "both",
+     "source_url": "https://tally.so/",
+     "quote": "Creators · Sell products online · Grow your newsletter · Receive contact form messages Product · Gather audience feedback · Receive feature requests · Conduct user research Marketing · Generate leads · Register users · Measure customer satisfaction HR · Evaluate employee engagement · Receive job applications · Create exit surveys Office · Organize team events · Receive help desk tickets · Collect internal suggestions Personal · Create an online quiz · Send an RSVP form · Organize a volunteer signup"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3090,
+  "output_tokens": 115,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.455
+}

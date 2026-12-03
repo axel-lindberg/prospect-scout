@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Mio",
+   "source_url": "https://mio.se/",
+   "quote": "Om Mio"
+  },
+  "one_liner": {
+   "value": "Mio sells sofas, furniture, and home decor products.",
+   "source_url": "https://mio.se/",
+   "quote": "Soffor, möbler och heminredning | Mio"
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://mio.se/",
+   "quote": "På Mio hittar du alltid prisvärda produkter för hemmets alla rum."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://mio.se/",
+   "quote": "Soffor, möbler och heminredning | Mio"
+  },
+  "pricing_model": {
+   "value": "one_time",
+   "source_url": "https://www.mio.se/alltid-lagt-pris",
+   "quote": "Pris: 5:- NyhetAlltid lågt prisMila4.83-sits soffaPris: 8.995:-"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.mio.se/alltid-lagt-pris",
+   "quote": "Pris: 5:- NyhetAlltid lågt prisMila4.83-sits soffaPris: 8.995:-"
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://mio.se/",
+   "quote": "Välj Mio-butik"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3298,
+  "output_tokens": 283,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.334
+}

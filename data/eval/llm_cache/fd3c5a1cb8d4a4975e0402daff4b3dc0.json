@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "SavvyCal",
+  "one_liner": "SavvyCal is a scheduling software that simplifies booking meetings with features like calendar integrations, time blocking, and payment collection.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "per_seat",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 3541,
+  "output_tokens": 66,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.763
+}

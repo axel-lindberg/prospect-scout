@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Tuple",
+   "source_url": "https://tuple.app/",
+   "quote": "Screen sharing for \npeople who build software."
+  },
+  "one_liner": {
+   "value": "Tuple is a screen sharing tool designed for software developers to enable better discussion and faster production.",
+   "source_url": "https://tuple.app/",
+   "quote": "Screen sharing for \npeople who build software.\nBecause better discussion leads to faster production."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://tuple.app/",
+   "quote": "Tuple has become our default tool for remote pairing at Shopify. The teams love it."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://tuple.app/",
+   "quote": "Tuple streams in super high resolution (up to 5K) so you can discern every detail."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://tuple.app/pricing",
+   "quote": "Standard\nper user\nper month\nUnlimited pairing sessions\nTo pair with Tuple, only one of the users in the session must be a paid user."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://tuple.app/pricing",
+   "quote": "Standard\nper user\nper month\nUnlimited pairing sessions\nTo pair with Tuple, only one of the users in the session must be a paid user."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://tuple.app/pricing",
+   "quote": "The Tuple app runs on macOS and Windows, and Linux is in alpha. Anyone can also join a call from their browser."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3293,
+  "output_tokens": 316,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.886
+}
