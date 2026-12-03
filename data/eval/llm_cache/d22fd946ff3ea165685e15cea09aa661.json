@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa.",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa. Från rådgivning i de första vägvalen, till att leverera och driva lösningar som används varje dag, tar vi ansvar för att få förändring att fungera."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5758,
+  "output_tokens": 224,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.055
+}

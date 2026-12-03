@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Netlight",
+     "source_url": "https://netlight.com/",
+     "quote": "We share and apply that knowledge across Netlight. This collective intelligence is what enables us to stay at the edge."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1735,
+  "output_tokens": 55,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.236
+}

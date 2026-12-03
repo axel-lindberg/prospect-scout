@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Braun MultiQuick 5 stavmixer med visp 1000 W, MQ50202MMixa, vispa och hacka med ett och samma köksredskap. ... Köksassistent 6 liter, 1200W6-liters skål ger plats för större satser när du bakar. ... Rostfria skålar med lock, 3-packSet med tre bunkar i olika storlekar för flexibel användning."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "one_time",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Nuvarande pris 599,00 kronor, Tidigare pris 999,00 kronor 599,00Lägg i varukorg ... Nuvarande pris 1 399,00 kronor, Tidigare pris 1 699,00 kronor 1 399,00Lägg i varukorg ... Pris 1 999,00 kronor 1 999,00Lägg i varukorg"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Nuvarande pris 599,00 kronor, Tidigare pris 999,00 kronor 599,00Lägg i varukorg ... Nuvarande pris 1 399,00 kronor, Tidigare pris 1 699,00 kronor 1 399,00Lägg i varukorg ... Pris 1 999,00 kronor 1 999,00Lägg i varukorg"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 6958,
+  "output_tokens": 354,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.732
+}

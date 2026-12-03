@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Linear",
+   "source_url": "https://linear.app/",
+   "quote": "Linear sets a new standard for planning and building products."
+  },
+  "one_liner": {
+   "value": "Linear is a product development system purpose-built for teams and agents to plan, build, and ship software products with AI workflows at its core.",
+   "source_url": "https://linear.app/",
+   "quote": "A new species of product tool. Purpose-built for modern teams with AI workflows at its core, Linear sets a new standard for planning and building products."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://linear.app/about",
+   "quote": "Founded in 2019, Linear has become the tool of choice for more than 50,000 companies (including OpenAI, Coinbase, and Ramp) to plan, build, and ship their products."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://linear.app/about",
+   "quote": "We are building the tools for this new era of product development. A purpose-built system where teams and agents operate together in a shared, structured environment."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://linear.app/pricing",
+   "quote": "Basic $10 per user/month ... Business $16 per user/month ... Enterprise Custom Annual billing only"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://linear.app/pricing",
+   "quote": "Basic $10 per user/month ... Business $16 per user/month"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://linear.app/about",
+   "quote": "Our team is distributed across North America and Europe, and we’re continuing to grow internationally."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3887,
+  "output_tokens": 335,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.939
+}

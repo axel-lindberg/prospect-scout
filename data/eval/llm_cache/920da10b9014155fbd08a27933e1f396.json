@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Planday is a B2B software company using a per-seat pricing model, fitting our ideal customer profile for pricing data solutions.",
+  "subject": "Pricing insights for your per-seat model",
+  "body": "Hi, I noticed Planday uses a per-seat pricing model for your workforce management platform. We help B2B software companies like yours understand what customers are willing to pay, so you can set prices based on data instead of guesses. Would you be open to a brief chat about how this might support your pricing decisions?",
+  "fact_used": "per_seat"
+ },
+ "usage": {
+  "input_tokens": 683,
+  "output_tokens": 116,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.526
+}

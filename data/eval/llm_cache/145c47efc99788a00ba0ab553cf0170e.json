@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "freemium",
+     "source_url": "https://tally.so/pricing",
+     "quote": "Tally gives you unlimited forms and submissions, completely free, as long as you stay within our fair usage guidelines. Teams who need more upgrade to Pro or Business, and that keeps the core free for everyone."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3346,
+  "output_tokens": 77,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.032
+}

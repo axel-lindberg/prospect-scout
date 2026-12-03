@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "per_seat",
+     "source_url": "https://savvycal.com/pricing",
+     "quote": "SavvyCal is billed per user. When you invite colleagues to your team, we grant them paid access and adjust your seat count to match, and we keep it in sync when someone leaves."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4380,
+  "output_tokens": 75,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.997
+}

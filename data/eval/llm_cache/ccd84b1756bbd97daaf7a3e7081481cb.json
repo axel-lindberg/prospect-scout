@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Sinch",
+   "source_url": "https://sinch.com/",
+   "quote": "Enterprise-grade messaging, voice, and email with delivery, routing, compliance, and fraud prevention built in from day one."
+  },
+  "one_liner": {
+   "value": "Sinch provides enterprise-grade messaging, voice, and email APIs and applications to improve customer experience and business communications.",
+   "source_url": "https://sinch.com/",
+   "quote": "Send messages, create email campaigns, and build chatbots that improve customer experience and grow your business."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://sinch.com/",
+   "quote": "Trusted by 200,000+ customers around the world ... Our messaging, email, and voice APIs provide the secure, reliable foundation you need to connect with every handset worldwide."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://sinch.com/",
+   "quote": "A single infrastructure for all - APIs for builders, ready-made applications for teams."
+  },
+  "pricing_model": {
+   "value": "usage_based",
+   "source_url": "https://sinch.com/pricing",
+   "quote": "Our pay-as-you-go pricing for SMS offers the transparency, flexibility, and competitiveness you need ... Our pay-as-you-go pricing for the Voice API and In-app Voice and Video SDKs offers the transparency you demand."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://sinch.com/pricing",
+   "quote": "Our team is ready to help assess your technical needs, explain our pricing plans, and even tailor a custom solution."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://sinch.com/",
+   "quote": "Start small or scale globally—our messaging, email, and voice APIs provide the secure, reliable foundation you need to connect with every handset worldwide."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3869,
+  "output_tokens": 362,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.259
+}

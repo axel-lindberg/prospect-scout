@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://basecamp.com/pricing",
+     "quote": "Freelancer $29/mo ... Pro $79/mo ... Pro Plus $99/mo ... Pro Unlimited $199/mo, billed annually"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://basecamp.com/pricing",
+     "quote": "Freelancer $29/mo ... Pro $79/mo ... Pro Plus $99/mo ... Pro Unlimited $199/mo, billed annually"
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://basecamp.com/",
+     "quote": "233 countries\n52,000 cities"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 6111,
+  "output_tokens": 147,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.863
+}

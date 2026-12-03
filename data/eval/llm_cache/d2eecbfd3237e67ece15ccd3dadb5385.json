@@ -1,0 +1,63 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Plausible Analytics",
+     "source_url": "https://plausible.io/about",
+     "quote": "Plausible Analytics is an independent, open source analytics company based in the EU."
+    }
+   },
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Plausible is simple web analytics that cuts through the noise. Get essential insights on one page, with a real-time view and a consolidated dashboard for all your sites.",
+     "source_url": "https://plausible.io/",
+     "quote": "Plausible is simple web analytics that cuts through the noise. Get essential insights on one page, with a real-time view and a consolidated dashboard for all your sites."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://plausible.io/",
+     "quote": "Plausible is powerful, lightweight analytics. No cookies, just insights. Made and hosted in the EU, powered by European-owned infrastructure."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://plausible.io/",
+     "quote": "Traffic based plans that match your growth Sign up for 30-day free trial. No credit card required. Up to 10k monthly pageviews Starter ... Growth ... Business ... Enterprise"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://plausible.io/",
+     "quote": "Traffic based plans that match your growth Sign up for 30-day free trial. No credit card required. Up to 10k monthly pageviews Starter ... Growth ... Business ... Enterprise"
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://plausible.io/",
+     "quote": "Made and hosted in the EU, powered by European-owned infrastructure. Trusted by thousands of organizations worldwide including Stripe, Mozilla, Harvard University."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 7492,
+  "output_tokens": 384,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.141
+}

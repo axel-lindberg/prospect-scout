@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Buttondown",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown won me over with their superior product and second to none customer service.\""
+  },
+  "one_liner": {
+   "value": "Buttondown is an email newsletter platform that helps creators send, manage, and grow their mailing lists with high deliverability, automation, and personalization features.",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown is the last email platform you’ll switch to. ... Our automations, personalizations, and editor help you send the right message to the right people."
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://buttondown.com/",
+   "quote": "No matter if you’re just getting started with a side hobby or you have an audience of millions, Buttondown will meet your needs. ... We power single individuals and enterprise-grade businesses without compromising on either."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://buttondown.com/",
+   "quote": "Buttondown is just a newsletter backend service, and wasn't trying to transform itself into a full-on social network or curated feed."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://buttondown.com/pricing",
+   "quote": "We charge you mostly for active subscribers, and let you decide the rest. ... We charge for active subscribers — you only pay for the people who are actively receiving your emails."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://buttondown.com/pricing",
+   "quote": "We charge you mostly for active subscribers, and let you decide the rest. ... Are you registered as a 501(c)(3) non-profit (or your country's equivalent)? You can get a 50% discount on your plan."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://buttondown.com/",
+   "quote": "Connect your email to tools like Discord, Memberful, YouTube, and more. ... We power single individuals and enterprise-grade businesses without compromising on either."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3674,
+  "output_tokens": 408,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.264
+}

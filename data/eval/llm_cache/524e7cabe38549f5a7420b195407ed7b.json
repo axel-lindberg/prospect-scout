@@ -1,0 +1,63 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Clas Ohlson är en ledande nordisk detaljhandelskedja med fler än 200 butiker i Sverige, Norge och Finland, och vår e-handel är stadigt växande.",
+     "source_url": "https://www.clasohlson.com/se/about-us",
+     "quote": "Clas Ohlson är en ledande nordisk detaljhandelskedja med fler än 200 butiker i Sverige, Norge och Finland, och vår e-handel är stadigt växande."
+    }
+   },
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2c",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Braun MultiQuick 5 stavmixer med visp 1000 W, MQ50202M ... Köksassistent 6 liter, 1200W ... Jamie Oliver Easy Cook Tefal stekpanna ... Rostfria skålar med lock, 3-pack ... produkter för hem och vardag."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Braun MultiQuick 5 stavmixer med visp 1000 W, MQ50202Mixa, vispa och hacka med ett och samma köksredskap. ... Köksassistent 6 liter, 1200W ... Jamie Oliver Easy Cook Tefal stekpanna ... Rostfria skålar med lock, 3-pack."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "one_time",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Nuvarande pris 599,00 kronor, Tidigare pris 999,00 kronor 599,00Lägg i varukorg ... Nuvarande pris 1 399,00 kronor, Tidigare pris 1 699,00 kronor 1 399,00Lägg i varukorg ... Nuvarande pris 399,00 kronor, Tidigare pris 549,00 kronor 399,00Lägg i varukorg"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://clasohlson.com/",
+     "quote": "Nuvarande pris 599,00 kronor, Tidigare pris 999,00 kronor 599,00Lägg i varukorg ... Nuvarande pris 1 399,00 kronor, Tidigare pris 1 699,00 kronor 1 399,00Lägg i varukorg ... Nuvarande pris 399,00 kronor, Tidigare pris 549,00 kronor 399,00Lägg i varukorg"
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Sweden, Norway, Finland",
+     "source_url": "https://www.clasohlson.com/se/about-us",
+     "quote": "Clas Ohlson är en ledande nordisk detaljhandelskedja med fler än 200 butiker i Sverige, Norge och Finland, och vår e-handel är stadigt växande."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 7149,
+  "output_tokens": 635,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.402
+}

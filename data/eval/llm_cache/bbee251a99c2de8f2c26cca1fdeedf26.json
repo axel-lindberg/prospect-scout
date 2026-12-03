@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Klarna",
+   "source_url": "https://klarna.com/",
+   "quote": "Dina Klarna-transaktioner har inbyggt köparskydd och avancerat bedrägeriskydd."
+  },
+  "one_liner": {
+   "value": "A smart app for payments, saving, and money management all in one place.",
+   "source_url": "https://klarna.com/",
+   "quote": "Upptäck ett smartare sätt att betala, spara och ha koll på pengarna. Allt samlat på ett ställe med Klarna."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://klarna.com/",
+   "quote": "Miljontals användare världen över ... Vardagsappen för dina pengar"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://klarna.com/",
+   "quote": "Upptäck ett smartare sätt att betala, spara och ha koll på pengarna. Allt samlat på ett ställe med Klarna."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://klarna.com/",
+   "quote": "*Erbjudandet gäller endast nya Premium- och Max-användare som tecknar ett medlemskap och behåller det i tre månader."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://klarna.com/",
+   "quote": "*Erbjudandet gäller endast nya Premium- och Max-användare som tecknar ett medlemskap och behåller det i tre månader."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://klarna.com/",
+   "quote": "Miljontals användare världen över"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1700,
+  "output_tokens": 340,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.494
+}

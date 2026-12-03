@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2b",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Omegapoint hjälper dig att utveckla och cybersäkra din digitala verksamhet. Som ledande i norra Europa, skapar vi affärsvärde och hjälper dig att växa. Från rådgivning i de första vägvalen, till att leverera och driva lösningar som används varje dag, tar vi ansvar för att få förändring att fungera."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://omegapoint.se/",
+     "quote": "Vi hjälper dig med säker affärsutveckling\nStrategi och säkerhetsrådgivning\nApplikationsutveckling och molntjänster\nDefensiv och offensiv säkerhet (penetrationstester)\nHantering av samhällsviktig och hemlig information\nVi är marknadsledare och uppfyller de allra högsta säkerhetskraven i PMFS och KSF genom vår produkt Craton."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5690,
+  "output_tokens": 236,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.729
+}

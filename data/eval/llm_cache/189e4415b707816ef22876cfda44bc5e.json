@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Plausible Analytics is a B2B software company, fitting our focus on helping software firms set prices based on customer data.",
+  "subject": "simple web analytics with real-time insights",
+  "body": "Hi,\nI noticed Plausible offers simple web analytics with a real-time view and consolidated dashboard. We help B2B software companies understand what their customers are willing to pay, so pricing decisions are based on data, not guesses. Would you be interested in a quick chat about how this could support your pricing strategy?",
+  "fact_used": "Plausible is simple web analytics that cuts through the noise. Get essential insights on one page, with a real-time view and a consolidated dashboard for all your sites."
+ },
+ "usage": {
+  "input_tokens": 609,
+  "output_tokens": 147,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.399
+}

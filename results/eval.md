@@ -8,8 +8,8 @@ Graded fields: `name`, `customer_type`, `is_software`, `pricing_model`, `public_
 
 | | Field accuracy | Wrong among values given | Correct unknown | Coverage | Unsupported claims (first answer) | Tier agreement | Cost / company | LLM time / company |
 |---|---|---|---|---|---|---|---|---|
-| **prospect-scout** (verify + repair) | 83% | 14% | 51% | 84% | 19% | 92% | $0.0039 | 11.2 s |
-| verify, no repair | 75% | 12% | 65% | 75% | 19% | 88% | $0.0024 | 8.5 s |
+| **prospect-scout** (verify + repair) | 83% | 7% | 67% | 78% | 19% | 94% | $0.0038 | 9.8 s |
+| verify, no repair | 80% | 6% | 70% | 74% | 19% | 92% | $0.0024 | 7.1 s |
 | baseline (one prompt, no quotes, no verify) | 94% | 18% | 0% | 100% | n/a (not checked) | 97% | $0.0016 | 2.1 s |
 
 - **Field accuracy**: value = label, among fields whose label is known (an unknown answer counts as not correct).
@@ -23,28 +23,28 @@ Graded fields: `name`, `customer_type`, `is_software`, `pricing_model`, `public_
 
 | Field | Variant | Accuracy | Wrong among given | Correct unknown | Coverage | n |
 |---|---|---|---|---|---|---|
-| `name` | verified | 86% | 0% | 100% | 83% | 90 |
-| `name` | no_repair | 84% | 0% | 100% | 81% | 90 |
+| `name` | verified | 91% | 0% | 100% | 88% | 90 |
+| `name` | no_repair | 83% | 0% | 100% | 80% | 90 |
 | `name` | baseline | 100% | 3% | 0% | 100% | 90 |
-| `customer_type` | verified | 86% | 13% | 100% | 96% | 90 |
-| `customer_type` | no_repair | 82% | 12% | 100% | 90% | 90 |
+| `customer_type` | verified | 92% | 0% | 100% | 89% | 90 |
+| `customer_type` | no_repair | 91% | 0% | 100% | 88% | 90 |
 | `customer_type` | baseline | 93% | 10% | 0% | 100% | 90 |
-| `is_software` | verified | 90% | 9% | 33% | 96% | 90 |
-| `is_software` | no_repair | 70% | 12% | 33% | 77% | 90 |
+| `is_software` | verified | 90% | 4% | 100% | 90% | 90 |
+| `is_software` | no_repair | 85% | 4% | 100% | 86% | 90 |
 | `is_software` | baseline | 97% | 7% | 0% | 100% | 90 |
-| `pricing_model` | verified | 78% | 21% | 48% | 76% | 90 |
-| `pricing_model` | no_repair | 74% | 18% | 62% | 69% | 90 |
+| `pricing_model` | verified | 67% | 23% | 48% | 67% | 90 |
+| `pricing_model` | no_repair | 65% | 18% | 52% | 61% | 90 |
 | `pricing_model` | baseline | 96% | 27% | 0% | 100% | 90 |
-| `public_pricing` | verified | 70% | 29% | 44% | 69% | 90 |
-| `public_pricing` | no_repair | 63% | 25% | 63% | 59% | 90 |
+| `public_pricing` | verified | 70% | 15% | 70% | 58% | 90 |
+| `public_pricing` | no_repair | 68% | 14% | 74% | 56% | 90 |
 | `public_pricing` | baseline | 81% | 43% | 0% | 100% | 90 |
 
 ## What verification did
 
-- **verified**: 657 values in first answers, 124 failed verification (19%), 55 repaired, 69 dropped in the end (11%). Of the dropped *graded* values, 37 were in fact right (a true fact lost), 19 were wrong (an error caught).
-- **no_repair**: 657 values in first answers, 124 failed verification (19%), 0 repaired, 124 dropped in the end (19%). Of the dropped *graded* values, 67 were in fact right (a true fact lost), 28 were wrong (an error caught).
-- First-answer failure reasons: `quote_not_found` 55, `missing_proof` 26, `quote_too_long` 19, `value_not_in_quote` 13, `no_price_in_quote` 10, `price_in_quote` 1.
-- 36 kept values are proven by a quote shortened with "..." (every part on the page, in order, each >= 12 chars, within 1500 chars). Graded ones among those: correct 29, wrong 3.
+- **verified**: 651 values in first answers, 121 failed verification (19%), 31 repaired, 90 dropped in the end (14%). Of the dropped *graded* values, 49 were in fact right (a true fact lost), 21 were wrong (an error caught).
+- **no_repair**: 651 values in first answers, 121 failed verification (19%), 0 repaired, 121 dropped in the end (19%). Of the dropped *graded* values, 63 were in fact right (a true fact lost), 26 were wrong (an error caught).
+- First-answer failure reasons: `quote_not_found` 94, `value_not_in_quote` 13, `no_price_in_quote` 7, `quote_too_long` 4, `missing_proof` 3.
+- 85 kept values are proven by a quote shortened with "..." (every part on the page, in order, each >= 12 chars, within 1500 chars). Graded ones among those: correct 66, wrong 3.
 
 ## Tier agreement
 
@@ -56,7 +56,7 @@ Rows: my label. Columns: agent tier (pooled over samples).
 |---|---|---|---|
 | A | 54 | 0 | 0 |
 | B | 0 | 0 | 0 |
-| C | 3 | 4 | 29 |
+| C | 0 | 5 | 31 |
 
 **baseline**
 
@@ -72,17 +72,17 @@ Share of companies whose value is identical in every sample.
 
 | Variant | `name` | `one_liner` | `customer_type` | `is_software` | `pricing_model` | `public_pricing` | `markets` | `tier` |
 |---|---|---|---|---|---|---|---|---|
-| verified | 100% | 40% | 90% | 90% | 90% | 90% | 93% | 90% |
-| no_repair | 93% | 47% | 90% | 80% | 87% | 87% | 80% | 87% |
+| verified | 83% | 50% | 97% | 90% | 80% | 77% | 87% | 97% |
+| no_repair | 93% | 53% | 93% | 83% | 80% | 77% | 73% | 93% |
 | baseline | 100% | 47% | 100% | 100% | 100% | 100% | 93% | 100% |
 
 ## Signal dates
 
-44 verified signals (all samples): 6 dated, 38 undated. 0 had a date inside the quote, 4 a date on one side only, and 2 different dates on both sides (where "closest wins" can pick the wrong post).
+42 verified signals (all samples): 5 dated, 37 undated. 3 had a date inside the quote, 2 a date on one side only, and 0 different dates on both sides (where "closest wins" can pick the wrong post).
 
 ## Email drafts
 
-19 drafts from sample 0 (tier A/B only), 0 marked needs_review by the code checks.
+20 drafts from sample 0 (tier A/B only), 1 marked needs_review by the code checks.
 Not rated yet: fill in `results/draft_ratings.csv` (1-3 per column) and run the eval again.
 
 ## Per company (sample 0, verified)
@@ -91,31 +91,31 @@ Not rated yet: fill in `results/draft_ratings.csv` (1-3 per column) and run the 
 |---|---|---|---|---|
 | afry.com | C | C (40) | pricing_model=contact_sales (claimed), public_pricing=no (claimed) | – |
 | apotea.se | C | C (0) | pricing_model=None (missed) | – |
-| basecamp.com | A | A (95) | – | – |
+| basecamp.com | A | A (75) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing |
 | clasohlson.com | C | C (0) | – | – |
-| fortnox.se | A | A (90) | public_pricing=None (missed) | public_pricing |
-| hiq.se | C | B (65) | customer_type=None (missed), is_software=yes (wrong), pricing_model=contact_sales (claimed), public_pricing=no (claimed) | customer_type, markets |
-| ikea.com | C | C (10) | customer_type=both (wrong) | – |
-| klarna.com | C | C (35) | – | – |
-| lemlist.com | A | A (90) | name=None (missed), public_pricing=None (missed) | name, public_pricing |
+| fortnox.se | A | A (95) | – | – |
+| hiq.se | C | B (45) | customer_type=None (missed), is_software=None (missed), pricing_model=contact_sales (claimed), public_pricing=no (claimed) | customer_type, is_software |
+| ikea.com | C | C (0) | customer_type=None (missed) | one_liner, customer_type |
+| klarna.com | C | C (35) | name=None (missed) | name |
+| lemlist.com | A | A (95) | – | – |
 | linear.app | A | A (95) | – | – |
-| mentimeter.com | A | A (75) | – | – |
-| netlight.com | C | C (40) | name=None (missed), pricing_model=contact_sales (claimed), public_pricing=no (claimed) | name |
-| notion.so | A | A (90) | public_pricing=no (wrong) | – |
+| mentimeter.com | A | A (75) | pricing_model=None (missed) | pricing_model |
+| netlight.com | C | C (25) | name=None (missed) | name, pricing_model, public_pricing |
+| notion.so | A | A (75) | is_software=None (missed) | one_liner, is_software |
 | nudiejeans.com | C | C (0) | – | – |
-| oatly.com | C | C (10) | name=None (missed), customer_type=both (wrong), public_pricing=no (claimed) | name |
-| pipedrive.com | A | A (75) | pricing_model=None (missed), public_pricing=no (claimed) | pricing_model |
-| planday.com | A | A (90) | public_pricing=None (missed) | public_pricing |
+| oatly.com | C | C (0) | name=None (missed) | name |
+| pipedrive.com | A | A (75) | pricing_model=None (missed) | pricing_model |
+| planday.com | A | A (90) | public_pricing=None (missed) | public_pricing, signals[2]:other |
 | plausible.io | A | A (75) | pricing_model=None (missed) | pricing_model, public_pricing, markets |
 | pleo.io | A | A (95) | – | – |
-| polestar.com | C | C (15) | is_software=None (missed), pricing_model=contact_sales (wrong), public_pricing=None (missed) | is_software, public_pricing |
+| polestar.com | C | C (0) | pricing_model=contact_sales (wrong) | – |
 | posthog.com | A | A (85) | public_pricing=None (missed) | public_pricing |
 | quinyx.com | A | A (90) | – | signals[3]:expansion |
-| shopify.com | A | A (80) | customer_type=both (wrong) | – |
-| sinch.com | A | A (85) | name=None (missed) | name |
-| spotify.com | C | B (50) | is_software=yes (claimed) | name, one_liner, customer_type |
+| shopify.com | A | A (95) | – | – |
+| sinch.com | A | A (75) | pricing_model=None (missed) | pricing_model |
+| spotify.com | C | B (45) | pricing_model=tiered_subscription (claimed) | name, one_liner, customer_type, is_software |
 | storyblok.com | A | A (95) | – | – |
-| stripe.com | A | A (85) | public_pricing=None (missed) | public_pricing, signals[1]:expansion |
+| stripe.com | A | A (95) | public_pricing=None (missed) | public_pricing |
 | teamtailor.com | A | A (90) | – | – |
 | tibber.com | C | C (40) | is_software=yes (wrong) | – |
-| upsales.com | A | A (100) | pricing_model=contact_sales (claimed), public_pricing=no (claimed) | – |
+| upsales.com | A | A (100) | pricing_model=tiered_subscription (claimed) | – |

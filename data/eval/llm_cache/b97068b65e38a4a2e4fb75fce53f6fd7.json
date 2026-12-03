@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "lemlist is a B2B software company with a per-seat pricing model and public pricing, fitting our target profile well.",
+  "subject": "Question about your pricing approach",
+  "body": "Hi, I noticed lemlist uses a per-seat pricing model for your sales platform. We help B2B software companies test and set prices based on customer willingness to pay. Would you be open to a brief chat about how data could support your pricing decisions?",
+  "fact_used": "per_seat"
+ },
+ "usage": {
+  "input_tokens": 729,
+  "output_tokens": 102,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.396
+}

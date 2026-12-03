@@ -1,0 +1,55 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Plausible Analytics is an independent, open source analytics company based in the EU.",
+     "source_url": "https://plausible.io/about",
+     "quote": "Plausible Analytics is an independent, open source analytics company based in the EU."
+    }
+   },
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Plausible is powerful, lightweight analytics. No cookies, just insights.",
+     "source_url": "https://plausible.io/",
+     "quote": "Plausible is powerful, lightweight analytics. No cookies, just insights."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://plausible.io/",
+     "quote": "Traffic based plans that match your growth Sign up for 30-day free trial. No credit card required. Up to 10k monthly pageviews Starter ... Growth ... Business ... Enterprise ... Annual billing by invoice"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://plausible.io/",
+     "quote": "Up to 10k monthly pageviews Starter - One site ... Growth - Up to 3 sites ... Business - Up to 10 sites ... Enterprise - 10+ sites and team members ... Annual billing by invoice"
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://plausible.io/",
+     "quote": "Made and hosted in the EU, powered by European-owned infrastructure ... Plausible is trusted by thousands of organizations, including Stripe, Mozilla, MongoDB, Harvard University and Sentry."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 7461,
+  "output_tokens": 324,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.591
+}

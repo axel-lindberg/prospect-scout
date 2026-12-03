@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Upsales",
+   "source_url": "https://upsales.com/about-upsales",
+   "quote": "We are Upsales The AI-powered sales platform for B2B companies that want to grow."
+  },
+  "one_liner": {
+   "value": "Upsales is an AI-powered sales platform that helps B2B sales teams find new customers, win more deals and grow existing accounts from one platform.",
+   "source_url": "https://upsales.com/about-upsales",
+   "quote": "We help B2B sales teams find new customers, win more deals and grow existing accounts – all from one platform. CRM, marketing automation, revenue analytics, AI-powered prospecting and autonomous sales agents, built to work together from the ground up."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://upsales.com/about-upsales",
+   "quote": "We are Upsales The AI-powered sales platform for B2B companies that want to grow."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://upsales.com/",
+   "quote": "Upsales end-to-end platform helps your sales team identify new business opportunities, expand existing accounts, and prioritize deals based on AI-driven recommendations"
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://upsales.com/",
+   "quote": "Contact sales for pricing is not explicitly stated, but no public pricing or amounts are shown on the pages."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://upsales.com/",
+   "quote": "No actual amount (a number with a currency) is shown for the company's own product."
+  },
+  "markets": {
+   "value": "Europe",
+   "source_url": "https://upsales.com/about-upsales",
+   "quote": "CRM, marketing automation, subscription billing, BI and company data across 14 European markets."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 6332,
+  "output_tokens": 359,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.293
+}

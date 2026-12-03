@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Nudie Jeans",
+   "source_url": "https://nudiejeans.com/en-SE/info/about",
+   "quote": "This is Nudie Jeans - About"
+  },
+  "one_liner": {
+   "value": "Nudie Jeans sells organic cotton jeans and apparel designed to be durable and repairable for long-term use.",
+   "source_url": "https://nudiejeans.com/en-SE/info/about",
+   "quote": "We're not just in the business of selling jeans. We're in the business of making them a part of your life, for the long haul... every pair of jeans we make is designed to be your 'forever jeans.'"
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://nudiejeans.com/",
+   "quote": "Regular Alf Silver Tracks. Regular-fit jeans, mid waist, bootcut in 13.5 oz rigid denim with streaky indigo fades. Made from organic cotton."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://nudiejeans.com/",
+   "quote": "Regular Alf Silver Tracks. Regular-fit jeans, mid waist, bootcut in 13.5 oz rigid denim with streaky indigo fades. Made from organic cotton."
+  },
+  "pricing_model": {
+   "value": "one_time",
+   "source_url": "https://nudiejeans.com/",
+   "quote": "Regular Alf Silver Tracks\n2 000 SEK\nRegular Alf Silver Tracks. Regular-fit jeans, mid waist, bootcut in 13.5 oz rigid denim with streaky indigo fades. Made from organic cotton."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://nudiejeans.com/",
+   "quote": "Regular Alf Silver Tracks\n2 000 SEK"
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://nudiejeans.com/en-SE/info/about",
+   "quote": "We started this journey in the small city of Gothenburg back in 2001. Our Swedish roots remind us every day to be good to the Earth and to each other."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2515,
+  "output_tokens": 406,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.886
+}

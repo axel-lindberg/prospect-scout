@@ -8,8 +8,8 @@ Graded fields: `name`, `customer_type`, `is_software`, `pricing_model`, `public_
 
 | | Field accuracy | Wrong among values given | Correct unknown | Coverage | Unsupported claims (first answer) | Tier agreement | Cost / company | LLM time / company |
 |---|---|---|---|---|---|---|---|---|
-| **prospect-scout** (verify + repair) | 75% | 13% | 37% | 77% | 30% | 78% | $0.0039 | 11.1 s |
-| verify, no repair | 62% | 10% | 67% | 62% | 30% | 63% | $0.0022 | 7.5 s |
+| **prospect-scout** (verify + repair) | 76% | 9% | 37% | 75% | 24% | 88% | $0.0038 | 9.6 s |
+| verify, no repair | 68% | 9% | 41% | 67% | 24% | 78% | $0.0023 | 6.7 s |
 | baseline (one prompt, no quotes, no verify) | 92% | 18% | 0% | 100% | n/a (not checked) | 100% | $0.0014 | 2.1 s |
 
 - **Field accuracy**: value = label, among fields whose label is known (an unknown answer counts as not correct).
@@ -23,28 +23,28 @@ Graded fields: `name`, `customer_type`, `is_software`, `pricing_model`, `public_
 
 | Field | Variant | Accuracy | Wrong among given | Correct unknown | Coverage | n |
 |---|---|---|---|---|---|---|
-| `name` | verified | 92% | 0% | – | 92% | 51 |
-| `name` | no_repair | 73% | 0% | – | 73% | 51 |
+| `name` | verified | 94% | 0% | – | 94% | 51 |
+| `name` | no_repair | 82% | 0% | – | 82% | 51 |
 | `name` | baseline | 100% | 0% | – | 100% | 51 |
-| `customer_type` | verified | 92% | 6% | – | 98% | 51 |
-| `customer_type` | no_repair | 82% | 5% | – | 86% | 51 |
+| `customer_type` | verified | 98% | 0% | – | 98% | 51 |
+| `customer_type` | no_repair | 88% | 0% | – | 88% | 51 |
 | `customer_type` | baseline | 94% | 6% | – | 100% | 51 |
-| `is_software` | verified | 84% | 7% | – | 90% | 51 |
-| `is_software` | no_repair | 59% | 9% | – | 65% | 51 |
+| `is_software` | verified | 92% | 0% | – | 92% | 51 |
+| `is_software` | no_repair | 78% | 0% | – | 78% | 51 |
 | `is_software` | baseline | 94% | 6% | – | 100% | 51 |
-| `pricing_model` | verified | 46% | 31% | 50% | 51% | 51 |
-| `pricing_model` | no_repair | 44% | 19% | 83% | 41% | 51 |
+| `pricing_model` | verified | 38% | 38% | 25% | 47% | 51 |
+| `pricing_model` | no_repair | 38% | 35% | 33% | 45% | 51 |
 | `pricing_model` | baseline | 100% | 24% | 0% | 100% | 51 |
-| `public_pricing` | verified | 47% | 39% | 27% | 55% | 51 |
-| `public_pricing` | no_repair | 44% | 30% | 53% | 45% | 51 |
+| `public_pricing` | verified | 39% | 36% | 47% | 43% | 51 |
+| `public_pricing` | no_repair | 39% | 36% | 47% | 43% | 51 |
 | `public_pricing` | baseline | 67% | 53% | 0% | 100% | 51 |
 
 ## What verification did
 
-- **verified**: 358 values in first answers, 106 failed verification (30%), 51 repaired, 55 dropped in the end (15%). Of the dropped *graded* values, 35 were in fact right (a true fact lost), 14 were wrong (an error caught).
-- **no_repair**: 358 values in first answers, 106 failed verification (30%), 0 repaired, 106 dropped in the end (30%). Of the dropped *graded* values, 65 were in fact right (a true fact lost), 23 were wrong (an error caught).
-- First-answer failure reasons: `quote_not_found` 61, `missing_proof` 23, `value_not_in_quote` 9, `quote_too_long` 8, `no_price_in_quote` 5.
-- 14 kept values are proven by a quote shortened with "..." (every part on the page, in order, each >= 12 chars, within 1500 chars). Graded ones among those: correct 8, wrong 2.
+- **verified**: 348 values in first answers, 83 failed verification (24%), 31 repaired, 52 dropped in the end (15%). Of the dropped *graded* values, 36 were in fact right (a true fact lost), 11 were wrong (an error caught).
+- **no_repair**: 348 values in first answers, 83 failed verification (24%), 0 repaired, 83 dropped in the end (24%). Of the dropped *graded* values, 54 were in fact right (a true fact lost), 12 were wrong (an error caught).
+- First-answer failure reasons: `quote_not_found` 58, `value_not_in_quote` 9, `no_price_in_quote` 7, `quote_too_long` 7, `missing_proof` 2.
+- 27 kept values are proven by a quote shortened with "..." (every part on the page, in order, each >= 12 chars, within 1500 chars). Graded ones among those: correct 20.
 
 ## Tier agreement
 
@@ -54,9 +54,9 @@ Rows: my label. Columns: agent tier (pooled over samples).
 
 | label \ agent | A | B | C |
 |---|---|---|---|
-| A | 23 | 4 | 0 |
+| A | 22 | 5 | 0 |
 | B | 0 | 0 | 0 |
-| C | 4 | 3 | 17 |
+| C | 1 | 0 | 23 |
 
 **baseline**
 
@@ -72,13 +72,13 @@ Share of companies whose value is identical in every sample.
 
 | Variant | `name` | `one_liner` | `customer_type` | `is_software` | `pricing_model` | `public_pricing` | `markets` | `tier` |
 |---|---|---|---|---|---|---|---|---|
-| verified | 94% | 29% | 94% | 88% | 53% | 76% | 94% | 76% |
-| no_repair | 94% | 29% | 94% | 82% | 76% | 65% | 88% | 88% |
+| verified | 100% | 53% | 88% | 94% | 88% | 88% | 82% | 88% |
+| no_repair | 100% | 59% | 82% | 88% | 82% | 88% | 71% | 88% |
 | baseline | 100% | 53% | 100% | 100% | 100% | 100% | 88% | 100% |
 
 ## Signal dates
 
-9 verified signals (all samples): 1 dated, 8 undated. 1 had a date inside the quote, 0 a date on one side only, and 0 different dates on both sides (where "closest wins" can pick the wrong post).
+7 verified signals (all samples): 1 dated, 6 undated. 1 had a date inside the quote, 0 a date on one side only, and 0 different dates on both sides (where "closest wins" can pick the wrong post).
 
 ## Email drafts
 
@@ -91,18 +91,18 @@ Not rated yet: fill in `results/draft_ratings.csv` (1-3 per column) and run the 
 |---|---|---|---|---|
 | academicwork.se | C | C (40) | pricing_model=contact_sales (claimed), public_pricing=no (claimed) | – |
 | bokio.se | A | A (95) | – | – |
-| buttondown.com | A | A (70) | – | – |
-| cervera.se | C | C (0) | pricing_model=contact_sales (wrong) | – |
-| doktor.se | C | B (60) | customer_type=both (wrong), is_software=yes (wrong), public_pricing=no (claimed) | pricing_model |
-| jollyroom.se | C | C (0) | pricing_model=None (missed), public_pricing=None (missed) | public_pricing |
-| kvadrat.se | C | C (25) | name=None (missed), public_pricing=no (claimed) | name |
+| buttondown.com | A | A (70) | is_software=None (missed), public_pricing=None (missed) | is_software, public_pricing |
+| cervera.se | C | C (0) | pricing_model=None (missed), public_pricing=None (missed) | public_pricing |
+| doktor.se | C | C (15) | customer_type=None (missed), pricing_model=contact_sales (claimed), public_pricing=no (claimed) | customer_type |
+| jollyroom.se | C | C (0) | pricing_model=None (missed), public_pricing=None (missed) | public_pricing, markets |
+| kvadrat.se | C | C (25) | name=None (missed) | name, signals[0]:other |
 | mio.se | C | C (0) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing |
-| naturkompaniet.se | C | C (0) | is_software=None (missed), pricing_model=None (missed), public_pricing=no (claimed) | is_software |
-| omegapoint.se | C | B (55) | is_software=None (missed) | is_software, pricing_model, public_pricing |
+| naturkompaniet.se | C | C (0) | pricing_model=None (missed) | – |
+| omegapoint.se | C | C (40) | pricing_model=contact_sales (claimed), public_pricing=no (claimed) | – |
 | rewardful.com | A | A (75) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing |
 | savvycal.com | A | A (80) | pricing_model=None (missed) | pricing_model |
 | simpleanalytics.com | A | A (75) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing, markets |
-| tally.so | A | A (75) | – | – |
-| transistor.fm | A | B (60) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing |
+| tally.so | A | B (65) | – | – |
+| transistor.fm | A | A (75) | pricing_model=None (missed), public_pricing=None (missed) | pricing_model, public_pricing |
 | tuple.app | A | A (90) | public_pricing=None (missed) | public_pricing |
-| usefathom.com | A | A (90) | public_pricing=None (missed) | public_pricing |
+| usefathom.com | A | A (95) | – | – |

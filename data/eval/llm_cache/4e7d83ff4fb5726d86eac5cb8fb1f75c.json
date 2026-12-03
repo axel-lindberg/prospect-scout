@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Notion",
+   "source_url": "https://notion.so/",
+   "quote": "Notion turns your team’s knowledge into the context your AI is missing."
+  },
+  "one_liner": {
+   "value": "Notion is an all-in-one workspace software that combines docs, projects, meetings, and tools to help teams organize and automate work with AI capabilities.",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "Bring all your context together With docs, projects, meetings, and tools together, your team and agents work off the same info."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://notion.so/",
+   "quote": "A shared brain for your team and agents."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "One tool to run your company. Essentials for staying organized. Includes: - Limited storage - Trial AI capabilities like generating docs, or autofilling databases Trial of Notion AI"
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "How is pricing calculated for the paid plans? If you upgrade your workspace to one of the paid plans, you will be charged a fee per member."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "Connect a custom domain to your Site and remove Notion branding for $8/month/domain paid annually, or $10/month per domain paid monthly."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.notion.com/about",
+   "quote": "Notion is based in beautiful downtown San Francisco, with offices around the world."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5112,
+  "output_tokens": 348,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.384
+}

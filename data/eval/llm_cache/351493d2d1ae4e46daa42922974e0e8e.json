@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "IKEA",
+   "source_url": "https://ikea.com/",
+   "quote": "Hej! Welcome to IKEA Global"
+  },
+  "one_liner": {
+   "value": "IKEA sells home furniture, textiles, storage solutions, and home decor products.",
+   "source_url": "https://ikea.com/",
+   "quote": "Stories ... Statement-making storage with BILLY ... Cosy textiles with a nod to nature ... Decorate for the holidays ... A mattress with a difference ... Storage is the star of this versatile kitchen ..."
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://ikea.com/",
+   "quote": "Welcome to IKEA Global! ... Stories ... Jobs ... Newsroom ... Our business"
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://ikea.com/",
+   "quote": "Welcome to IKEA Global! ... Statement-making storage with BILLY ... Cosy textiles with a nod to nature ... A mattress with a difference ... Storage is the star of this versatile kitchen"
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://ikea.com/",
+   "quote": "Welcome to IKEA Global!"
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2984,
+  "output_tokens": 260,
+  "cached_input_tokens": 2816
+ },
+ "latency_s": 5.146
+}

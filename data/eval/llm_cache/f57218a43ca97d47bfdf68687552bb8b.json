@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "contact_sales",
+     "source_url": "https://polestar.com/",
+     "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån.⁴ ... Erbjudandet gäller Polestar 4 coupé med finansieringsalternativ ”Polestar Privatleasing\" vid leverans senast 2026-12-31, med reservation för slutförsäljning."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2847,
+  "output_tokens": 97,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.283
+}

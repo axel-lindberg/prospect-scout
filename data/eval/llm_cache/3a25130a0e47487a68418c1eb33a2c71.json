@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.pleo.io/se/press",
+     "quote": "Plattformen samlar hela företagets utgiftshantering på ett och samma ställe – från företagskort, utlägg och leverantörsfakturor till prenumerationer, realtidskategorisering av utgifter och cash management."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4102,
+  "output_tokens": 89,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.323
+}

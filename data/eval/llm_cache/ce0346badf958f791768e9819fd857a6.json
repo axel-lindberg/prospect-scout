@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://stripe.com/se/pricing",
+     "quote": "Få tillgång till en komplett betalningsplattform med enkla pay-as-you-go-priser. Inga startavgifter, månadsavgifter eller dolda avgifter. ... 2 % om valutaväxling krävs för internationella kort ... per lyckad debitering för kort från EES och Storbritannien ... 0,25 % startavgifter för plattformar som implementerar sin egen prisstrategi för betalningar för att tjäna intäkter."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 9219,
+  "output_tokens": 134,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.086
+}

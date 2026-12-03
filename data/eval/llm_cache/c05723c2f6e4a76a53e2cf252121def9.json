@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Clas Ohlson",
+   "source_url": "https://www.clasohlson.com/se/about-us",
+   "quote": "Clas Ohlson & Co."
+  },
+  "one_liner": {
+   "value": "Clas Ohlson is a leading Nordic retail chain selling a wide range of household products and everyday fix items.",
+   "source_url": "https://www.clasohlson.com/se/about-us",
+   "quote": "Clas Ohlson is a leading nordic detaljhandelskedja with more than 200 stores in Sweden, Norway and Finland, and our e-commerce is steadily growing."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://clasohlson.com/",
+   "quote": "Products like kitchen mixers, stekpanna, vacuum sealers, and other household goods sold directly to consumers."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://clasohlson.com/",
+   "quote": "We sell physical products such as Braun MultiQuick 5 stavmixer, köksassistent, stekpanna, skärbräda, and other household items."
+  },
+  "pricing_model": {
+   "value": "one_time",
+   "source_url": "https://clasohlson.com/",
+   "quote": "Prices shown like 'Nuvarande pris 599,00 kronor' for individual products indicate one-time purchase pricing."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://clasohlson.com/",
+   "quote": "Nuvarande pris 599,00 kronor, Tidigare pris 999,00 kronor 599,00Lägg i varukorg (multiple product prices shown)"
+  },
+  "markets": {
+   "value": "Sweden, Norway, Finland",
+   "source_url": "https://www.clasohlson.com/se/about-us",
+   "quote": "Clas Ohlson is a leading nordic detaljhandelskedja with more than 200 stores in Sweden, Norway and Finland."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 6712,
+  "output_tokens": 381,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.147
+}

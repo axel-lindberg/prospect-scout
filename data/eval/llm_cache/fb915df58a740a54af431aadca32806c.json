@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Plausible Analytics",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is powerful, lightweight analytics. No cookies, just insights."
+  },
+  "one_liner": {
+   "value": "Plausible Analytics is a simple, privacy-friendly web analytics software that provides website traffic insights without using cookies or personal data.",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is powerful, lightweight analytics. No cookies, just insights. Made and hosted in the EU, powered by European-owned infrastructure."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible gives you clear, useful insights without complexity, training or prior analytics experience... trusted by thousands of organizations, including Stripe, Mozilla, MongoDB, Harvard University and Sentry."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is simple web analytics that cuts through the noise. Get essential insights on one page, with a real-time view and a consolidated dashboard for all your sites."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://plausible.io/",
+   "quote": "Traffic based plans that match your growth Sign up for 30-day free trial. No credit card required. Up to 10k monthly pageviews Starter ... Growth ... Business ... Enterprise"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://plausible.io/",
+   "quote": "Up to 10k monthly pageviews Starter ... Growth ... Business ... Enterprise"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://plausible.io/",
+   "quote": "Made and hosted in the EU, powered by European-owned infrastructure. Trusted by thousands of organizations worldwide including Stripe, Mozilla, MongoDB, Harvard University and Sentry."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 7057,
+  "output_tokens": 384,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.633
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Netlight",
+   "source_url": "https://netlight.com/",
+   "quote": "We’re an international digital consultancy and your partner in digital transformation."
+  },
+  "one_liner": {
+   "value": "Netlight is an international digital consultancy partnering in digital transformation from strategy to implementation.",
+   "source_url": "https://netlight.com/",
+   "quote": "We’re an international digital consultancy and your partner in digital transformation. Together, we turn expertise, knowledge and ambition into real change, from strategy to implementation."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://netlight.com/",
+   "quote": "We’re an international digital consultancy and your partner in digital transformation."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://netlight.com/",
+   "quote": "We’re an international digital consultancy and your partner in digital transformation."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "Europe and North America",
+   "source_url": "https://www.netlight.com/newsletter",
+   "quote": "The Netlight Newsletter curates the latest updates on tech, events, and community from the Netlight universe: spanning across 16 offices in Europe and North America."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1692,
+  "output_tokens": 264,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.037
+}

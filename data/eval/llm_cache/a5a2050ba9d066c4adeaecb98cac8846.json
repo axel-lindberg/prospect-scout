@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Plausible Analytics",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is powerful, lightweight analytics. No cookies, just insights."
+  },
+  "one_liner": {
+   "value": "Plausible Analytics is a simple, privacy-friendly web analytics software that provides website traffic insights without using cookies or personal data.",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is simple web analytics that cuts through the noise. Get essential insights on one page, with a real-time view and a consolidated dashboard for all your sites. There are no menus or custom reports to build... Plausible is privacy-friendly web analytics that doesn't collect personal data or track individual users."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is trusted by thousands of organizations, including Stripe, Mozilla, MongoDB, Harvard University and Sentry."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://plausible.io/",
+   "quote": "Plausible is powerful, lightweight analytics... Made and hosted in the EU, powered by European-owned infrastructure."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://plausible.io/",
+   "quote": "Traffic based plans that match your growth Sign up for 30-day free trial. No credit card required. Up to 10k monthly pageviews Starter... Growth... Business... Enterprise... Annual billing by invoice."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://plausible.io/",
+   "quote": "Up to 10k monthly pageviews Starter - One site... Growth - Up to 3 sites... Business - Up to 10 sites... Enterprise - 10+ sites and team members... Annual billing by invoice."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://plausible.io/",
+   "quote": "Made and hosted in the EU, powered by European-owned infrastructure... Plausible is trusted by thousands of organizations, including Stripe, Mozilla, MongoDB, Harvard University and Sentry."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 7057,
+  "output_tokens": 429,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.749
+}

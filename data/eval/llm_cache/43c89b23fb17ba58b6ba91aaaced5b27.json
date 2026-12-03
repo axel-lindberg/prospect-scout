@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Storyblok",
+   "source_url": "https://storyblok.com/",
+   "quote": "Storyblok orchestrates agent & human collaboration in a workspace that content teams love and dev teams control."
+  },
+  "one_liner": {
+   "value": "Storyblok is an enterprise headless CMS platform that enables content teams and developers to collaborate and manage structured content for digital experiences.",
+   "source_url": "https://storyblok.com/",
+   "quote": "Storyblok orchestrates agent & human collaboration in a workspace that content teams love and dev teams control. | #1 Headless CMS"
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://storyblok.com/",
+   "quote": "Enterprise-grade roles, workflows, approvals, and audit trails so that you can ship globally with compliance your business requires to effectively implement AI."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://storyblok.com/",
+   "quote": "API-first, component-based, dev-approved. Select your framework and jump right in!"
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.storyblok.com/pricing",
+   "quote": "Starter Monthly price if billed monthly: Free ... Growth Monthly price if billed monthly: $99.00 /mo ... Growth Plus Monthly price if billed monthly: $349.00 /mo ... Most Popular Premium & Elite Plans Monthly price if billed monthly: Custom"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.storyblok.com/pricing",
+   "quote": "Growth Monthly price if billed monthly: $99.00 /mo ... Growth Plus Monthly price if billed monthly: $349.00 /mo"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.storyblok.com/about",
+   "quote": "Born in Austria, Storyblok is a CMS that was built for the world \u0001."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4141,
+  "output_tokens": 371,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.974
+}

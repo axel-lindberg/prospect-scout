@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://transistor.fm/pricing",
+     "quote": "Try us free for 14 days. All prices in USD. Billed monthly. Starter - 40,000 monthly audio downloads - Unlimited audio storage - 200 GB of video storage - 200 private podcast subscribers Professional - 200,000 monthly audio downloads - Unlimited audio storage - 500 GB of video storage - 1,500 private podcast subscribers Business - 400,000 monthly audio downloads - Unlimited audio storage - 1 TB of video storage - 5,000 private podcast subscribers"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5984,
+  "output_tokens": 133,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.543
+}

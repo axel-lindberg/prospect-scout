@@ -1,0 +1,58 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "lemlist",
+   "source_url": "https://lemlist.com/",
+   "quote": "lemlist, your CRM, or your AI assistant."
+  },
+  "one_liner": {
+   "value": "lemlist is a platform to build outbound sales pipelines using multichannel outreach with AI-powered lead finding, enrichment, and engagement.",
+   "source_url": "https://lemlist.com/",
+   "quote": "The only platform you need to make Outbound work. Know who to target and why now, find verified contacts, and engage across every channel from lemlist, your CRM, or your AI assistant."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://lemlist.com/",
+   "quote": "It helps: → Sales leaders ramp teams faster and hit targets → Sales ops streamline workflows and scale efficiently → SDRs and AEs focus on conversations instead of admin Whether you're a solo founder, agency, or scaling team, lemlist gives you everything you need to build high-performing motion."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://lemlist.com/",
+   "quote": "The only platform you need to make Outbound work. Know who to target and why now, find verified contacts, and engage across every channel from lemlist, your CRM, or your AI assistant."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://www.lemlist.com/pricing",
+   "quote": "$69$55/ month UsersUnlimited - Unlimited users & Email senders ... $109$87/ month User(s) ... Enterprise Custom UsersCustom"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.lemlist.com/pricing",
+   "quote": "$69$55/ month UsersUnlimited ... $109$87/ month User(s) ... Custom"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://lemlist.com/",
+   "quote": "Powered by all your context and millions of real sales interactions. From full TAM coverage to your top accounts, run outreach that still feels 1:1"
+  },
+  "signals": [
+   {
+    "kind": "pricing_change",
+    "evidence": {
+     "value": "Get 1 entire month of Lemlist for free ... $69$55/ month UsersUnlimited ... $109$87/ month User(s) ... Custom",
+     "source_url": "https://www.lemlist.com/pricing",
+     "quote": "Get 1 entire month of Lemlist for free ... $69$55/ month UsersUnlimited ... $109$87/ month User(s) ... Custom"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3792,
+  "output_tokens": 512,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.106
+}

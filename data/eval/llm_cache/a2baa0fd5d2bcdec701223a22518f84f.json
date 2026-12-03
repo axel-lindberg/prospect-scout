@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "lemlist",
+     "source_url": "https://lemlist.com/",
+     "quote": "Welcome, Secret users 👋 ... The only platform you need to make Outbound work."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3835,
+  "output_tokens": 52,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.019
+}

@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Sinch is a B2B software company providing messaging and communication APIs, fitting well with our pricing software for B2B software firms.",
+  "subject": "Pricing insights for your messaging APIs",
+  "body": "Hi,\nI see Sinch offers enterprise-grade messaging, voice, and email APIs to improve customer experience. We help B2B software companies discover what customers will pay, so pricing decisions are data-driven. Would you be open to a brief chat about how this might support your pricing strategy?",
+  "fact_used": "Sinch provides enterprise-grade messaging, voice, and email APIs and applications to improve customer experience and business communications."
+ },
+ "usage": {
+  "input_tokens": 619,
+  "output_tokens": 130,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.628
+}

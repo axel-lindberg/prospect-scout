@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Naturkompaniet",
+   "source_url": "https://naturkompaniet.se/",
+   "quote": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv."
+  },
+  "one_liner": {
+   "value": "Naturkompaniet is an outdoor store selling outdoor clothing and equipment from many well-known brands.",
+   "source_url": "https://naturkompaniet.se/",
+   "quote": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv. Hos oss hittar du friluftskläder och friluftsutrustning från exempelvis Fjällräven, Tierra, Primus, Hanwag, Patagonia, Arc’teryx, Osprey, Barbour, Hilleberg, Haglöfs, Norröna, Hestra, Trangia, Houdini, The North Face och Black Diamond."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://naturkompaniet.se/",
+   "quote": "På vår sajt kan du handla friluftsutrustning dygnet runt."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://naturkompaniet.se/",
+   "quote": "Naturkompaniet är en friluftsbutik med hundratals kända varumärken inom outdoor och friluftsliv. Hos oss hittar du friluftskläder och friluftsutrustning från exempelvis Fjällräven, Tierra, Primus, Hanwag, Patagonia, Arc’teryx, Osprey, Barbour, Hilleberg, Haglöfs, Norröna, Hestra, Trangia, Houdini, The North Face och Black Diamond."
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://naturkompaniet.se/",
+   "quote": "Naturkompaniets butiker hittar du från Malmö i söder till Haparanda i norr."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2107,
+  "output_tokens": 450,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.687
+}

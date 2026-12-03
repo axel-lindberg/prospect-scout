@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2b",
+     "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+     "quote": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster, med fokus på ledning av IT-projekt samt arkitektur och utveckling. Det nya avtalet gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ inom områden som är avgörande för fortsatt digitalisering."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://hiq.se/",
+     "quote": "Vi levererar innovativa, skräddarsydda lösningar som optimerar verksamheten och förbättrar er digitala infrastruktur. ... Vi blir en integrerad del av er verksamhet, oavsett om ni behöver en enskild expert eller ett helt team. I komplexa miljöer där prioriteringar skiftar snabbt gör ett agilt team det lättare att ställa om utan tunga förändringsprocesser."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Sweden",
+     "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+     "quote": "Det nya avtalet gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ inom områden som är avgörande för fortsatt digitalisering, modernisering och utveckling av samhällsviktiga digitala tjänster."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5386,
+  "output_tokens": 346,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.888
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://www.mentimeter.com/plans",
+     "quote": "For Mentimeter Pro and Basic, we only offer yearly subscriptions. This is the monthly total number of participants you can engage with in each plan across all the presentations you hold per month. Your plan’s limit resets every month on the day of the month you signed up."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3500,
+  "output_tokens": 91,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.011
+}

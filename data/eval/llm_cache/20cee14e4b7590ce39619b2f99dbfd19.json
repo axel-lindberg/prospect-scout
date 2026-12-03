@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "AFRY",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "At AFRY, we unlock transitions towards a sustainable and resilient society."
+  },
+  "one_liner": {
+   "value": "AFRY provides engineering, project management, and advisory services that enable the energy and industrial transition and strengthen resilience in society.",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "We provide engineering, project management, and advisory services that enable the energy and industrial transition and strengthen resilience in society."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "With 18,000 experts worldwide, we combine a global reach with local insights and deep sector knowledge to make a lasting impact for generations to come."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "We provide engineering, project management, and advisory services that enable the energy and industrial transition and strengthen resilience in society."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "We provide engineering, project management, and advisory services that enable the energy and industrial transition and strengthen resilience in society."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "We provide engineering, project management, and advisory services that enable the energy and industrial transition and strengthen resilience in society."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://afry.com/en/about-us",
+   "quote": "With 18,000 experts worldwide, we combine a global reach with local insights and deep sector knowledge to make a lasting impact for generations to come."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3212,
+  "output_tokens": 352,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.814
+}

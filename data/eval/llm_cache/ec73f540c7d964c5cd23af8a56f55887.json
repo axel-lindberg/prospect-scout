@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Notion turns your team’s knowledge into the context your AI is missing.",
+     "source_url": "https://notion.so/",
+     "quote": "Notion turns your team’s knowledge into the context your AI is missing."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5204,
+  "output_tokens": 61,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.847
+}

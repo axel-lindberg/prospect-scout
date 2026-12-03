@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://pipedrive.com/",
+     "quote": "- 14-day free trial, no credit card required ... Nova is included in all plans, at no additional cost."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5267,
+  "output_tokens": 59,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.938
+}

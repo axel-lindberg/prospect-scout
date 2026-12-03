@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Notion uses a per-seat pricing model and serves B2B customers, matching our focus on helping B2B software companies with pricing strategies.",
+  "subject": "question about your per-seat pricing",
+  "body": "Hi, I noticed Notion charges per member for paid plans. We help B2B software companies test and set prices based on customer willingness to pay. Would you be open to a brief chat about how data could support your pricing decisions?",
+  "fact_used": "If you upgrade your workspace to one of the paid plans, you will be charged a fee per member."
+ },
+ "usage": {
+  "input_tokens": 597,
+  "output_tokens": 119,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.872
+}

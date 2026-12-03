@@ -1,0 +1,82 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Stripe",
+   "source_url": "https://stripe.com/se/about",
+   "quote": "Stripe är ett teknikföretag med fokus på att förbättra villkoren för ekonomisk tillväxt och välstånd."
+  },
+  "one_liner": {
+   "value": "Stripe provides programmable financial infrastructure to accept payments, offer financial services, and implement customized revenue models for businesses of all sizes.",
+   "source_url": "https://stripe.com/",
+   "quote": "Finansiell infrastruktur som ger ökade intäkter. Ta emot betalningar, erbjud finansiella tjänster och implementera anpassade intäktsmodeller – oavsett om det här är din första transaktion eller om du hanterat en miljon."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://stripe.com/se/about",
+   "quote": "Mer än 5 miljoner företag bygger på Stripe, och täcker hela det ekonomiska spannet – från ensamgrundare till etablerade storföretag – och har alla ett praktiskt fokus på tillväxt."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://stripe.com/se/about",
+   "quote": "Vi bygger programmerbar finansiell infrastruktur, och tänker om från grunden kring hur finansiella tjänster bör fungera, för att göra det enklare och billigare för alla företag att komma igång och skala upp."
+  },
+  "pricing_model": {
+   "value": "usage_based",
+   "source_url": "https://stripe.com/se/pricing",
+   "quote": "Få tillgång till en komplett betalningsplattform med enkla pay-as-you-go-priser. Inga startavgifter, månadsavgifter eller dolda avgifter."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://stripe.com/se/pricing",
+   "quote": "per genomförd transaktion för Klarna ... 2 % om valutaväxling krävs för internationella kort ... per lyckad debitering för kort från EES och Storbritannien ... 0,25 % startavgifter för plattformar som implementerar sin egen prisstrategi för betalningar."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://stripe.com/",
+   "quote": "135+ valutor och betalningsmetoder som stöds ... 50 % av Fortune 100-företagen har använt Stripe för att växa sina företag ... Expandera verksamheten tryggt och säkert ... Skala upp globalt med en enda integration."
+  },
+  "signals": [
+   {
+    "kind": "new_product",
+    "evidence": {
+     "value": "Introducing Tempo, the payments-first blockchain ... Tempo, a Layer 1 blockchain incubated by Stripe and crypto VC firm Paradigm, is purpose-built for scalable, low-cost stablecoin payments.",
+     "source_url": "https://stripe.com/se/blog",
+     "quote": "Introducing Tempo, the payments-first blockchain ... Tempo, a Layer 1 blockchain incubated by Stripe and crypto VC firm Paradigm, is purpose-built for scalable, low-cost stablecoin payments."
+    }
+   },
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "PayTo available in Australia ... Businesses in Australia can now offer PayTo. Accept one-off and recurring direct debits with PayTo to get real-time payment confirmation and funds deposited into your Stripe balance instantly.",
+     "source_url": "https://stripe.com/se/blog",
+     "quote": "PayTo available in Australia ... Businesses in Australia can now offer PayTo. Accept one-off and recurring direct debits with PayTo to get real-time payment confirmation and funds deposited into your Stripe balance instantly."
+    }
+   },
+   {
+    "kind": "pricing_change",
+    "evidence": {
+     "value": "Få tillgång till en komplett betalningsplattform med enkla pay-as-you-go-priser. Inga startavgifter, månadsavgifter eller dolda avgifter.",
+     "source_url": "https://stripe.com/se/pricing",
+     "quote": "Få tillgång till en komplett betalningsplattform med enkla pay-as-you-go-priser. Inga startavgifter, månadsavgifter eller dolda avgifter."
+    }
+   },
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Stripe Treasury now lets agents transfer funds, convert currencies, and pay vendors within limits you set. Give agents the access they need to help run your business, with customizable controls and human approvals.",
+     "source_url": "https://stripe.com/se/blog",
+     "quote": "Stripe Treasury now lets agents transfer funds, convert currencies, and pay vendors within limits you set. Give agents the access they need to help run your business, with customizable controls and human approvals."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 9116,
+  "output_tokens": 908,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 16.032
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Academic Work",
+   "source_url": "https://www.academicwork.se/om-oss",
+   "quote": "Vi är Academic Work"
+  },
+  "one_liner": {
+   "value": "We provide staffing and recruitment services to organizations and help people find jobs.",
+   "source_url": "https://academicwork.se/",
+   "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld. Letar du efter nytt jobb? Här börjar du växa."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://academicwork.se/",
+   "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": "https://academicwork.se/",
+   "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://academicwork.se/",
+   "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://academicwork.se/",
+   "quote": "Vi bemannar och rekryterar till organisationer, och leder er framåt genom en ständigt skiftande omvärld."
+  },
+  "markets": {
+   "value": "Sweden, Norway, Denmark, Finland, Germany, Switzerland",
+   "source_url": "https://www.academicwork.se/om-oss",
+   "quote": "Sedan vi öppnade vårt första kontor i Sverige 1998 har vi vuxit till att bli en pålitlig strategisk partner inom rekrytering även i Norge, Finland, Danmark, Tyskland och Schweiz."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 3532,
+  "output_tokens": 391,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.34
+}
