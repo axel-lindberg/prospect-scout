@@ -539,3 +539,35 @@ without a quote and quotes over 300 chars.
 - **Cost:** the 406 recordings kept for both sets cost $0.76 (286 older ones were pruned). A full
   re-record of both sets takes about 6 minutes; an offline rebuild about 2 seconds.
 - **Drafts were regenerated** from the new profiles (still unrated). Still mostly `pricing_model` facts.
+
+### M6 code review
+
+None of these changed a number in `results/`: the recorded answers never hit them. They are holes,
+now closed.
+
+- **A malformed `source_url` crashed the whole company.** The new `_url_key` uses `urlsplit`, which
+  raises on "https://[x.com/p"; nothing caught it, so `run.py`, HubSpot sync and the eval would stop.
+  Now such a URL matches no page: `unknown_url`.
+- **A quote of control characters proved anything.** Each one was a one-character wildcard, so
+  "\x01\x01\x01\x01" matched every page. Now a quote needs 10 real characters per wildcard.
+- **The extra checks read the LLM's copy, not the page.** With wildcards and ignored spaces, the two
+  can differ: "Starter \x0049 per month" hides the € that makes `public_pricing=no` a contradiction.
+  The checks now read the matched page text, and also the LLM's copy when it has no wildcard (it then
+  has the page's exact characters; glued cells like "99 krPer" hide "kr" from the price regex, and the
+  LLM's spacing restores it). `yes` needs a price in either reading; `no` fails if either shows one.
+- **Control characters that count as whitespace** (\x0b, \x0c, \x1c-\x1f) were collapsed into spaces
+  before matching, so they weren't wildcards as documented. `normalize` now turns every control
+  character into one placeholder first.
+- **`--prune --samples 1` would have deleted samples 1 and 2** of every company, and they can't be
+  recorded again identically (temperature 0 isn't deterministic). Prune now needs the default 3 samples.
+- **A partial run (`--only`, other `--samples`) overwrote the committed results**, and the drafts CSV
+  with them, losing every other company's hand ratings. Partial runs now write to `results/partial/`
+  (gitignored) and never touch the ratings.
+- **A hand rating like "2.5" or "n/a" crashed the report** after all the LLM work. Ratings must be 1, 2 or
+  3; other rows are left out and counted in the report.
+- **Name grading was too lenient:** "AB" counted as correct for "Acme Analytics AB". Names now need a
+  whole-word match of at least 3 characters. No eval value was affected.
+- **Accepted, not fixed:** since spaces are ignored, "no table" matches "notable". The reviewer's
+  suggestion (spaces in the quote optional) matches that too: glued table cells and a split word look
+  the same in the text. The risk is a meaning change made only by moving spaces; the eval saw none.
+- The label-count test no longer fails when a 31st company is added.
