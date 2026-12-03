@@ -1,0 +1,82 @@
+"""Pydantic models (PLAN.md §4).
+
+Written for OpenAI strict structured outputs: every field is required, optional values are
+`X | None` with no default, and enums are StrEnum.
+"""
+
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class Evidence(BaseModel):
+    """One extracted fact and its proof. value=None means unknown."""
+
+    value: str | None
+    source_url: str | None
+    quote: str | None  # word-for-word span from the page, <= 300 chars
+
+
+class PricingModel(StrEnum):
+    tiered_subscription = "tiered_subscription"
+    per_seat = "per_seat"
+    usage_based = "usage_based"
+    contact_sales = "contact_sales"
+    freemium = "freemium"
+    one_time = "one_time"
+    unknown = "unknown"
+
+
+class CustomerType(StrEnum):
+    b2b = "b2b"
+    b2c = "b2c"
+    both = "both"
+    unknown = "unknown"
+
+
+class Signal(BaseModel):
+    """A pricing-related signal worth mentioning in outreach."""
+
+    kind: Literal["pricing_change", "new_product", "expansion", "funding", "hiring_pricing_role", "other"]
+    evidence: Evidence
+
+
+class CompanyProfile(BaseModel):
+    domain: str
+    name: Evidence
+    one_liner: Evidence  # what they sell, in one sentence
+    customer_type: Evidence  # value is a CustomerType
+    is_software: Evidence  # "yes"/"no"
+    pricing_model: Evidence  # value is a PricingModel
+    public_pricing: Evidence  # "yes"/"no": prices visible on the site
+    markets: Evidence  # e.g. "Nordics", "global"
+    signals: list[Signal]
+    pages_used: list[str]
+
+
+class FitResult(BaseModel):
+    score: int  # 0-100
+    tier: Literal["A", "B", "C"]
+    reasons: list[str]  # from rules, e.g. "+20 B2B", "-30 B2C"
+    confidence: Literal["high", "medium", "low"]
+
+
+class EmailDraft(BaseModel):
+    """First-touch email draft. Never sent; saved as a HubSpot note."""
+
+    subject: str  # <= 8 words
+    body: str  # <= 90 words
+    fact_used: str  # must match the value of a verified field
+    needs_review: bool
+
+
+class RunResult(BaseModel):
+    profile: CompanyProfile
+    fit: FitResult
+    reason_line: str
+    email_draft: EmailDraft | None  # None for tier C (no draft)
+    dropped_fields: list[str]
+    cost_usd: float
+    latency_s: float
+    hubspot_company_id: str | None

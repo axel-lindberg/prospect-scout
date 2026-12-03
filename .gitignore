@@ -1,0 +1,14 @@
+# secrets
+.env
+
+# page cache and SQLite database
+data/cache/
+*.db
+*.sqlite3
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
