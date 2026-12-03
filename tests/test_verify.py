@@ -1,0 +1,159 @@
+"""verify.py: a quote must appear word for word in its own source page (PLAN.md §5.3)."""
+
+from prospect_scout.schemas import CompanyProfile, Evidence, Signal
+from prospect_scout.verify import MAX_QUOTE_CHARS, UNKNOWN, normalize, verify
+
+from conftest import fixture
+
+HOME = "https://acme.example/"
+PRICING = "https://acme.example/pricing"
+PAGES = {HOME: fixture("acme_home.txt"), PRICING: fixture("acme_pricing.txt")}
+
+
+def ev(value, url=HOME, quote=None) -> Evidence:
+    return Evidence(value=value, source_url=url, quote=quote)
+
+
+def profile(**overrides) -> CompanyProfile:
+    """A profile where every field is correctly supported by the fixture pages."""
+    fields = dict(
+        domain="acme.example",
+        name=ev("Acme Analytics", quote="Acme Analytics"),
+        one_liner=ev("Pricing intelligence for B2B software teams", quote="Pricing intelligence for B2B software teams."),
+        customer_type=ev("b2b", quote="Pricing intelligence for B2B software teams"),
+        is_software=ev("yes", quote="Trusted by 400+ software companies"),
+        pricing_model=ev("tiered_subscription", PRICING, "Starter\n€49 per month"),
+        public_pricing=ev("yes", PRICING, "€199 per month"),
+        markets=ev("Nordics and Germany", quote="across the Nordics and Germany"),
+        signals=[Signal(kind="funding", evidence=ev("Series A, €12M", quote="We’ve raised a €12M Series A"))],
+        pages_used=[HOME, PRICING],
+    )
+    return CompanyProfile(**(fields | overrides))
+
+
+def reasons(result) -> dict[str, str]:
+    return {d.field: d.reason for d in result.dropped}
+
+
+# --- the three required cases -----------------------------------------------------------
+
+
+def test_real_quotes_pass():
+    result = verify(profile(), PAGES)
+    assert result.dropped == []
+    assert result.profile == profile()
+
+
+def test_paraphrased_quote_fails():
+    p = profile(one_liner=ev("Pricing tool", quote="A pricing intelligence tool for B2B software teams"))
+    result = verify(p, PAGES)
+    assert reasons(result) == {"one_liner": "quote_not_found"}
+    assert result.profile.one_liner == UNKNOWN
+
+
+def test_quote_from_another_page_fails():
+    """The quote exists, but on the pricing page, not the cited homepage."""
+    p = profile(pricing_model=ev("tiered_subscription", HOME, "Starter\n€49 per month"))
+    assert reasons(verify(p, PAGES)) == {"pricing_model": "quote_not_found"}
+
+
+def test_url_that_was_not_fetched_fails():
+    p = profile(markets=ev("global", "https://acme.example/about", "across the Nordics and Germany"))
+    assert reasons(verify(p, PAGES)) == {"markets": "unknown_url"}
+
+
+# --- normalisation ------------------------------------------------------------------------
+
+
+def test_case_whitespace_and_typography_are_ignored():
+    p = profile(
+        name=ev("Acme Analytics", quote="  ACME   analytics "),
+        pricing_model=ev("tiered_subscription", PRICING, "starter €49 per month"),  # newline in page
+        public_pricing=ev("yes", PRICING, "€199 per month"),  # page has a non-breaking space
+        signals=[Signal(kind="funding", evidence=ev("Series A", quote="We've raised a €12M Series A"))],  # straight '
+        one_liner=ev("Pricing intelligence", quote="willing to pay - and turn it into tiered plans"),  # - vs —
+    )
+    assert verify(p, PAGES).dropped == []
+
+
+def test_trailing_slash_in_url_is_tolerated_and_canonicalised():
+    p = profile(name=ev("Acme Analytics", "https://acme.example", "Acme Analytics"))
+    result = verify(p, PAGES)
+    assert result.dropped == []
+    assert result.profile.name.source_url == HOME
+
+
+def test_normalize():
+    assert normalize("  We’ve raised\n\n— A ") == "we've raised - a"
+
+
+# --- other drop reasons ---------------------------------------------------------------------
+
+
+def test_value_without_quote_or_url_is_dropped():
+    p = profile(name=ev("Acme", quote=None), markets=ev("global", url=None, quote="across the Nordics"))
+    assert reasons(verify(p, PAGES)) == {"name": "missing_proof", "markets": "missing_proof"}
+
+
+def test_quote_too_long_is_dropped():
+    long_quote = fixture("acme_home.txt")
+    assert len(long_quote) > MAX_QUOTE_CHARS
+    p = profile(one_liner=ev("Pricing intelligence", quote=long_quote))
+    assert reasons(verify(p, PAGES)) == {"one_liner": "quote_too_long"}
+
+
+def test_invalid_enum_values_are_dropped():
+    p = profile(
+        customer_type=ev("enterprise", quote="B2B software teams"),
+        pricing_model=ev("subscription", PRICING, "€49 per month"),
+        is_software=ev("probably", quote="software companies"),
+    )
+    assert reasons(verify(p, PAGES)) == {
+        "customer_type": "invalid_value",
+        "pricing_model": "invalid_value",
+        "is_software": "invalid_value",
+    }
+
+
+def test_enum_values_are_case_normalised():
+    p = profile(customer_type=ev("B2B", quote="B2B software teams"), is_software=ev("Yes", quote="software companies"))
+    result = verify(p, PAGES)
+    assert result.dropped == []
+    assert (result.profile.customer_type.value, result.profile.is_software.value) == ("b2b", "yes")
+
+
+def test_unknown_is_not_a_drop():
+    p = profile(
+        markets=ev(None, url=None, quote=None),
+        pricing_model=ev("unknown", PRICING, "something the page does not say"),
+        public_pricing=ev("  ", url=None),
+    )
+    result = verify(p, PAGES)
+    assert result.dropped == []
+    assert result.profile.markets == result.profile.pricing_model == result.profile.public_pricing == UNKNOWN
+
+
+# --- signals and immutability -----------------------------------------------------------
+
+
+def test_signals_are_checked_one_by_one():
+    p = profile(
+        signals=[
+            Signal(kind="funding", evidence=ev("Series A", quote="raised a €12M Series A")),
+            Signal(kind="expansion", evidence=ev("Opening in the US", quote="expand into the US")),
+            Signal(kind="new_product", evidence=ev(None, url=None)),
+            Signal(kind="expansion", evidence=ev("UK expansion", quote="expand into the UK")),
+        ]
+    )
+    result = verify(p, PAGES)
+    assert result.dropped_fields == ["signals[1]:expansion"]
+    assert [s.evidence.value for s in result.profile.signals] == ["Series A", "UK expansion"]
+
+
+def test_input_profile_is_not_modified():
+    p = profile(name=ev("Acme", quote="made up"))
+    before = p.model_copy(deep=True)
+    result = verify(p, PAGES)
+    assert p == before
+    assert result.profile.name == UNKNOWN
+    assert result.profile.domain == p.domain and result.profile.pages_used == p.pages_used
