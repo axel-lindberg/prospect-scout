@@ -69,7 +69,7 @@ def run(llm, settings, p=None, fit=FIT_A):
 
 def check(resp: DraftResponse, settings, p=None) -> list[str]:
     facts = draft_facts(p or profile(), ICP_TEST, TODAY)
-    return check_draft(resp, facts, FIT_A, settings.sender_description)
+    return check_draft(resp, facts, FIT_A, settings.sender_description, "Acme Analytics acme.example")
 
 
 # ------------------------------------------------------------------------------- facts
@@ -95,7 +95,7 @@ def test_prompt_contains_only_verified_facts(settings):
     assert call["model"] == settings.draft_model
     assert call["temperature"] == settings.draft_temperature
     user = call["user"]
-    assert '- signals[0]:funding (dated 2026-05-14): "Raised a €12M Series A"' in user
+    assert '- signals[0]:funding (dated May 2026): "Raised a €12M Series A"' in user
     assert '- markets: "Nordics"  evidence: "Serving teams across the Nordics"' in user
     assert "e-commerce" in user
     assert settings.sender_description in user
@@ -218,7 +218,7 @@ def test_retry_that_is_worse_keeps_the_first_draft(settings):
 def test_retry_llm_error_keeps_the_first_draft_for_review(settings):
     bad = reply(fact_used="Raised a €40M Series B")
     result = run(FakeLLM([bad, LLMError("timeout")]), settings)
-    assert result.llm_calls == 1
+    assert result.llm_calls == 2  # the failed retry is counted, and its time is in latency_s
     assert result.email.needs_review is True
 
 
@@ -363,3 +363,36 @@ def test_values_with_double_quotes_are_json_in_the_prompt(settings):
     facts = draft_facts(p, ICP_TEST, TODAY)
     assert match_fact('The \\"Stripe for X\\" platform', facts).field == "one_liner"
     assert match_fact('The "Stripe for X" platform', facts).field == "one_liner"
+
+
+# ------------------------------------------------------------------------------- third review
+
+
+def test_digits_in_the_company_name_are_not_invented_numbers(settings):
+    p = profile(name=ev("1Password", "1Password"), domain="1password.com")
+    facts = draft_facts(p, ICP_TEST, TODAY)
+    resp = reply(body=reply().body + " Does 1Password revisit tiers often?")
+    assert check_draft(resp, facts, FIT_A, settings.sender_description, "1Password 1password.com") == []
+    llm = FakeLLM([resp])
+    assert run(llm, settings, p).email.needs_review is False
+
+
+def test_bare_number_values_are_matched_as_numbers():
+    assert mentions("30", "in 30 countries")
+    assert not mentions("30", "about 300 teams")
+    assert not mentions("2", "since 2026")
+
+
+def test_decimals_without_a_leading_zero(settings):
+    from prospect_scout.draft import _numbers
+    assert _numbers("price $.5 and 1.5") == {"0.5", "1.5"}
+    p = profile(pricing_model=ev("usage_based", "$0.50 per 1,000 events"))
+    body = "Hi,\n\nYour usage-based pricing is $.50 per 1,000 events. Worth a chat?"
+    assert check(reply(fact_used="usage_based", body=body), settings, p) == []
+
+
+def test_fact_used_is_stored_as_the_verified_value(settings):
+    resp = reply(fact_used="  raised a €12M series a. ")
+    result = run(FakeLLM([resp]), settings)
+    assert result.email.fact_used == "Raised a €12M Series A"
+    assert result.email.fact_field == "signals[0]:funding"

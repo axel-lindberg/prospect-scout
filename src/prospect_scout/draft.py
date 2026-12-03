@@ -122,7 +122,9 @@ def build_user_prompt(profile: CompanyProfile, fit: FitResult, facts: list[Fact]
         "Facts (each verified on the company's own website):",
     ]
     for f in facts:
-        when = f" (dated {f.date.isoformat()})" if f.date else ""
+        # Month and year only: the number check allows the year, not the day, and month-only
+        # page dates ("March 2025") are stored as the 1st.
+        when = f" (dated {f.date.strftime('%B %Y')})" if f.date else ""
         # JSON strings, so a value with its own double quotes can't end early
         lines.append(f"- {f.field}{when}: {_js(f.value)}  evidence: {_js(f.quote)}")
     return "\n".join(lines)
@@ -132,8 +134,9 @@ def build_user_prompt(profile: CompanyProfile, fit: FitResult, facts: list[Fact]
 
 # A number with optional separators: "1,000", "1.05", "2.9". A no-break or thin space is a
 # thousands separator ("1 000"). A plain space is one only on the generous side (see _numbers).
-_NUMBER = re.compile(r"\d{1,3}(?:[\u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
-_NUMBER_SPACED = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
+# A decimal with no leading zero ("$.50") counts too, when the "." doesn't follow a word or number.
+_NUMBER = re.compile(r"\d{1,3}(?:[\u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*|(?<![\w.,])\.\d+")
+_NUMBER_SPACED = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*|(?<![\w.,])\.\d+")
 # Terms that contain digits but are not numbers. Everything else with a digit is checked,
 # including "Q4", "v2" and "10x".
 _NOT_NUMBERS = re.compile(r"\b(?:B2B2C|B2B|B2C|B2G|D2C|C2C|P2P)\b", re.IGNORECASE)
@@ -154,6 +157,8 @@ def parse_number(token: str) -> str:
     decimal point. With both "," and ".",
     the last one is the decimal point ("1,234.5", "1.234,5")."""
     t = re.sub(r"[ \u00a0\u202f]", "", token)
+    if t.startswith("."):  # ".5" -> "0.5"
+        t = "0" + t
     if "," in t and "." in t:
         dec = "," if t.rfind(",") > t.rfind(".") else "."
         t = t.replace("." if dec == "," else ",", "").replace(dec, ".")
@@ -228,8 +233,8 @@ def mentions(value: str, body: str, ignore: set[str] = frozenset()) -> bool:
         return len(own & body_stems) >= (1 if len(own) <= 2 else 2)
     words = _WORD.findall(value)
     capitalised = [w for w in words if not w.islower()]
-    if not words:  # no letters at all, e.g. a bare number
-        return normalize(value) in normalize(body)
+    if not words:  # no letters at all, e.g. a bare number: compare numbers, so "2" isn't in "2026"
+        return bool(_numbers(value)) and _numbers(value) <= _numbers(body)
     if capitalised:
         return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", body) for w in capitalised)
     return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", normalize(body)) for w in words)
@@ -241,9 +246,11 @@ def match_fact(fact_used: str, facts: list[Fact]) -> Fact | None:
     return next((f for f in facts if normalize(f.value).strip(" .\"'") == target), None)
 
 
-def check_draft(resp: DraftResponse, facts: list[Fact], fit: FitResult, sender: str) -> list[str]:
-    """Deterministic checks on one LLM draft. Returns the problems (empty list = passes)."""
-    numbers_ok = allowed_numbers(facts, sender)
+def check_draft(resp: DraftResponse, facts: list[Fact], fit: FitResult, sender: str, company: str) -> list[str]:
+    """Deterministic checks on one LLM draft. Returns the problems (empty list = passes).
+    `company` is the name and domain shown in the prompt: digits in it ("1Password", "8x8")
+    are not invented numbers."""
+    numbers_ok = allowed_numbers(facts, sender) | _numbers(company, spaced_thousands=True)
     problems: list[str] = []
     for name in ("reason_line", "subject", "body"):
         if not getattr(resp, name).strip():
@@ -302,7 +309,7 @@ def _to_email(resp: DraftResponse, facts: list[Fact], problems: list[str]) -> Em
     return EmailDraft(
         subject=resp.subject.strip(),
         body=resp.body.strip(),
-        fact_used=resp.fact_used.strip(),
+        fact_used=fact.value if fact else resp.fact_used.strip(),  # the verified text, not the LLM's copy
         fact_field=fact.field if fact else None,
         needs_review=bool(problems),
         problems=problems,
@@ -328,22 +335,25 @@ async def draft(
 
     sender = settings.sender_description
     user = build_user_prompt(profile, fit, facts, sender)
+    company = f"{profile.name.value or ''} {profile.domain}"
 
     async def call(prompt: str) -> DraftResponse:
         start = time.perf_counter()
-        reply = await llm.parse(
-            system=SYSTEM_PROMPT, user=prompt, schema=DraftResponse,
-            model=settings.draft_model, temperature=settings.draft_temperature,
-        )
-        result.latency_s += time.perf_counter() - start
+        result.llm_calls += 1  # counted (and timed) even if the call fails
+        try:
+            reply = await llm.parse(
+                system=SYSTEM_PROMPT, user=prompt, schema=DraftResponse,
+                model=settings.draft_model, temperature=settings.draft_temperature,
+            )
+        finally:
+            result.latency_s += time.perf_counter() - start
         result.usage += reply.usage
         result.cost_usd = _cost(result.usage, settings)
-        result.llm_calls += 1
         return reply.parsed
 
     result = Drafting("", None, None, model=settings.draft_model)
     resp = await call(user)
-    problems = check_draft(resp, facts, fit, sender)
+    problems = check_draft(resp, facts, fit, sender, company)
     result.first_problems = problems
     if problems:
         log.info("%s: draft failed checks, retrying: %s", profile.domain, "; ".join(problems))
@@ -355,7 +365,7 @@ async def draft(
         except LLMError as e:
             log.warning("%s: draft retry failed, keeping the first draft for review: %s", profile.domain, e)
         else:
-            second_problems = check_draft(second, facts, fit, sender)
+            second_problems = check_draft(second, facts, fit, sender, company)
             if _badness(second_problems) <= _badness(problems):  # keep the better one; the retry on a tie
                 resp, problems = second, second_problems
         if problems:

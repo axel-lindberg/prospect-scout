@@ -248,3 +248,23 @@ A running log of what went wrong while building. It becomes the README's "things
 - **Fact values are JSON strings in the prompt**, so a value with its own `"` can't end early;
   a copied `\"` escape still matches.
 - **Not a bug:** the review said `RunResult.email_draft` must allow None; it already does.
+
+### M4 third code review
+
+Mostly false alarms now (correct drafts flagged), which cost a retry or a needs_review:
+
+- **Digits in the company's own name** ("1Password", "8x8") counted as invented numbers. The
+  name and domain from the prompt are now allowed.
+- **The prompt showed full signal dates** ("2026-03-15") while only the year is allowed, so
+  "announced March 15" was flagged. The prompt now says "March 2026", which also fits
+  month-only page dates (stored as the 1st).
+- **"$.50" was read as 50.** A decimal with no leading zero is now read as 0.5.
+
+One real gap and two bookkeeping fixes:
+
+- **A bare-number fact ("30") counted as mentioned inside "300" or "2026".** It now compares
+  numbers.
+- **`fact_used` stored the LLM's copy** (other case, trailing period, `\"`). It now stores the
+  matched fact's verified value, so the M5 note shows the exact verified text.
+- **A failed retry call wasn't counted** in `llm_calls` or `latency_s`. It is now.
+- Still known: two facts with the same value → `fact_field` names the first.
