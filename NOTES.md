@@ -268,3 +268,41 @@ One real gap and two bookkeeping fixes:
   matched fact's verified value, so the M5 note shows the exact verified text.
 - **A failed retry call wasn't counted** in `llm_calls` or `latency_s`. It is now.
 - Still known: two facts with the same value → `fact_field` names the first.
+
+## M5: HubSpot
+
+- **Search alone can't prevent duplicates.** HubSpot's CRM search is served from an index that
+  can lag behind writes, so a company created a few seconds ago may not show up yet, and a quick
+  second run would create a duplicate. (I couldn't find this stated on the search reference page,
+  so it's built on the assumption; the real double run below tests it.) Fix: a local SQLite table
+  `hubspot_companies` (domain → company id), in the same database as the page cache. Lookup order:
+  remembered id (checked with a GET; a 404 means it was deleted, so forget it) → search on
+  `domain` (also `www.` + domain) → create. The fake HubSpot in the tests has a `search_lag` mode,
+  and one test shows that without the local table the double run *does* duplicate.
+- **Retrying a create can duplicate too.** A 5xx or timeout on `POST /companies` may come after
+  the company was created. So creates (company and note) are retried only on 429, which HubSpot
+  rejects without processing. Searches, GETs and PATCHes are retried on 429/5xx/network errors
+  (1 s, 2 s, 4 s, or `Retry-After`). Every failure carries the request id
+  (`X-HubSpot-Correlation-Id` header, else `correlationId` in the error body).
+- **Several companies with the same domain** (made by people before us): use the oldest, log a
+  warning, and create nothing. We never merge or delete records.
+- **An update changes only `ps_*` properties.** `name` and `domain` are set only when we create
+  the company, since a rep may have edited them.
+- **One note per run.** A second run updates the company and adds a new dated note, so the
+  history of drafts stays visible. "One company with a note" holds; the notes are not duplicates
+  of each other (drafts and facts change between runs because extraction isn't deterministic).
+  The note has the email draft (or why there is none), the fit reasons, every verified fact with
+  its quote and source link, the fields that ended up unknown, the pages used and the cost. HTML
+  is escaped, since quotes come from the web.
+- **Companies are synced one at a time**, after all research is done. Two concurrent syncs of the
+  same new domain could both miss and both create. A failed sync gives exit code 1 and keeps the
+  rest of the report.
+- **Writes to HubSpot are opt-in** (`--hubspot`). Without `HUBSPOT_TOKEN` the CLI stops with
+  exit code 2 *before* any LLM call, so no tokens are spent on a run that can't be saved.
+- **`setup_hubspot.py` is idempotent.** GET first; 404 → create; otherwise PATCH only labels,
+  options, group or description that differ. A `ps_*` property that exists with another *type* is an
+  error. Converting it could break existing values, so a person has to decide.
+- **Docs gaps.** HubSpot's scopes page lists `crm.objects.companies.read/write` and
+  `crm.schemas.companies.read/write`, but no notes scope, and I couldn't confirm whether creating
+  notes needs one. Note → company association type is `190` (HUBSPOT_DEFINED). If the first real run
+  returns 403 on `/crm/v3/objects/notes`, the error message names the missing scope.
