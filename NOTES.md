@@ -484,3 +484,58 @@ without a quote and quotes over 300 chars.
   person to fill in. Rating my own drafts would not be an independent check.
 - **Cost of the eval itself:** $0.50 for the 264 recorded calls kept (plus the 41 pruned repair calls),
   5.7 minutes for the first recording at 4 in parallel. Re-running offline takes about 1.3 seconds.
+
+### M6 follow-up: prompt changes and a holdout set
+
+- **A holdout set to keep the tuning honest.** 17 smaller, less famous companies (9 small SaaS, 4
+  retailers, a healthcare provider, a staffing firm and 2 consultancies), labelled and committed
+  *before* any LLM ran on them (commit `aa6e50c`), then run once with the untuned prompt for a "before"
+  number (commit `f982ddf`). Report: `results/eval_holdout.md`. Fetching them found one new fetch bug:
+  **`cygni.se` redirects to `accenture.com`, and the fetcher followed it and collected Accenture's
+  pages**, so a run would have researched the wrong company. A redirect to another site should be an
+  error (fetch scope, not changed here).
+- **The famous-company theory was wrong.** The baseline scores 92% on the holdout too (94% on the main
+  set), so its lead is not mostly memory of well-known companies. Most facts on these sites are simply
+  easy to read, and a model that always answers gets most of them right.
+- **The prompt changes** (one commit, `extract.py`): (1) say that " ... " excerpts are accepted (>= 12
+  chars each, in page order) and ask for single price lines; (2) a "no" needs a quote too (what the
+  company sells instead, or "contact sales"); (3) tighter definitions: `both` needs consumers AND
+  businesses on the page, `is_software` is "no" for service firms with an app, a general "contact us"
+  is not `contact_sales`, `public_pricing` is null when the pages say nothing about price. The quote
+  limits in the prompts come from `verify.py`'s constants (tested), so they can't drift apart.
+- **The first re-run showed the model now writes quotes the matcher rejected.** `quote_not_found` went
+  from 55 to 103. Reading them: table cells glued by HTML-to-text ("99 krPer användare/månad",
+  "Basic$10/user/mo") while the model writes the natural space; an ellipsis at the start or end of a
+  single excerpt; and 18 of 2,384 recorded quotes with a control character where the page has ·, ’ or
+  an emoji (the LLM output, not our parsing). Fix in `verify.find_quote`: ignore spaces when matching,
+  ignore an ellipsis at either end, let a control character match exactly one character. Still dropped,
+  correctly: translated or paraphrased quotes, a meta-sentence ("Contact sales for pricing is not
+  explicitly stated, but...") passed off as a quote, and right quotes cited with the wrong URL (PLAN
+  §5.3 says a wrong URL fails; a quote found on another fetched page could be re-pointed, but that's a
+  spec change to decide on, not a fix).
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first) | Tier agreement |
+|---|---|---|---|---|---|
+| Main, before → after | 83% → 83% | 14% → **7%** | 51% → **67%** | 19% → 19% | 92% → 94% |
+| Holdout, before → after | 75% → 76% | 13% → **9%** | 37% → 37% | 30% → **24%** | 78% → **88%** |
+| Baseline (unchanged) | 94% / 92% | 18% / 18% | 0% / 0% | – | 97% / 100% |
+
+- **What the changes did: fewer wrong answers, not more right ones.** Accuracy is flat, but the rate of
+  wrong values halved on the main set and fell by a third on the holdout, and tier agreement on the
+  holdout rose 10 points. On the holdout, `customer_type` went 92% → 98% and `is_software` 84% → 92%,
+  both with 0% wrong. For an outbound tool that's the better trade: a wrong "B2B software" puts a
+  bad prospect in tier A, while an unknown just lowers confidence.
+- **Pricing got worse on the holdout:** `pricing_model` 46% → 38%, `public_pricing` 47% → 39%. Two
+  causes, read from the runs but **not acted on**, since acting on them would tune to the holdout: (a)
+  Mio's price list is cells like "Pris: 599:-" (11 chars, under the 12-char excerpt minimum, while every
+  part is on the page); (b) the consultancy/staffing/healthcare `contact_sales` guess survived the
+  new definition: Omegapoint's "Ska vi ta nästa steg tillsammans?" ("Shall we take the next step
+  together?") passes as proof of contact-sales pricing. Next round: lower `MIN_SPLIT_PART` to 8 or so
+  (the main-set measurement in M6 showed no difference between 5 and 12), and a deterministic check
+  that a `contact_sales` quote mentions price, pricing, quote or offer. Both must be checked on a **new**
+  holdout set, since this one has now been looked at.
+- **Repair is worth less with the new prompt:** +3 points on the main set (was +8), +8 on the
+  holdout (was +13), at +60% cost. The first answers are better, so there's less to repair. Still on.
+- **Cost:** the 406 recordings kept for both sets cost $0.76 (286 older ones were pruned). A full
+  re-record of both sets takes about 6 minutes; an offline rebuild about 2 seconds.
+- **Drafts were regenerated** from the new profiles (still unrated). Still mostly `pricing_model` facts.
