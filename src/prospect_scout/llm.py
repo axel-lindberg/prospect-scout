@@ -41,7 +41,9 @@ class ParseResult(Generic[T]):
 
 
 class LLMClient(Protocol):
-    async def parse(self, *, system: str, user: str, schema: type[T], model: str) -> ParseResult[T]:
+    async def parse(
+        self, *, system: str, user: str, schema: type[T], model: str, temperature: float | None = None
+    ) -> ParseResult[T]:
         """Call the model and return an instance of `schema` plus token usage."""
         ...
 
@@ -53,12 +55,16 @@ class OpenAIClient:
         # max_retries: the SDK already retries 429/5xx/timeouts with backoff
         self._client = AsyncOpenAI(api_key=api_key, http_client=http_client, max_retries=2)
 
-    async def parse(self, *, system: str, user: str, schema: type[T], model: str) -> ParseResult[T]:
+    async def parse(
+        self, *, system: str, user: str, schema: type[T], model: str, temperature: float | None = None
+    ) -> ParseResult[T]:
+        extra = {} if temperature is None else {"temperature": temperature}
         try:
             resp = await self._client.responses.parse(
                 model=model,
                 input=[{"role": "system", "content": system}, {"role": "user", "content": user}],
                 text_format=schema,
+                **extra,
             )
         except OpenAIError as e:
             raise LLMError(f"{type(e).__name__}: {e}") from e

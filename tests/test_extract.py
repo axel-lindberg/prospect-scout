@@ -39,6 +39,7 @@ def test_prompt_contains_every_page_with_its_url(settings):
     assert call["system"] == SYSTEM_PROMPT
     assert call["schema"] is ExtractedProfile
     assert call["model"] == settings.extract_model
+    assert call["temperature"] == settings.extract_temperature == 0.0
     for page in PAGES:
         assert f"=== PAGE: {page.url} ===\n{page.text}\n=== END PAGE ===" in call["user"]
     assert "acme.example" in call["user"]

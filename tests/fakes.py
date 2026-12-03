@@ -15,8 +15,8 @@ class FakeLLM:
     usage: Usage = Usage(1000, 200)
     calls: list[dict] = field(default_factory=list)
 
-    async def parse(self, *, system, user, schema, model):
-        self.calls.append({"system": system, "user": user, "schema": schema, "model": model})
+    async def parse(self, *, system, user, schema, model, temperature=None):
+        self.calls.append({"system": system, "user": user, "schema": schema, "model": model, "temperature": temperature})
         parsed = self.responses[len(self.calls) - 1]
         assert isinstance(parsed, schema), f"fake response {type(parsed).__name__} is not a {schema.__name__}"
         return ParseResult(parsed, self.usage)

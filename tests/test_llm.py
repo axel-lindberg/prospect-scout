@@ -51,7 +51,8 @@ def test_make_llm_without_key_raises_clear_error(settings):
 def test_openai_client_parses_and_reports_usage():
     seen: list[dict] = []
     body = _response([_message({"type": "output_text", "text": '{"city": "Stockholm"}', "annotations": []})])
-    result = asyncio.run(_client(body, seen).parse(system="sys", user="usr", schema=Answer, model="gpt-4.1-mini"))
+    client = _client(body, seen)
+    result = asyncio.run(client.parse(system="sys", user="usr", schema=Answer, model="gpt-4.1-mini", temperature=0))
 
     assert result.parsed == Answer(city="Stockholm")
     assert result.usage == Usage(120, 30)
@@ -59,6 +60,14 @@ def test_openai_client_parses_and_reports_usage():
     assert sent["model"] == "gpt-4.1-mini"
     assert [m["role"] for m in sent["input"]] == ["system", "user"]
     assert sent["text"]["format"]["type"] == "json_schema" and sent["text"]["format"]["strict"] is True
+    assert sent["temperature"] == 0
+
+
+def test_openai_client_omits_temperature_when_none():
+    seen: list[dict] = []
+    body = _response([_message({"type": "output_text", "text": '{"city": null}', "annotations": []})])
+    asyncio.run(_client(body, seen).parse(system="s", user="u", schema=Answer, model="m"))
+    assert "temperature" not in seen[0]
 
 
 def test_openai_client_refusal_raises():

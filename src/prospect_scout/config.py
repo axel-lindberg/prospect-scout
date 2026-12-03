@@ -13,12 +13,13 @@ class Settings(BaseSettings):
     """App settings. Every secret is optional so a missing key never crashes the app;
     the module that needs a key checks for it when it is used."""
 
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore", env_parse_none_str="none")
 
     openai_api_key: str | None = None
     extract_model: str = "gpt-4.1-mini"
     draft_model: str = "gpt-4.1-mini"
     # USD per 1M tokens for extract_model (gpt-4.1-mini list price, checked 2026-12-03)
+    extract_temperature: float | None = 0.0  # None = provider default (needed for reasoning models)
     extract_input_usd_per_mtok: float = 0.40
     extract_output_usd_per_mtok: float = 1.60
     hubspot_token: str | None = None
