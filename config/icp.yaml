@@ -1,0 +1,9 @@
+# Target-customer profile. Placeholder from PLAN.md §5.4; refined and validated in M3.
+rules:
+  customer_type: {b2b: 25, both: 10, b2c: -30}
+  is_software: {"yes": 20, "no": -20}
+  pricing_model: {tiered_subscription: 15, per_seat: 15, usage_based: 10, contact_sales: 15, freemium: 5}
+  public_pricing: {"yes": 5}
+  signal: {pricing_change: 20, new_product: 10, expansion: 10, funding: 10}
+base: 30
+tiers: {A: 70, B: 45}
