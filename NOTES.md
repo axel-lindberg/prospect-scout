@@ -119,6 +119,10 @@ A running log of what went wrong while building. It becomes the README's "things
   whether to accept "..."-split quotes (each part ≥ ~20 chars, same page, in order, close
   together) and whether "wrong despite verified" is high enough to need an LLM judge.
   Compare `EXTRACT_REPAIR=true/false`.
+- **M6 (decided 2026-12-03, M3 review):** signal-date rule. Check the current "closest date on
+  either side" against real eval pages, including blogs that put the date above the heading
+  (where it gives the next post's date). Alternatives: no date when ambiguous (4/18 on
+  Stripe's blog), or detect each page's layout from its line structure.
 - **Fetch keywords** (`business`, `foretag`, `vad-ar`) for B2C-looking homepages like
   Klarna's: not done, since the list comes from PLAN.md §5.1. Revisit when building the eval set.
 
