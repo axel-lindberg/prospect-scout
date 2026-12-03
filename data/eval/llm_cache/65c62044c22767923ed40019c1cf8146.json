@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.fortnox.se/produkt/prislista",
+     "quote": "Prislista för Fortnox paket, program och tjänster Alla priser är exklusive moms. Om inget annat anges avser priserna per användare och månad vid 12 månaders avtalsperiod. Val av 3 månaders avtalsperiod innebär 20 procents tillägg. Ingår alltid med Fortnox: - Fakturering Enkel - Enkel lön - Kvitto & Utlägg - Resa Du får även tillgång till: Företagskortet, Inkorgen, Bankkoppling, Skattekontointegration, Betalningar och AI-assistenten. Du kan också dela dokument och skicka meddelanden. Startsidan ger dig insikter, grafer, kontosaldon och faktura- och momsstatus, och du kan ta fram utvalda rapporter. Läs mer om Access här Listade priser är en baskostnad för att få tillgång till Fortnox och det som alltid ingår. Gäller samtliga kunder oavsett vilket eller vilka program som i övrigt valts. Gäller ej paket för redovisningsbyråer. Priset baseras på antal verifikationer de senaste 12 månaderna. För nya kunder är priset 29 kr/mån under den första avtalsperioden. För en ny kund som läggs upp av en redovisningsbyrå är priset 9 kr/mån under den första avtalsperioden. Samma pris gäller oavsett avtalsperiod för Access. 0–39 verifikationer 9 kr/mån 40–99 verifikationer 29 kr/mån 100–999 verifikationer 99 kr/mån 1 000+ verifikationer 199 kr/mån Pris anges exklusive Fortnox Access. Säljs från och med 1 december 2026. Bokföring 199 kr/mån Bokföring & Fakturering 368 kr/mån Bokföring, Fakturering & Lön 597 kr/mån Bokföring, Fakturering, Lön & Analys 896 kr/mån Såldes till och med 30 november 2026. Paketen gäller fortfarande för kunder som redan har dem. Mini 219 kr/mån Mini+ 389 kr/mån Liten 369 kr/mån Liten+ 509 kr/mån Mellan 519 kr/mån Mellan+ 729 kr/mån Stor 739 kr/mån Stor+ 989 kr/mån Bas 329 kr/mån Paket som erbjöds t.o.m. hösten 2024. Paket som erbjöds t.o.m. hösten 2024. Standard 459 kr/mån Paket som erbjöds t.o.m. hösten 2024. Paket som erbjöds t.o.m. hösten 2024. Plus 649 kr/mån Paket som erbjöds t.o.m. hösten 2024. Paket som erbjöds t.o.m. hösten 2024. Enkel 199 kr/mån Paket som erbjöds t.o.m. hösten 2023. Paket som erbjöds t.o.m. hösten 2023. Start 368 kr/mån Paket som erbjöds t.o.m. hösten 2021. Paket som erbjöds t.o.m. hösten 2021. Total 1089 kr/mån Paket som erbjöds t.o.m. hösten 2021. Paket som erbjöds t.o.m. hösten 2021."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 8003,
+  "output_tokens": 774,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 11.27
+}

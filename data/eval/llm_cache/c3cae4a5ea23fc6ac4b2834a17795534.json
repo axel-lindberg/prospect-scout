@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "IKEA sells home furniture, storage solutions, textiles, and home decor products.",
+     "source_url": "https://ikea.com/",
+     "quote": "Make space for what you love\nStatement-making storage with BILLY\nCosy textiles with a nod to nature\nFull-on flower power\nDecorate for the holidays\nFill your home with festive cheer"
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://ikea.com/",
+     "quote": "Make space for what you love\nStatement-making storage with BILLY\nCosy textiles with a nod to nature\nFull-on flower power\nDecorate for the holidays\nFill your home with festive cheer"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3419,
+  "output_tokens": 179,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.979
+}

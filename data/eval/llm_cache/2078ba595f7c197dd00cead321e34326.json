@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.notion.com/pricing",
+     "quote": "Chat about anything, generate and edit docs, autofill databases, and find answers across your Notion workspace."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4895,
+  "output_tokens": 57,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.964
+}

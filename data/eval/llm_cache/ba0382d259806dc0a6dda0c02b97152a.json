@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "AFRY",
+  "one_liner": "AFRY provides engineering, project management, and advisory services to enable energy and industrial transitions and strengthen societal resilience.",
+  "customer_type": "b2b",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 2441,
+  "output_tokens": 62,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.881
+}

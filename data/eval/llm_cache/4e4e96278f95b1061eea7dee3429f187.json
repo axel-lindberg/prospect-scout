@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Tibber",
+  "one_liner": "A digital electricity company offering smart energy management and real-time electricity pricing through an app to reduce electricity costs.",
+  "customer_type": "b2c",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "Sweden, Norway, Germany, Netherlands"
+ },
+ "usage": {
+  "input_tokens": 2997,
+  "output_tokens": 70,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.066
+}

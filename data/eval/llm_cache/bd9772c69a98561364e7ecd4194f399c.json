@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "one_liner",
+    "evidence": {
+     "value": "Welcome to IKEA Global!",
+     "source_url": "https://ikea.com/",
+     "quote": "Welcome to IKEA Global!"
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://ikea.com/",
+     "quote": "Welcome to IKEA Global!"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3965,
+  "output_tokens": 95,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.52
+}

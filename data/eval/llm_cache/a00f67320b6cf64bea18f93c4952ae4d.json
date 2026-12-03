@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Fortnox",
+   "source_url": "https://fortnox.se/",
+   "quote": "Med Fortnox blir företagslivet smidigare."
+  },
+  "one_liner": {
+   "value": "Fortnox offers a cloud-based automated business system with modules for accounting, invoicing, payroll, and financial management to help companies start, run, and grow their business.",
+   "source_url": "https://fortnox.se/",
+   "quote": "Med Fortnox blir företagslivet smidigare. Smarta funktioner hjälper dig med allt från bokföring och fakturering till att fatta rätt beslut."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://fortnox.se/",
+   "quote": "Med Fortnox sköter du företagets alla betalningar på ett och samma ställe i ett obrutet flöde."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://fortnox.se/",
+   "quote": "Med färdiga moduler och hundratals branschanpassade integrationer skapar du snabbt ett komplett automatiserat affärssystem – helt molnbaserat."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.fortnox.se/produkt/prislista",
+   "quote": "Alla priser är exklusive moms. Om inget annat anges avser priserna per användare och månad vid 12 månaders avtalsperiod. Val av 3 månaders avtalsperiod innebär 20 procents tillägg."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.fortnox.se/produkt/prislista",
+   "quote": "Prislista för Fortnox paket, program och tjänster Alla priser är exklusive moms. Om inget annat anges avser priserna per användare och månad vid 12 månaders avtalsperiod."
+  },
+  "markets": {
+   "value": "Sweden",
+   "source_url": "https://fortnox.se/",
+   "quote": "Med Fortnox blir företagslivet smidigare. Smarta funktioner hjälper dig med allt från bokföring och fakturering till att fatta rätt beslut."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 7942,
+  "output_tokens": 437,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 7.102
+}

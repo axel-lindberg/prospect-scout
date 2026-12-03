@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Oatly",
+  "one_liner": "Oatly sells plant-based oat milk and related oat-based food products as dairy alternatives.",
+  "customer_type": "both",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 5209,
+  "output_tokens": 55,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.677
+}

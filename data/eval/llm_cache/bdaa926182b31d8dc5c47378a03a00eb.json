@@ -1,0 +1,47 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Oatly",
+     "source_url": "https://oatly.com/",
+     "quote": "the Original Oat Drink Company"
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://oatly.com/",
+     "quote": "Products > Oat Drink > Cooking > Chilled Oat Drinks > Spread > Oatgurt > Ice Cream > Cold Foam > Soft Serve"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://www.oatly.com/sustainability/climate-solutions-company",
+     "quote": "The climate footprint of “the relevant market comparison” –in our case the “milk” category we belong to– was estimated, by getting data about the drink types in the category. This data was collected from market insight agencies and retailers, such as Nielsen | Audience Is Everything®, IRI/Circana, ICA Euromonitor International;"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5909,
+  "output_tokens": 218,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.193
+}

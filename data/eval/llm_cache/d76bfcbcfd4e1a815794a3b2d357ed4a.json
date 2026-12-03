@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Spotify",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "one_liner": {
+   "value": "Spotify offers music streaming services with access to songs, albums, artists, and radio stations.",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs\nMusic All Over Her Body\nEnd of Beginning\nFlower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]\nRun Away With Me\nBaby Kom\nVälkommen hem\nOUT OF MY MIND\nBabydoll\nKärlekens tunga\nDtMF\nSeventeen Going Under\nPunish II\nBurn This Shit Down (from GTAVI: The Album)\nback to friends\nRaindance (feat. Tems)\nGlöm mitt namn\ncrushed\nLadd på musen - UPTEMPO\nMy Moon My Man\nBLÅ - Aspirantkören\nPopular artists\nVeronica Maggio\nEd Sheeran\nLady Gaga\nKAJ\nHov1\nBolaget\nDavid Guetta\nAvicii\nMiriam Bryant\nRihanna\nTjuvjakt\nVictor Leksell\nHåkan Hellström\nMolly Sandén\nColdplay\nAlex Warren\nCalvin Harris\nThe Weeknd\nBillie Eilish\nNorlie & KKV\nPopular albums and singles\nSomna med Humlan Djojj\nYou'll Be Alright, Kid (Chapter 1)\nHanden i fickan fast jag bryr mig\nJag önskar jag brydde mig mer... men det gör jag egentligen\nSatan i gatan (Bonus Version)\nFörstår om du inte förstår\nTusen spänn\nHIT ME HARD AND SOFT\nSkeletá\nSvagare än jag\nTid & Tro\nDet kommer aldrig va över för mig\nBara Bada Bastu\nBest White Noise For Sleeping Baby\nI’m The Problem\nGo'natt, go'natt\nHåller Mig Själv\nEspresso Macchiato\nShort n' Sweet\nOch vinnaren är...\nPopular radio\nAvicii Radio\nVeronica Maggio Radio\nTeddy Swims Radio\nHov1 Radio\nBolaget Radio\nMiss Li Radio\nMolly Sandén Radio\nHåkan Hellström Radio\nFleetwood Mac Radio\nBenjamin Ingrosso Radio\nVictor Leksell Radio\nLars Winnerbäck Radio\nThomas Stenström Radio\nC.Gambino Radio\nMiriam Bryant Radio\nSoppgirobygget Radio\nHooja Radio\nTjuvjakt Radio\nEllen Krauss Radio\nStiftelsen Radio\nFeatured Charts\nTop Songs - Global\nTop Songs - Sweden\nTop 50 - Global\nTop 50 - Sweden\nHome\nSearch\nYour Library\nPremium"
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs\nMusic All Over Her Body\nEnd of Beginning\nFlower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score]\nRun Away With Me\nBaby Kom\nVälkommen hem\nOUT OF MY MIND\nBabydoll\nKärlekens tunga\nDtMF\nSeventeen Going Under\nPunish II\nBurn This Shit Down (from GTAVI: The Album)\nback to friends\nRaindance (feat. Tems)\nGlöm mitt namn\ncrushed\nLadd på musen - UPTEMPO\nMy Moon My Man\nBLÅ - Aspirantkören\nPopular artists\nVeronica Maggio\nEd Sheeran\nLady Gaga\nKAJ\nHov1\nBolaget\nDavid Guetta\nAvicii\nMiriam Bryant\nRihanna\nTjuvjakt\nVictor Leksell\nHåkan Hellström\nMolly Sandén\nColdplay\nAlex Warren\nCalvin Harris\nThe Weeknd\nBillie Eilish\nNorlie & KKV\nPopular albums and singles\nSomna med Humlan Djojj\nYou'll Be Alright, Kid (Chapter 1)\nHanden i fickan fast jag bryr mig\nJag önskar jag brydde mig mer... men det gör jag egentligen\nSatan i gatan (Bonus Version)\nFörstår om du inte förstår\nTusen spänn\nHIT ME HARD AND SOFT\nSkeletá\nSvagare än jag\nTid & Tro\nDet kommer aldrig va över för mig\nBara Bada Bastu\nBest White Noise For Sleeping Baby\nI’m The Problem\nGo'natt, go'natt\nHåller Mig Själv\nEspresso Macchiato\nShort n' Sweet\nOch vinnaren är...\nPopular radio\nAvicii Radio\nVeronica Maggio Radio\nTeddy Swims Radio\nHov1 Radio\nBolaget Radio\nMiss Li Radio\nMolly Sandén Radio\nHåkan Hellström Radio\nFleetwood Mac Radio\nBenjamin Ingrosso Radio\nVictor Leksell Radio\nLars Winnerbäck Radio\nThomas Stenström Radio\nC.Gambino Radio\nMiriam Bryant Radio\nSoppgirobygget Radio\nHooja Radio\nTjuvjakt Radio\nEllen Krauss Radio\nStiftelsen Radio\nFeatured Charts\nTop Songs - Global\nTop Songs - Sweden\nTop 50 - Global\nTop 50 - Sweden\nHome\nSearch\nYour Library\nPremium"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://spotify.com/",
+   "quote": "Home\nSearch\nYour Library\nPremium"
+  },
+  "pricing_model": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "unknown",
+   "source_url": null,
+   "quote": null
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1420,
+  "output_tokens": 1235,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 19.139
+}

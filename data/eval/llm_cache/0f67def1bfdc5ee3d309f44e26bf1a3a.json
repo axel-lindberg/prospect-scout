@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://www.storyblok.com/about",
+     "quote": "Born in Austria, Storyblok is a CMS that was built for the world 🌎 . And as more and more customers and fellow Storyblokers have flocked to get in on the fun, it has grown and grown into the feature-rich, enterprise-ready content management system that devs and marketers love so much today."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3903,
+  "output_tokens": 96,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.289
+}

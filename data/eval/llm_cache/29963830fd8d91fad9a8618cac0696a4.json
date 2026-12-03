@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://posthog.com/pricing",
+     "quote": "One day we’d like your money, but not today. Only add a card if you need more than the free tier limits, advanced features, or want more projects. Your free allowance renews every month. Yes, for everything. Yes, forever."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 8946,
+  "output_tokens": 85,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.274
+}

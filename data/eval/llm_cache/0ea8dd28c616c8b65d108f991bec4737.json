@@ -1,0 +1,74 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Planday",
+   "source_url": "https://planday.com/",
+   "quote": "Planday's the workforce management platform for the people who live every shift – and the businesses that depend on them."
+  },
+  "one_liner": {
+   "value": "Planday is a workforce management platform that simplifies scheduling, communication, payroll, and compliance for shift-based businesses.",
+   "source_url": "https://planday.com/",
+   "quote": "Planday's the workforce management platform for the people who live every shift – and the businesses that depend on them."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://planday.com/",
+   "quote": "Planday's the workforce management platform for the people who live every shift – and the businesses that depend on them."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://planday.com/",
+   "quote": "With Planday, everything’s in the cloud, so you can access everything, anywhere."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.planday.com/pricing",
+   "quote": "Starter Per user/month Min. 5 users / Upgrade or cancel anytime... Plus Per user/month... Pro Customised pricing."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.planday.com/pricing",
+   "quote": "Starter Per user/month Min. 5 users / Upgrade or cancel anytime... Plus Per user/month... Pro Customised pricing."
+  },
+  "markets": {
+   "value": "Europe and the US",
+   "source_url": "https://www.planday.com/resources/press",
+   "quote": "Founded in 2004, Planday is headquartered in Copenhagen, Denmark and supports over 400,000 users across Europe and the US."
+  },
+  "signals": [
+   {
+    "kind": "new_product",
+    "evidence": {
+     "value": "Planday from Xero is a leading digital solution that uncomplicates everyday scheduling and workforce management by making it easier for businesses and shift workers around the world to communicate, collaborate, and get work done.",
+     "source_url": "https://www.planday.com/resources/press",
+     "quote": "Planday from Xero is a leading digital solution that uncomplicates everyday scheduling and workforce management by making it easier for businesses and shift workers around the world to communicate, collaborate, and get work done."
+    }
+   },
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "Founded in 2004, Planday is headquartered in Copenhagen, Denmark and supports over 400,000 users across Europe and the US.",
+     "source_url": "https://www.planday.com/resources/press",
+     "quote": "Founded in 2004, Planday is headquartered in Copenhagen, Denmark and supports over 400,000 users across Europe and the US."
+    }
+   },
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Planday from Xero is a leading digital solution that uncomplicates everyday scheduling and workforce management by making it easier for businesses and shift workers around the world to communicate, collaborate, and get work done.",
+     "source_url": "https://www.planday.com/resources/press",
+     "quote": "Planday from Xero is a leading digital solution that uncomplicates everyday scheduling and workforce management by making it easier for businesses and shift workers around the world to communicate, collaborate, and get work done."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4312,
+  "output_tokens": 655,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 10.591
+}

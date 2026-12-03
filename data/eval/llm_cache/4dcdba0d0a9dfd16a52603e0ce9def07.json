@@ -1,0 +1,66 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Mentimeter",
+   "source_url": "https://mentimeter.com/",
+   "quote": "Boost participation in meetings, classrooms and live events with Mentimeter’s interactive engagement software."
+  },
+  "one_liner": {
+   "value": "Mentimeter sells interactive engagement software that boosts participation in meetings, classrooms, and live events through tools like brainstorming, quizzes, live polls, and surveys.",
+   "source_url": "https://mentimeter.com/",
+   "quote": "Boost participation in meetings, classrooms and live events with Mentimeter’s interactive engagement software. Explore brainstorming tools, quizzes, live polls, surveys and more below."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://mentimeter.com/",
+   "quote": "Mentimeter makes it simple to spark participation that fuels a cycle of active learning and collaboration across the whole organization."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://mentimeter.com/",
+   "quote": "Boost participation in meetings, classrooms and live events with Mentimeter’s interactive engagement software."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://www.mentimeter.com/plans",
+   "quote": "You can purchase all subscriptions with a credit card, debit card or PayPal. For Mentimeter Pro we can offer invoices payable through bank transfer... For Mentimeter Pro and Basic, we only offer yearly subscriptions."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://www.mentimeter.com/plans",
+   "quote": "We offer different plans so that you can get more features, and we continuously revise our plans to ensure maximum value while maintaining a sustainable business."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://mentimeter.com/",
+   "quote": "Trusted by 500+ million users worldwide"
+  },
+  "signals": [
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "Mentimeter announces expansion of new North American HQ as company scales for growth",
+     "source_url": "https://www.mentimeter.com/press",
+     "quote": "Mentimeter announces expansion of new North American HQ as company scales for growth Sees 85% revenue growth and a 281% increase in North American customers in 2022; Expansion brings new jobs in technology to Toronto region"
+    }
+   },
+   {
+    "kind": "funding",
+    "evidence": {
+     "value": "Mentimeter announces $42M Series C to expand presence in NAMER and APAC",
+     "source_url": "https://www.mentimeter.com/press",
+     "quote": "Mentimeter announces $42M Series C to expand presence in NAMER and APAC 280 million currently using Mentimeter's Audience Engagement Platform globally. Round led by Creades, Nordstjernan Growth, and Alfvén & Didrikson"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3164,
+  "output_tokens": 534,
+  "cached_input_tokens": 2944
+ },
+ "latency_s": 7.289
+}

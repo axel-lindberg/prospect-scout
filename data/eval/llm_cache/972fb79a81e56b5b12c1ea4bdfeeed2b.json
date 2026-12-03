@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://posthog.com/pricing",
+     "quote": "PostHog has per-product usage-based pricing. This means you only pay for what you use, such as events captured, sessions recorded, and flags requested. PostHog is free to use and each product has a generous free monthly allowance (1M events for analytics, 5K session replays, 1M feature flag requests, and more)."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "global",
+     "source_url": "https://posthog.com/about",
+     "quote": "We have over 500,000+ teams using our products. Just under a quarter of a million engineers use us. That's far, far more than any of our competitors – most have around 1-3k customers. It's what happens when the internet loves you."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 9005,
+  "output_tokens": 185,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.707
+}

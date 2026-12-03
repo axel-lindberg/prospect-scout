@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Notion",
+   "source_url": "https://notion.so/",
+   "quote": "Notion turns your team’s knowledge into the context your AI is missing."
+  },
+  "one_liner": {
+   "value": "Notion is an all-in-one workspace that blends docs, projects, meetings, and tools to help teams and AI agents work off the same information.",
+   "source_url": "https://notion.so/",
+   "quote": "With docs, projects, meetings, and tools together, your team and agents work off the same info."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "Enterprise* For organizations to operate with scalability, control, and security."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "Capture, organize, and act on responses right inside Notion. Basic forms Publish a Notion page to the web Basic sites Connect multiple Calendars to manage work and time together."
+  },
+  "pricing_model": {
+   "value": "per_seat",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "If you upgrade your workspace to one of the paid plans, you will be charged a fee per member."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://www.notion.com/pricing",
+   "quote": "If you upgrade your workspace to one of the paid plans, you will be charged a fee per member."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.notion.com/about",
+   "quote": "Notion is based in beautiful downtown San Francisco, with offices around the world."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 4846,
+  "output_tokens": 332,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.688
+}

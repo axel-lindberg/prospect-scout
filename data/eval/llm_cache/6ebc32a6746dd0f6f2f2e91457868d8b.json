@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "PostHog",
+   "source_url": "https://posthog.com/",
+   "quote": "Join 500,000+ teams already shipping with PostHog."
+  },
+  "one_liner": {
+   "value": "PostHog is a single platform that ingests, stores, and allows querying of product and company data including analytics, errors, replays, and business data to help teams build better products.",
+   "source_url": "https://posthog.com/",
+   "quote": "PostHog is the single place to ingest, store, and query your product and company data. Analytics, replays, errors, and logs, stitched together on-the-fly to answer any question you have."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://posthog.com/about",
+   "quote": "PostHog is a single platform for people who build things."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://posthog.com/about",
+   "quote": "We're here to help make your product self-driving Literally every piece of software that a product engineer needs."
+  },
+  "pricing_model": {
+   "value": "usage_based",
+   "source_url": "https://posthog.com/pricing",
+   "quote": "PostHog has per-product usage-based pricing. This means you only pay for what you use, such as events captured, sessions recorded, and flags requested."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://posthog.com/pricing",
+   "quote": "All prices are in US Dollars (USD), excluding taxes. PostHog is free to use and each product has a generous free monthly allowance... On the pay-as-you-go plan, we charge based on usage for everything above the free allowance."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://posthog.com/about",
+   "quote": "We have over 500,000+ teams using our products. Just under a quarter of a million engineers use us. That's far, far more than any of our competitors."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 8873,
+  "output_tokens": 396,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.381
+}

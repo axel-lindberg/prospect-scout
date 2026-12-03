@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": "Spotify",
+  "one_liner": "A digital music streaming service offering access to millions of songs and podcasts.",
+  "customer_type": "both",
+  "is_software": "yes",
+  "pricing_model": "tiered_subscription",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 915,
+  "output_tokens": 52,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.675
+}

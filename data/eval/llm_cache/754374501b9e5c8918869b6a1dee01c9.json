@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "lemlist",
+     "source_url": "https://lemlist.com/",
+     "quote": "The only platform you need to make Outbound work."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://www.lemlist.com/pricing",
+     "quote": "$69$55/ month UsersUnlimited - Unlimited users & Email senders - Email & phone number finder - 650M+ leads database - lemAgent - Signal, Enrichment, & Messaging AI agents - lemlist MCP & CLI - Email warm-up & Deliverability hub - CRM integrations & API Multichannel For teams that want to maximize every touchpoint. $109$87/ month User(s) Emails & messages /moUnlimited Features of the email plan + - 5 senders per user - Unlimited emails & messages - LinkedIn automation - SMS automation - WhatsApp automation add-on - Calls & VoIP integrations - Power & Parallel dialer add-ons - Use lemlist from Gmail & LinkedIn Enterprise For larger teams with custom requirements. Custom UsersCustom Emails & messages /moUnlimited Features of the Multichannel plan + - \u000260; 5 senders per user - 800 calling minutes per user/month - Use lemlist from your CRM - Custom user roles & permissions - Dedicated account manager - Custom terms of use - Advanced login security (SSO/SAML) - Priority support"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3606,
+  "output_tokens": 299,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.484
+}

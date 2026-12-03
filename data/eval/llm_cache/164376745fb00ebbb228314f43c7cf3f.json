@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Planday is a B2B software company with a tiered subscription pricing model, fitting well for pricing strategy discussions.",
+  "subject": "pricing for tiered subscription software",
+  "body": "Hi, I noticed Planday uses a tiered subscription pricing model for its workforce management platform. We help B2B software companies test and set prices based on customer data rather than guesses. Would you be interested in a quick chat about how this could support your pricing decisions?",
+  "fact_used": "tiered_subscription"
+ },
+ "usage": {
+  "input_tokens": 692,
+  "output_tokens": 104,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.424
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "Polestar",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "Om Polestar Polestars bilar sätter en ny standard för elektrisk prestanda."
+  },
+  "one_liner": {
+   "value": "Polestar sells electric performance cars with minimalist design, innovative technology, and sustainable solutions.",
+   "source_url": "https://www.polestar.com/se/about",
+   "quote": "Polestars bilar sätter en ny standard för elektrisk prestanda. De präglas av minimalistisk design, innovativ teknik, hållbara lösningar och kompromisslöshet."
+  },
+  "customer_type": {
+   "value": "b2c",
+   "source_url": "https://www.polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån."
+  },
+  "is_software": {
+   "value": "no",
+   "source_url": null,
+   "quote": null
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://www.polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån.⁴ ... Månadskostnaden är angiven inklusive moms, beräknad på 36 mån leasingperiod och 1 500 mil/år."
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://www.polestar.com/",
+   "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://www.polestar.com/global/about/careers",
+   "quote": "There are over 3000 Polestars spread out over 27 markets, and counting."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 2494,
+  "output_tokens": 329,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 8.133
+}

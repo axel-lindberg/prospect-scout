@@ -1,0 +1,82 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Quinyx",
+   "source_url": "https://quinyx.com/about",
+   "quote": "Quinyx was founded in Sweden by our CEO, Erik Fjellborg, after recognising the numerous challenges faced by managers in manually organising shifts while working at McDonald’s."
+  },
+  "one_liner": {
+   "value": "Quinyx offers an AI-powered all-in-one frontline workforce management platform that optimizes scheduling, forecasting, compliance, time tracking, task management, and communication for shift-based teams.",
+   "source_url": "https://quinyx.com/",
+   "quote": "Bring scheduling, communication, time tracking, and engagement together in one integrated, AI-powered workforce platform – with built-in compliance and full visibility across teams, sites, and regions."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://quinyx.com/about",
+   "quote": "Today, Quinyx helps thousands of companies worldwide to leverage AI forecasting for optimised and fair scheduling, streamline time reporting, task management & communication, and ensure that workers have the flexibility they need for a balanced work-life."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://quinyx.com/",
+   "quote": "Bring scheduling, communication, time tracking, and engagement together in one integrated, AI-powered workforce platform – with built-in compliance and full visibility across teams, sites, and regions."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://www.quinyx.com/pricing",
+   "quote": "Request your Quinyx quote Share your details and select the capabilities you’re interested in. We’ll get in touch to discuss your requirements, walk you through the options, and explain what would be included in your quote."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://www.quinyx.com/pricing",
+   "quote": "Request your Quinyx quote Share your details and select the capabilities you’re interested in. We’ll get in touch to discuss your requirements, walk you through the options, and explain what would be included in your quote."
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://quinyx.com/about",
+   "quote": "Today, Quinyx helps thousands of companies worldwide to leverage AI forecasting for optimised and fair scheduling, streamline time reporting, task management & communication, and ensure that workers have the flexibility they need for a balanced work-life."
+  },
+  "signals": [
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Quinyx named a Leader in the 2026 Gartner® Magic Quadrant™ for Workforce Management Technology",
+     "source_url": "https://quinyx.com/",
+     "quote": "Quinyx named a Leader in the 2026 Gartner® Magic Quadrant™ for Workforce Management Technology"
+    }
+   },
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Quinyx introduces the first phase of our All-in-one Frontline Platform in 2023 providing a one-stop-shop solution for workforce management.",
+     "source_url": "https://www.quinyx.com/about",
+     "quote": "2023 Quinyx introduces the first phase of our All-in-one Frontline Platform. The platform provides a one-stop-shop solution that allows organisations to easily optimise their businesses, manage their workforce, and engage frontline employees."
+    }
+   },
+   {
+    "kind": "funding",
+    "evidence": {
+     "value": "In 2021, Quinyx received $50M in funding led by Battery Ventures to accelerate its AI-driven workforce management solutions.",
+     "source_url": "https://www.quinyx.com/about",
+     "quote": "2021 With $50M in funding led by Battery Ventures, Quinyx accelerates its mission to better the lives of millions of hourly workers with AI-driven solutions."
+    }
+   },
+   {
+    "kind": "expansion",
+    "evidence": {
+     "value": "Quinyx expanded internationally with new offices in Boston and Amsterdam in 2019 and opened a German office in Hamburg in 2018.",
+     "source_url": "https://www.quinyx.com/about",
+     "quote": "2019 Quinyx continues our international expansion and open two new offices, one in Boston, US and one in Amsterdam, the Netherlands. 2018 Quinyx opened its German office in Hamburg in May."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 3888,
+  "output_tokens": 828,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 14.352
+}

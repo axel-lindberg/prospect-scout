@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Stripe is a B2B software company with a usage-based pricing model, fitting well for our pricing software solution.",
+  "subject": "Question about your usage-based pricing",
+  "body": "Hi,\nI see that Stripe offers a pay-as-you-go pricing model for its financial services platform. We build software that helps B2B software companies understand what their customers are willing to pay, so they can set prices based on data instead of guesses. Would you be open to a brief chat about how this might support your pricing decisions?",
+  "fact_used": "usage_based"
+ },
+ "usage": {
+  "input_tokens": 716,
+  "output_tokens": 115,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.281
+}

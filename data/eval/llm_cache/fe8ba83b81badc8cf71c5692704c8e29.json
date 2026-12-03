@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "customer_type",
+    "evidence": {
+     "value": "b2b",
+     "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+     "quote": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster, med fokus på ledning av IT-projekt samt arkitektur och utveckling. Det nya avtalet gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ inom områden som är avgörande för fortsatt digitalisering, modernisering och utveckling av samhällsviktiga digitala tjänster."
+    }
+   },
+   {
+    "field": "markets",
+    "evidence": {
+     "value": "Sweden, Finland, Germany",
+     "source_url": "https://hiq.se/om-oss-2",
+     "quote": "Sedan 2020 är HiQ en del av Triton, ett ledande europeiskt investmentbolag. Det ger oss både stabilitet och kraft att växa, skala över gränserna och fortsätta investera i innovation. Vår vision? Enkel. Att vara den självklara partnern för organisationer som vill använda teknik för att bygga en smartare, mer hållbar och mer uppkopplad värld."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5063,
+  "output_tokens": 271,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 4.928
+}

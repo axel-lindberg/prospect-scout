@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Upsales",
+   "source_url": "https://upsales.com/",
+   "quote": "Upsales empowers companies with AI to accelerate revenue growth"
+  },
+  "one_liner": {
+   "value": "Upsales end-to-end platform helps your sales team identify new business opportunities, expand existing accounts, and prioritize deals based on AI-driven recommendations.",
+   "source_url": "https://upsales.com/",
+   "quote": "Upsales end-to-end platform helps your sales team identify new business opportunities, expand existing accounts, and prioritize deals based on AI-driven recommendations, ensuring the team focuses on the deals most likely to close."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://www.upsales.com/about-upsales",
+   "quote": "We are Upsales The AI-powered sales platform for B2B companies that want to grow."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://upsales.com/",
+   "quote": "Upsales end-to-end platform helps your sales team identify new business opportunities, expand existing accounts, and prioritize deals based on AI-driven recommendations"
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": "Europe",
+   "source_url": "https://upsales.com/",
+   "quote": "Get lead recommendations based on your sales history and contact data for all registered companies in Europe."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 6066,
+  "output_tokens": 288,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 5.067
+}

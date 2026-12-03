@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Polestar",
+  "one_liner": "Manufacturer and seller of electric performance cars with a focus on minimalist design, innovation, and sustainability.",
+  "customer_type": "b2c",
+  "is_software": "no",
+  "pricing_model": "contact_sales",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 1989,
+  "output_tokens": 59,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.891
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Stripe",
+  "one_liner": "Provides programmable financial infrastructure enabling businesses to accept payments, offer financial services, and implement customized revenue models globally.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "usage_based",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 8345,
+  "output_tokens": 60,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.505
+}

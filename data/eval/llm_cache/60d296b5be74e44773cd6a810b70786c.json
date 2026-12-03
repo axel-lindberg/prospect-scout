@@ -1,0 +1,58 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": {
+   "value": "HiQ",
+   "source_url": "https://hiq.se/",
+   "quote": "HiQ är Software-First – ingenjörerna som bygger system som fungerar i produktion, i realtid, där det verkligen spelar roll."
+  },
+  "one_liner": {
+   "value": "HiQ delivers innovative, customized software and system development services that optimize business operations and improve digital infrastructure, integrating AI as a core part of modern software solutions.",
+   "source_url": "https://hiq.se/",
+   "quote": "Vi levererar innovativa, skräddarsydda lösningar som optimerar verksamheten och förbättrar er digitala infrastruktur. AI är inte ett tillägg. Det är en del av hur modern mjukvara byggs."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+   "quote": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster, med fokus på ledning av IT-projekt samt arkitektur och utveckling. Det nya avtalet gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://hiq.se/",
+   "quote": "HiQ är Software-First – ingenjörerna som bygger system som fungerar i produktion, i realtid, där det verkligen spelar roll. Vi använder AI för att accelerera utvecklingen, men det är vår arkitektur, vår ingenjörsdisciplin och er mjukvarustrategi som gör skillnaden på riktigt."
+  },
+  "pricing_model": {
+   "value": "contact_sales",
+   "source_url": "https://hiq.se/",
+   "quote": "Omfattning, tidplan, budget och styrning bestämmer vi tillsammans, och förändringar hanteras kontrollerat och transparent."
+  },
+  "public_pricing": {
+   "value": "no",
+   "source_url": "https://hiq.se/",
+   "quote": "Omfattning, tidplan, budget och styrning bestämmer vi tillsammans, och förändringar hanteras kontrollerat och transparent."
+  },
+  "markets": {
+   "value": "Sweden, Finland, Germany",
+   "source_url": "https://hiq.se/om-oss-2",
+   "quote": "Med oss får ni en unik kombination av djup techexpertis, kreativt tänkande och innovationsförmåga. Tillsammans med HiQ består koncernen av ett antal riktigt vassa konsultleverantörer i flera delar av Europa. En av dem är Great Apes, vår prisbelönta digitala designstudio i Finland."
+  },
+  "signals": [
+   {
+    "kind": "other",
+    "evidence": {
+     "value": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster, med fokus på ledning av IT-projekt samt arkitektur och utveckling.",
+     "source_url": "https://hiq.se/news/kammarkollegiet-ger-hiq-fornyat-fortroende",
+     "quote": "Kammarkollegiet har valt HiQ som ramavtalsleverantör inom IT-konsulttjänster, med fokus på ledning av IT-projekt samt arkitektur och utveckling. Det nya avtalet gör det möjligt för myndigheter och andra offentliga aktörer i hela Sverige att avropa expertis från HiQ inom områden som är avgörande för fortsatt digitalisering, modernisering och utveckling av samhällsviktiga digitala tjänster."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4847,
+  "output_tokens": 721,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 16.275
+}

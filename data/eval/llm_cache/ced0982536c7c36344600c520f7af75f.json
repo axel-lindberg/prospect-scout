@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": {
+   "value": "Spotify",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "one_liner": {
+   "value": "Spotify is a music streaming service offering songs, albums, and radio stations.",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs Music All Over Her Body End of Beginning Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score] Run Away With Me Baby Kom Välkommen hem OUT OF MY MIND Babydoll Kärlekens tunga DtMF Seventeen Going Under Punish II Burn This Shit Down (from GTAVI: The Album) back to friends Raindance (feat. Tems) Glöm mitt namn crushed Ladd på musen - UPTEMPO My Moon My Man BLÅ - Aspirantkören Popular artists Veronica Maggio Ed Sheeran Lady Gaga KAJ Hov1 Bolaget David Guetta Avicii Miriam Bryant Rihanna Tjuvjakt Victor Leksell Håkan Hellström Molly Sandén Coldplay Alex Warren Calvin Harris The Weeknd Billie Eilish Norlie & KKV Popular albums and singles Somna med Humlan Djojj You'll Be Alright, Kid (Chapter 1) Handen i fickan fast jag bryr mig Satan i gatan (Bonus Version) Förstår om du inte förstår Tusen spänn HIT ME HARD AND SOFT Skeletá Svagare än jag Tid & Tro Det kommer aldrig va över för mig Bara Bada Bastu Best White Noise For Sleeping Baby I’m The Problem Go'natt, go'natt Håller Mig Själv Espresso Macchiato Short n' Sweet Och vinnaren är... Popular radio Avicii Radio Veronica Maggio Radio Teddy Swims Radio Hov1 Radio Bolaget Radio Miss Li Radio Molly Sandén Radio Håkan Hellström Radio Fleetwood Mac Radio Benjamin Ingrosso Radio Victor Leksell Radio Lars Winnerbäck Radio Thomas Stenström Radio C.Gambino Radio Miriam Bryant Radio Soppgirobygget Radio Hooja Radio Tjuvjakt Radio Ellen Krauss Radio Stiftelsen Radio Featured Charts Top Songs - Global Top Songs - Sweden Top 50 - Global Top 50 - Sweden"
+  },
+  "customer_type": {
+   "value": "both",
+   "source_url": "https://spotify.com/",
+   "quote": "Trending songs Music All Over Her Body End of Beginning Flower In A Hurricane (feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard) [From GTAVI: Original Score] Run Away With Me Baby Kom Välkommen hem OUT OF MY MIND Babydoll Kärlekens tunga DtMF Seventeen Going Under Punish II Burn This Shit Down (from GTAVI: The Album) back to friends Raindance (feat. Tems) Glöm mitt namn crushed Ladd på musen - UPTEMPO My Moon My Man BLÅ - Aspirantkören Popular artists Veronica Maggio Ed Sheeran Lady Gaga KAJ Hov1 Bolaget David Guetta Avicii Miriam Bryant Rihanna Tjuvjakt Victor Leksell Håkan Hellström Molly Sandén Coldplay Alex Warren Calvin Harris The Weeknd Billie Eilish Norlie & KKV Popular albums and singles Somna med Humlan Djojj You'll Be Alright, Kid (Chapter 1) Handen i fickan fast jag bryr mig Satan i gatan (Bonus Version) Förstår om du inte förstår Tusen spänn HIT ME HARD AND SOFT Skeletá Svagare än jag Tid & Tro Det kommer aldrig va över för mig Bara Bada Bastu Best White Noise For Sleeping Baby I’m The Problem Go'natt, go'natt Håller Mig Själv Espresso Macchiato Short n' Sweet Och vinnaren är... Popular radio Avicii Radio Veronica Maggio Radio Teddy Swims Radio Hov1 Radio Bolaget Radio Miss Li Radio Molly Sandén Radio Håkan Hellström Radio Fleetwood Mac Radio Benjamin Ingrosso Radio Victor Leksell Radio Lars Winnerbäck Radio Thomas Stenström Radio C.Gambino Radio Miriam Bryant Radio Soppgirobygget Radio Hooja Radio Tjuvjakt Radio Ellen Krauss Radio Stiftelsen Radio Featured Charts Top Songs - Global Top Songs - Sweden Top 50 - Global Top 50 - Sweden"
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://spotify.com/",
+   "quote": "Spotify"
+  },
+  "pricing_model": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "public_pricing": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "markets": {
+   "value": null,
+   "source_url": null,
+   "quote": null
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 1420,
+  "output_tokens": 965,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 12.633
+}

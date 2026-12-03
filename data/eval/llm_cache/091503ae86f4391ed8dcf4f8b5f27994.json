@@ -1,0 +1,47 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Netlight",
+     "source_url": "https://netlight.com/",
+     "quote": "We’re an international digital consultancy and your partner in digital transformation."
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://netlight.com/",
+     "quote": "We’re an international digital consultancy and your partner in digital transformation. Together, we turn expertise, knowledge and ambition into real change, from strategy to implementation."
+    }
+   },
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "contact_sales",
+     "source_url": "https://netlight.com/",
+     "quote": "We’re an international digital consultancy and your partner in digital transformation. Together, we turn expertise, knowledge and ambition into real change, from strategy to implementation."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://netlight.com/",
+     "quote": "We’re an international digital consultancy and your partner in digital transformation. Together, we turn expertise, knowledge and ambition into real change, from strategy to implementation."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 1536,
+  "output_tokens": 219,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 3.747
+}

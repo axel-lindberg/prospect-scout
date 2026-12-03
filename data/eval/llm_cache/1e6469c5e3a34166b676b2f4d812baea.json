@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Sinch is a B2B software company with a usage-based pricing model, fitting well with our software that helps set and test prices based on customer willingness to pay.",
+  "subject": "Pricing approach for usage-based software",
+  "body": "Hi,\nI noticed Sinch uses a pay-as-you-go pricing model for its messaging services. We build software that helps B2B software companies like yours understand what customers are willing to pay, so you can set and test prices with data instead of guesses. Would you be open to a brief chat about how this might support your pricing decisions?",
+  "fact_used": "usage_based"
+ },
+ "usage": {
+  "input_tokens": 667,
+  "output_tokens": 127,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.643
+}

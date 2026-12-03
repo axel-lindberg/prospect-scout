@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "name": "Linear",
+  "one_liner": "A product development system designed for modern teams with AI-powered workflows to plan, build, and ship software products efficiently.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "per_seat",
+  "public_pricing": "yes",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 3116,
+  "output_tokens": 63,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.853
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "BaselineProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 2,
+ "parsed": {
+  "name": "Teamtailor",
+  "one_liner": "A hiring platform with AI-powered applicant tracking system to help companies attract, engage, hire, and onboard talent.",
+  "customer_type": "b2b",
+  "is_software": "yes",
+  "pricing_model": "contact_sales",
+  "public_pricing": "no",
+  "markets": "global"
+ },
+ "usage": {
+  "input_tokens": 1519,
+  "output_tokens": 63,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.05
+}

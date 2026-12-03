@@ -1,0 +1,39 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Oatly",
+     "source_url": "https://oatly.com/",
+     "quote": "the Original Oat Drink Company"
+    }
+   },
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://oatly.com/",
+     "quote": "Products > Oat Drink > Cooking > Chilled Oat Drinks > Spread > Oatgurt > Ice Cream > Cold Foam > Soft Serve"
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": null,
+     "source_url": null,
+     "quote": null
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5787,
+  "output_tokens": 117,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.151
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "ExtractedProfile",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "name": {
+   "value": "Basecamp",
+   "source_url": "https://basecamp.com/",
+   "quote": "So we invented Basecamp, and have been improving it ever since."
+  },
+  "one_liner": {
+   "value": "The famously straightforward, easiest-to-use project management platform.",
+   "source_url": "https://basecamp.com/",
+   "quote": "The famously straightforward, easiest-to-use project management platform."
+  },
+  "customer_type": {
+   "value": "b2b",
+   "source_url": "https://basecamp.com/",
+   "quote": "Today, Basecamp is used across every industry, and nearly a million people, teams, companies, and non-profits worldwide rely on it daily for all sorts of things."
+  },
+  "is_software": {
+   "value": "yes",
+   "source_url": "https://basecamp.com/",
+   "quote": "So we invented Basecamp, and have been improving it ever since. In software, longevity like this isn’t luck — it’s proof it works."
+  },
+  "pricing_model": {
+   "value": "tiered_subscription",
+   "source_url": "https://basecamp.com/pricing",
+   "quote": "Business packages & pricing: When your trial is up, you can choose whichever package fits you best, or just move on. Zero obligation, no risk. Freelancer $29/mo | 3 projects 10 GB storage Includes up to 5 users ... Pro Unlimited $199/mo, billed annually | UNLIMITED projects 1000 GB (1 TB) storage UNLIMITED users"
+  },
+  "public_pricing": {
+   "value": "yes",
+   "source_url": "https://basecamp.com/pricing",
+   "quote": "Freelancer $29/mo | 3 projects 10 GB storage Includes up to 5 users ... Pro Unlimited $199/mo, billed annually | UNLIMITED projects 1000 GB (1 TB) storage UNLIMITED users"
+  },
+  "markets": {
+   "value": "global",
+   "source_url": "https://basecamp.com/",
+   "quote": "Today, Basecamp is used across every industry, and nearly a million people, teams, companies, and non-profits worldwide rely on it daily for all sorts of things."
+  },
+  "signals": []
+ },
+ "usage": {
+  "input_tokens": 5671,
+  "output_tokens": 412,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 6.827
+}

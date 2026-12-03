@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "pricing_model",
+    "evidence": {
+     "value": "tiered_subscription",
+     "source_url": "https://basecamp.com/pricing",
+     "quote": "Freelancer $29/mo | 3 projects 10 GB storage Includes up to 5 users | Everything you need to run a handful of concurrent projects with a few people. Multiple tools per project, templates, and time tracking are not included in Freelancer."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 5758,
+  "output_tokens": 87,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.448
+}

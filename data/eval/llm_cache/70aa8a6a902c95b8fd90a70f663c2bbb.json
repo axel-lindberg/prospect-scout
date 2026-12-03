@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Pleo is a B2B software company with a tiered subscription pricing model, fitting our focus on helping such companies set prices based on customer willingness to pay.",
+  "subject": "Question about your pricing approach",
+  "body": "Hi, I noticed Pleo uses a tiered subscription pricing model for its corporate card and expense management software. We help B2B software companies understand what customers are willing to pay, so pricing decisions are data-driven. Would you be open to a brief chat about how you currently test your pricing?",
+  "fact_used": "tiered_subscription"
+ },
+ "usage": {
+  "input_tokens": 668,
+  "output_tokens": 116,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.5
+}

@@ -1,0 +1,17 @@
+{
+ "schema": "DraftResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "reason_line": "Linear is a B2B software company using a per-seat pricing model, fitting our focus on helping such companies set prices with data.",
+  "subject": "Pricing for your per-seat model",
+  "body": "Hi,\nI noticed Linear uses a per-seat pricing model for your product development system. We help B2B software companies like yours understand what customers are willing to pay, so you can set prices based on data instead of guesses. Would you be open to a quick chat about how this might work for Linear?",
+  "fact_used": "per_seat"
+ },
+ "usage": {
+  "input_tokens": 681,
+  "output_tokens": 114,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.597
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 1,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "name",
+    "evidence": {
+     "value": "Shopify",
+     "source_url": "https://shopify.com/",
+     "quote": "Dream big and build fast on Shopify. The world’s best commerce platform."
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 4003,
+  "output_tokens": 47,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 1.636
+}

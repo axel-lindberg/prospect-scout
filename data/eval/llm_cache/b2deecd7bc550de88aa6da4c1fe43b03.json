@@ -1,0 +1,31 @@
+{
+ "schema": "RepairResponse",
+ "model": "gpt-4.1-mini",
+ "sample": 0,
+ "parsed": {
+  "fixes": [
+   {
+    "field": "is_software",
+    "evidence": {
+     "value": "no",
+     "source_url": "https://polestar.com/",
+     "quote": "Polestars bilar sätter en ny standard för elektrisk prestanda. De präglas av minimalistisk design, innovativ teknik, hållbara lösningar och kompromisslöshet."
+    }
+   },
+   {
+    "field": "public_pricing",
+    "evidence": {
+     "value": "yes",
+     "source_url": "https://polestar.com/",
+     "quote": "Business edition Pilot med privatleasing från 6 995 kr/mån.⁴"
+    }
+   }
+  ]
+ },
+ "usage": {
+  "input_tokens": 2601,
+  "output_tokens": 116,
+  "cached_input_tokens": 0
+ },
+ "latency_s": 2.634
+}
