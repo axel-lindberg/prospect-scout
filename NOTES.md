@@ -303,6 +303,18 @@ One real gap and two bookkeeping fixes:
   options, group or description that differ. A `ps_*` property that exists with another *type* is an
   error. Converting it could break existing values, so a person has to decide.
 - **Docs gaps.** HubSpot's scopes page lists `crm.objects.companies.read/write` and
-  `crm.schemas.companies.read/write`, but no notes scope, and I couldn't confirm whether creating
-  notes needs one. Note → company association type is `190` (HUBSPOT_DEFINED). If the first real run
-  returns 403 on `/crm/v3/objects/notes`, the error message names the missing scope.
+  `crm.schemas.companies.read/write`, but no notes scope. Note → company association type is
+  `190` (HUBSPOT_DEFINED). In the real run, the four company scopes were enough to create and
+  associate notes.
+- **Real run, 2026-12-03 (the M5 "done when").** `setup_hubspot.py` created the group and 5
+  properties; a second run reported all "up to date". `run.py --hubspot stripe.com` twice: the first
+  run created company 476519399636 and a note, the second updated the same id and added a second note. A
+  search on `domain` afterwards returns exactly one company with both notes associated (checked
+  through the API, not only our own output). The second run found the company through the local id,
+  so this run doesn't show whether search alone would have caught it in time.
+- **HubSpot rewrites what it stores.** `ps_last_run` sent as `...T21:00:28.000Z` comes back as
+  `...T21:00:28Z`, and the note's `&ldquo;`/`&rdquo;` come back as literal “ ” characters.
+  Harmless, but a "did anything change?" check must not compare raw strings.
+- **Still non-deterministic upstream:** the two runs on the same cached pages gave confidence high
+  and then medium (one core field dropped in the second), so the note history shows facts changing
+  between runs. That's the M6 stability question again, now visible to a rep.
