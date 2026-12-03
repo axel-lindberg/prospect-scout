@@ -188,10 +188,14 @@ A running log of what went wrong while building. It becomes the README's "things
 - **`EmailDraft` got two fields beyond PLAN.md §4:** `fact_field` (which verified field the fact
   matched, so the M5 HubSpot note can show its quote and URL) and `problems`. The LLM fills a
   separate `DraftResponse`, never `needs_review`.
-- **The number check works on digit strings.** "1,000", "1.000" and "1 000" all become "1000",
-  and "US$0.03" becomes "3", so formatting differences don't cause false alarms. The cost:
-  it's lenient ("3 months" would pass if a fact has "$0.03"). Digits inside words ("B2B") are
-  not numbers. Number words ("three") aren't checked.
+- **The number check compares values.** The first version joined all digits ("US$0.03" → "3"),
+  which the code review showed lets "$3" pass for a "$0.03" fact, and "29%" for "2.9%". Now each
+  number is parsed to its value ("1,000" = "1.000" = "1 000" = 1000; "1,05" = 1.05; with both
+  separators the last one is the decimal point). Digits after letters count too ("Q4", "v2",
+  "10x"); only B2B/B2C-style terms are skipped. Signal dates allow only their year: allowing
+  month and day let any number from 1 to 31 through. Numbers in *any* verified quote are
+  allowed, not just the cited fact's, since they are on the company's own pages. Number words
+  ("three") are still not checked.
 - **Tier C and "nothing to cite" get no LLM call.** Code writes the reason line from the fit
   reasons (`Tier C (35/100, not a fit): -30 customer_type=b2c, ...`). A company can reach B on
   `is_software=yes` alone, with nothing concrete to put in an email.
@@ -208,3 +212,20 @@ A running log of what went wrong while building. It becomes the README's "things
   they're verified, but the word check can't prove a paraphrase is faithful. Claims about the
   sender are limited by the prompt and the number check only. Hand ratings in M6
   (`results/draft_ratings.csv`) measure this.
+
+### M4 code review fixes
+
+- **Short facts skipped the mention check.** It only looked at 4+ letter words, so
+  `markets="US"` was never checked. Short values now need a whole-word match, with matching
+  case for capitalised words, so "contact us" doesn't count as mentioning "US".
+- **The subject counts as a mention.** In two real Stripe runs after the fixes, the first draft
+  put "usage-based pricing" only in the subject and was flagged. The reader sees the subject,
+  so the check now looks at subject + body.
+- **The retry could replace a better draft.** It was chosen on problem count, so a retry with
+  an invented number replaced a first draft that was just 2 words too long. Now any problem
+  other than length (invented number, unverified fact, placeholder, empty part) ranks above
+  any number of length problems.
+- **The CLI exited 0 when draft calls failed.** It now exits 1 and says "N draft(s) failed",
+  so later steps (Make, M7) don't treat a run without drafts as a success.
+- **Known, not fixed:** if two facts have the same value, `fact_field` names the first one,
+  so the audit trail may point at the wrong field's quote. Rare; revisit if the eval shows it.

@@ -8,7 +8,8 @@ import pytest
 from fakes import FakeLLM
 from prospect_scout.config import ICP
 from prospect_scout.draft import (
-    RETRY_INSTRUCTIONS, SYSTEM_PROMPT, allowed_numbers, check_draft, draft, draft_facts, match_fact,
+    RETRY_INSTRUCTIONS, SYSTEM_PROMPT, allowed_numbers, check_draft, draft, draft_facts, match_fact, mentions,
+    parse_number,
 )
 from prospect_scout.llm import LLMError, Usage
 from prospect_scout.schemas import CompanyProfile, DraftResponse, Evidence, FitResult, Signal
@@ -132,6 +133,8 @@ def test_body_must_mention_the_fact(settings):
     assert any("does not mention" in p for p in check(resp, settings))
     resp = reply(fact_used="Nordics", body="Hi,\n\nI saw Acme serves Nordic e-commerce teams. Open to a chat about pricing?")
     assert check(resp, settings) == []  # "Nordic" counts as a mention of "Nordics"
+    resp = reply(fact_used="Nordics", subject="Pricing for Nordic teams")  # the subject counts too
+    assert check(resp, settings) == []
 
 
 def test_made_up_numbers_are_caught(settings):
@@ -245,3 +248,61 @@ def test_no_citable_fact_gets_no_draft(settings):
 def test_letters_with_digits_are_not_numbers(settings):
     resp = reply(body="Hi,\n\nAcme sells B2B analytics for e-commerce teams in the Nordics. Open to a chat about pricing?", fact_used="Nordics")
     assert check(resp, settings.model_copy(update={"sender_description": "We help software companies price."})) == []
+
+
+# ------------------------------------------------------------------------------- review fixes
+
+
+@pytest.mark.parametrize("token, value", [
+    ("1,000", "1000"), ("1.000", "1000"), ("1 000", "1000"), ("1.000.000", "1000000"),
+    ("1.05", "1.05"), ("1,05", "1.05"), ("0.03", "0.03"), ("0.030", "0.03"), ("2.9", "2.9"),
+    ("1,234.5", "1234.5"), ("1.234,5", "1234.5"), ("199", "199"), ("007", "7"),
+])
+def test_parse_number_keeps_the_value(token, value):
+    assert parse_number(token) == value
+
+
+def test_numbers_are_compared_by_value_not_digits(settings):
+    p = profile(pricing_model=ev("usage_based", "US$0.03 per request, 2.9% per transaction"))
+    ok = "Hi,\n\nYour usage-based pricing starts at US$0.03 per request, plus 2.9% per transaction. Worth a chat?"
+    assert check(reply(fact_used="usage_based", body=ok), settings, p) == []
+    for wrong, extra in (("$3 per request", "3"), ("29% per transaction", "29"), ("0.3 per request", "0.3")):
+        body = f"Hi,\n\nYour usage-based pricing is {wrong}. Worth a chat?"
+        assert check(reply(fact_used="usage_based", body=body), settings, p) == [f"email uses numbers not in the facts: {extra}"]
+
+
+def test_signal_dates_allow_the_year_only(settings):
+    """The funding signal is dated 2026-05-14: "2026" is fine, but 5 and 14 are not free numbers."""
+    assert check(reply(body=reply().body + " Since May 2026"), settings) == []
+    problems = check(reply(body=reply().body + " We cut onboarding to 14 days for 5 teams."), settings)
+    assert problems == ["email uses numbers not in the facts: 14, 5"]
+
+
+def test_digits_after_letters_are_numbers_except_known_terms(settings):
+    problems = check(reply(body=reply().body + " Saw your Q4 launch: v2 is 10x faster."), settings)
+    assert problems == ["email uses numbers not in the facts: 10, 2, 4"]
+    assert check(reply(body=reply().body + " Many B2B and B2C teams ask this."), settings) == []
+
+
+def test_short_fact_values_must_still_be_mentioned(settings):
+    p = profile(markets=ev("US", "Serving teams across the US"))
+    generic = "Hi,\n\nWe help software companies find their price. Can you contact us for a chat?"
+    assert any("does not mention" in x for x in check(reply(fact_used="US", body=generic), settings, p))
+    named = "Hi,\n\nI saw Acme serves teams across the US. Open to a chat about pricing?"
+    assert check(reply(fact_used="US", body=named), settings, p) == []
+
+
+def test_mentions():
+    assert mentions("Nordics", "teams in the Nordic countries")
+    assert mentions("EU", "customers in the EU")
+    assert not mentions("EU", "a new feud")
+    assert not mentions("US", "tell us more")
+
+
+def test_retry_with_an_invented_number_does_not_replace_a_slightly_long_draft(settings):
+    long_first = reply(body=reply().body + " word" * 60)  # only problem: too long
+    invented = reply(body=reply().body + " Teams like yours grow 40% in a year.")
+    result = run(FakeLLM([long_first, invented]), settings)
+    assert result.email.body == long_first.body
+    assert result.email.needs_review is True
+    assert result.email.problems[0].startswith("body has")

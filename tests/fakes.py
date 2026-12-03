@@ -23,3 +23,6 @@ class FakeLLM:
             raise parsed
         assert isinstance(parsed, schema), f"fake response {type(parsed).__name__} is not a {schema.__name__}"
         return ParseResult(parsed, self.usage)
+
+    async def aclose(self) -> None:
+        pass

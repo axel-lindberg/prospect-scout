@@ -2,7 +2,7 @@
 
 The LLM writes; code decides what it may use and checks the result:
 - The prompt gets only verified facts (no page text), the fit reasons and the sender description.
-- `fact_used` must equal the value of one of those facts, and the body must mention it.
+- `fact_used` must equal the value of one of those facts, and the email must mention it.
 - Every number in the draft must appear in the facts (or the sender description): no made-up numbers.
 - Subject <= 8 words, body <= 90 words, no "[First name]"-style placeholders.
 A draft that fails is sent back once with the problems. If it still fails it is kept but
@@ -15,6 +15,7 @@ import logging
 import re
 import time
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 from prospect_scout.config import ICP, Settings
 from prospect_scout.llm import LLMClient, LLMError, Usage
@@ -123,7 +124,11 @@ def build_user_prompt(profile: CompanyProfile, fit: FitResult, facts: list[Fact]
 
 # ------------------------------------------------------------------------------- checks
 
-_NUMBER = re.compile(r"(?<![^\W\d_])\d+(?:[.,:]\d+)*")  # not after a letter: "B2B" is no number
+# A number with optional separators: "1,000", "1.05", "2.9", "1 000" (space as thousands separator).
+_NUMBER = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,])|\d+(?:[.,]\d+)*")
+# Terms that contain digits but are not numbers. Everything else with a digit is checked,
+# including "Q4", "v2" and "10x".
+_NOT_NUMBERS = re.compile(r"\b(?:B2B2C|B2B|B2C|B2G|D2C|C2C|P2P)\b", re.IGNORECASE)
 _WORD = re.compile(r"[^\W\d_]+")
 _PLACEHOLDER = re.compile(r"\[[^\]]*\]|\{\{|\}\}|<[A-Za-z ]+>")
 _STOPWORDS = frozenset(
@@ -132,24 +137,58 @@ _STOPWORDS = frozenset(
 )
 
 
+def parse_number(token: str) -> str:
+    """One number token as a canonical decimal string, keeping its value:
+    "1,000" / "1.000" / "1 000" -> "1000", "1.05" / "1,05" -> "1.05", "0.030" -> "0.03".
+
+    A separator is a thousands separator if it repeats ("1.000.000") or is followed by
+    exactly 3 digits after a non-zero part ("1,000", but not "0.030"); otherwise it is the
+    decimal point. With both "," and ".",
+    the last one is the decimal point ("1,234.5", "1.234,5")."""
+    t = re.sub(r"[ \u00a0\u202f]", "", token)
+    if "," in t and "." in t:
+        dec = "," if t.rfind(",") > t.rfind(".") else "."
+        t = t.replace("." if dec == "," else ",", "").replace(dec, ".")
+    elif "," in t or "." in t:
+        sep = "," if "," in t else "."
+        parts = t.split(sep)
+        thousands = len(parts) > 2 or (len(parts[-1]) == 3 and parts[0] != "0")
+        t = "".join(parts) if thousands else ".".join(parts)
+    return format(Decimal(t).normalize(), "f")
+
+
 def _numbers(text: str) -> set[str]:
-    """Numbers as digit strings: "1,000" and "1.000" -> "1000", "US$0.03" -> "3".
-    Separators are dropped so the check doesn't depend on number formatting."""
-    return {re.sub(r"\D", "", n).lstrip("0") or "0" for n in _NUMBER.findall(text)}
+    """Every number in `text`, by value (see parse_number), so "$0.03" and "$3" differ."""
+    return {parse_number(n) for n in _NUMBER.findall(_NOT_NUMBERS.sub(" ", text))}
 
 
 def allowed_numbers(facts: list[Fact], sender: str) -> set[str]:
-    """Every number the draft may use: those in fact values, quotes, dates and the sender text."""
+    """Every number the draft may use: those in fact values, verified quotes and the sender
+    text, plus the year of each dated signal. Not the month or day: as bare numbers they
+    would let almost any small number through."""
     texts = [sender] + [f"{f.value} {f.quote}" for f in facts]
-    for f in facts:
-        if f.date:
-            texts.append(f"{f.date.year} {f.date.month} {f.date.day}")
+    texts += [str(f.date.year) for f in facts if f.date]
     return set().union(*(_numbers(t) for t in texts))
 
 
 def _stems(text: str) -> set[str]:
     """Content words (4+ letters, not stopwords), cut to 5 letters so "Nordics" matches "Nordic"."""
     return {w[:5] for w in _WORD.findall(normalize(text)) if len(w) >= 4 and w not in _STOPWORDS}
+
+
+def mentions(value: str, body: str) -> bool:
+    """Does `body` mention `value`? Content words (4+ letters) match by 5-letter stem. A value
+    with only short words ("US", "EU") needs one of them as a whole word, matching case for
+    words with capitals, so "US" is not found in "contact us"."""
+    if stems := _stems(value):
+        return bool(stems & _stems(body))
+    words = _WORD.findall(value)
+    capitalised = [w for w in words if not w.islower()]
+    if not words:  # no letters at all, e.g. a bare number
+        return normalize(value) in normalize(body)
+    if capitalised:
+        return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", body) for w in capitalised)
+    return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", normalize(body)) for w in words)
 
 
 def match_fact(fact_used: str, facts: list[Fact]) -> Fact | None:
@@ -174,8 +213,8 @@ def check_draft(resp: DraftResponse, facts: list[Fact], numbers_ok: set[str], fi
     fact = match_fact(resp.fact_used, facts)
     if fact is None:
         problems.append(f"fact_used {resp.fact_used!r} is not the exact value of any listed fact")
-    elif (stems := _stems(fact.value)) and not stems & _stems(resp.body):
-        problems.append(f"the body does not mention fact_used {fact.value!r}")
+    elif not mentions(fact.value, f"{resp.subject}\n{resp.body}"):  # the reader sees both
+        problems.append(f"the email does not mention fact_used {fact.value!r}")
 
     email_extra = _numbers(f"{resp.subject} {resp.body}") - numbers_ok
     if email_extra:
@@ -188,6 +227,14 @@ def check_draft(resp: DraftResponse, facts: list[Fact], numbers_ok: set[str], fi
     if _PLACEHOLDER.search(f"{resp.subject} {resp.body}"):
         problems.append("email contains a placeholder such as [Name]")
     return problems
+
+
+def _badness(problems: list[str]) -> tuple[int, int]:
+    """Rank a draft's problems: anything that can put a wrong fact or number in front of the
+    company (invented number, unverified fact, placeholder, empty part) is worse than any
+    number of length overruns."""
+    serious = sum("words (max" not in p for p in problems)
+    return serious, len(problems)
 
 
 # ------------------------------------------------------------------------------- draft
@@ -265,7 +312,7 @@ async def draft(
             log.warning("%s: draft retry failed, keeping the first draft for review: %s", profile.domain, e)
         else:
             second_problems = check_draft(second, facts, numbers_ok, fit)
-            if len(second_problems) <= len(problems):  # keep the better one; the retry on a tie
+            if _badness(second_problems) <= _badness(problems):  # keep the better one; the retry on a tie
                 resp, problems = second, second_problems
         if problems:
             log.info("%s: draft needs review: %s", profile.domain, "; ".join(problems))

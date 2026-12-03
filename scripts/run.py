@@ -201,8 +201,10 @@ async def run_full(domains: list[str], settings: Settings, as_json: bool, with_d
         for r in reports:
             print_report(r)
         total = sum(r.cost_usd for r in reports)
-        print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok, total ${total:.4f}")
-    return 0 if all(r.ok for r in reports) else 1
+        failed_drafts = sum(r.draft_error is not None for r in reports)
+        drafts = f", {failed_drafts} draft(s) failed" if failed_drafts else ""
+        print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok{drafts}, total ${total:.4f}")
+    return 0 if all(r.ok and r.draft_error is None for r in reports) else 1
 
 
 def main() -> int:
