@@ -571,3 +571,27 @@ now closed.
   suggestion (spaces in the quote optional) matches that too: glued table cells and a split word look
   the same in the text. The risk is a meaning change made only by moving spaces; the eval saw none.
 - The label-count test no longer fails when a 31st company is added.
+
+### M6 second code review
+
+Again no number in `results/` changed.
+
+- **My first-review fix broke page text.** To make whitespace-like control characters (\x0b, \x0c,
+  \x1c-\x1f) wildcards in LLM quotes, I mapped them in `normalize`, which also runs on page text. A page
+  with "Plans\x0cfrom" then no longer matched the honest quote "Plans from". Now only the quote is
+  mapped (`normalize_quote`); in page text they are whitespace again.
+- **A percentage counted as an amount for `public_pricing=no`.** "Contact sales... 99.9% uptime per
+  month" looked like a price (the percentage-fee pattern), so a correct "no" was dropped. The "no"
+  contradiction now needs a currency amount; "yes" still accepts a percentage fee.
+- **A name could appear across a " ... " join.** "Welcome to Acme ... Analytics dashboards" passed
+  for "Acme Analytics". The checks now read each excerpt on its own.
+- **A run with failed companies or drafts, or with `--no-drafts`, overwrote the committed results**,
+  and a failed draft dropped that company's hand ratings from the CSV. Any of these now makes the run
+  partial (written to `results/partial/`, ratings untouched), and failed drafts give exit code 1.
+- **Name grading accepted "Inc" for "Stripe, Inc."** Names are now compared without legal suffixes,
+  and the answer must contain the label's first word ("Fathom" for "Fathom Analytics", not
+  "Analytics").
+- **Open: the "word-for-word" wording in CLAUDE.md / PLAN.md §1.** The verifier now accepts "..."
+  excerpts, ignores spaces and allows rare wildcards, and the stored quote is the LLM's text. Every
+  character of an excerpt is still on the page (except a wildcard, at most 1 per 10 characters). The
+  principle text should say so; that's the owner's call, so it's not changed here.
