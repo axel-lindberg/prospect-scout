@@ -286,7 +286,7 @@ def test_long_note_drops_whole_facts_and_stays_valid():
     assert len(body) <= MAX_NOTE_CHARS
     assert "more fact(s) left out" in body
     assert body.count("<li>") == body.count("</li>") and body.count("<ul>") == body.count("</ul>") == 1
-    assert body.endswith("</p>") and "Cost: $" in body
+    assert body.endswith("</p>")  # facts are kept over the pages/cost tail
 
 
 def test_setup_create_is_not_blindly_retried(env):
@@ -294,3 +294,47 @@ def test_setup_create_is_not_blindly_retried(env):
     with pytest.raises(HubSpotError) as e:
         asyncio.run(ensure_properties(env.client))
     assert e.value.status == 502 and env.sleeps == []
+
+
+# ------------------------------------------------------------------------- second review fixes
+
+
+def test_long_tail_is_dropped_before_any_fact():
+    from prospect_scout.hubspot import MAX_NOTE_CHARS
+
+    pages = [f"https://acme.example/{'p' * 200}/{i}" for i in range(200)]  # huge page list
+    p = profile().model_copy(update={"pages_used": pages})
+    body = build_note(p, FIT, "x", DRAFTING, None, [], 0.0, NOW)
+    assert len(body) <= MAX_NOTE_CHARS
+    assert "left out" not in body and body.count("<li>") == 4  # every fact kept
+    assert "Pages:" not in body
+
+
+def test_no_draft_with_a_changed_tier_replaces_the_stale_reason(env):
+    first = env.sync()
+    assert env.server.companies[first.company_id]["ps_reason"] == "B2B analytics software."
+    env.server.companies[first.company_id]["ps_tier"] = "B"  # an earlier run scored differently
+    env.sync(drafting=None)
+    assert env.server.companies[first.company_id]["ps_reason"].startswith("Tier A (75/100, no draft)")
+
+
+def test_no_draft_with_the_same_score_as_float_keeps_the_reason(env):
+    first = env.sync()
+    env.server.companies[first.company_id]["ps_fit_score"] = "75.0"  # how HubSpot may return numbers
+    env.sync(drafting=None)
+    assert env.server.companies[first.company_id]["ps_reason"] == "B2B analytics software."
+
+
+def test_remembered_id_whose_domain_changed_is_not_used(env):
+    first = env.sync()
+    env.server.companies[first.company_id]["domain"] = "acme.io"  # a rep changed it
+    second = env.sync()
+    assert second.created and second.company_id != first.company_id
+    assert env.server.companies[first.company_id]["domain"] == "acme.io"
+    assert len(env.server.notes_for(first.company_id)) == 1  # no new note on the other company
+
+
+def test_remembered_id_with_www_domain_is_still_used(env):
+    first = env.sync()
+    env.server.companies[first.company_id]["domain"] = "WWW.acme.example"
+    assert env.sync().company_id == first.company_id

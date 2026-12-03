@@ -84,6 +84,7 @@ class FakeHubSpot:
         if method == "POST" and path == f"{cp}/search":
             results = []
             for group in body["filterGroups"]:
+                assert body["sorts"] == [{"propertyName": "createdate", "direction": "ASCENDING"}]
                 (f,) = group["filters"]
                 assert f["operator"] == "EQ"
                 indexed = {cid: p for cid, p in self.companies.items() if cid in self.indexed} | self.stale

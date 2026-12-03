@@ -154,3 +154,12 @@ def test_hubspot_local_db_error_keeps_the_report(cli, settings, monkeypatch, cap
     out = capsys.readouterr().out
     assert "hubspot failed: local id database: database is locked" in out
     assert "passed checks" in out
+
+
+def test_hubspot_local_db_os_error_keeps_the_report(cli, settings, monkeypatch, capsys):
+    def broken(path):
+        raise PermissionError("read-only directory")
+
+    monkeypatch.setattr(cli, "CompanyIds", broken)
+    assert run_hubspot(cli, settings, monkeypatch, FakeHubSpot(), [b2b_software(), GOOD]) == 1
+    assert "hubspot failed: local id database: read-only directory" in capsys.readouterr().out

@@ -326,8 +326,7 @@ One real gap and two bookkeeping fixes:
   the update means "deleted": forget the id and create (searching again would return the same
   stale id). The fake HubSpot has a `stale` list to test this.
 - **`--no-draft` (or a failed draft) overwrote the LLM-written `ps_reason`** with a line written by
-  code. Now `ps_reason` is updated only when a draft step wrote one; a new company still gets the
-  code line, so the field is never empty.
+  code. Fixed, then fixed again in the second review (below).
 - **A note over the 65,536-char limit was cut mid-HTML.** Now whole facts are left out from the end
   ("N more fact(s) left out"), so the HTML stays valid.
 - **A SQLite error opening the local id table crashed the run after the tokens were spent**, with no
@@ -335,3 +334,22 @@ One real gap and two bookkeeping fixes:
 - **Setup creates were retried on 5xx**, so a create that worked but answered 502 would come back as
   a 409 error. Creates in `setup_hubspot.py` now follow the same rule as company and note creates:
   retry only on 429. Running the script again is the recovery, since it is idempotent.
+
+### M5 second code review
+
+- **A kept `ps_reason` could contradict the new tier.** The first fix kept the old reason on every
+  run without a draft, so a company re-scored from A to C still said "Tier A ...". Now the lookup
+  reads the current `ps_tier` and `ps_fit_score`: the old reason is kept only if both are unchanged
+  (scores compared as numbers, since HubSpot may return "85.0"); otherwise the code-written line
+  replaces it.
+- **Shortening a long note removed facts before the tail.** When the page list was the problem,
+  every fact was dropped first. Now the tail (unknown fields, pages, cost) goes first, then whole
+  facts from the end, and the tail comes back if there's room once the facts fit.
+- **A remembered id was trusted after its domain changed.** If a rep changes the domain or merges
+  the record, the next run wrote onto it. Now the remembered company must still have this domain
+  (ignoring case and `www.`), otherwise search runs again.
+- **Search now sorts by `createdate` ascending**, so "the oldest wins" holds even with more than
+  10 duplicates, and the warning gives the full `total`. Checked live: HubSpot accepts the sort and
+  returns the Stripe company from the double run.
+- **An `OSError` opening the local database** (e.g. a read-only directory) still crashed the run;
+  now caught like `sqlite3.Error`. The HubSpot client is closed even if closing the LLM client fails.

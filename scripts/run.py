@@ -243,7 +243,7 @@ async def run_full(
         if hubspot:
             try:
                 ids = CompanyIds(settings.db_path)
-            except sqlite3.Error as e:  # keep the reports the tokens paid for
+            except (sqlite3.Error, OSError) as e:  # keep the reports the tokens paid for
                 for r in reports:
                     if r.ok:
                         r.hubspot_error = f"hubspot failed: local id database: {e}"
@@ -253,9 +253,11 @@ async def run_full(
                 finally:
                     ids.close()
     finally:
-        await llm.aclose()
-        if hubspot:
-            await hubspot.aclose()
+        try:
+            await llm.aclose()
+        finally:
+            if hubspot:
+                await hubspot.aclose()
     if as_json:
         print(json.dumps([report_json(r) for r in reports], indent=2, ensure_ascii=False))
     else:
