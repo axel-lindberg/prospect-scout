@@ -256,6 +256,18 @@ def test_second_fetch_uses_cache_without_network(settings):
     assert all(p.from_cache for p in again.pages)
 
 
+def test_fetch_domains_sends_user_agent_and_accept_language(settings):
+    seen: list[httpx.Headers] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers)
+        return httpx.Response(404 if request.url.path == "/robots.txt" else 200, html="<p>Hi</p>")
+
+    asyncio.run(fetch_domains(["acme.io"], settings, transport=httpx.MockTransport(handler)))
+    assert seen and all(h["user-agent"] == settings.user_agent for h in seen)
+    assert all(h["accept-language"] == "en-US,en;q=0.9" for h in seen)
+
+
 def test_fetch_domains_end_to_end(settings):
     transport, _ = make_site()
     results = asyncio.run(fetch_domains(["acme.io", "not a domain"], settings, transport=transport))

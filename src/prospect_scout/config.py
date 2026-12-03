@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     webhook_secret: str | None = None
 
     user_agent: str = "prospect-scout (+https://github.com/axel-lindberg/prospect-scout)"
+    # Ask for English pages. Many sites honour this over IP geolocation; some (e.g. Klarna) don't.
+    accept_language: str = "en-US,en;q=0.9"
     db_path: Path = ROOT / "data" / "cache" / "prospect_scout.db"
     cache_ttl_days: int = 7
     fetch_timeout_s: float = 10.0
