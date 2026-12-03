@@ -375,3 +375,112 @@ One real gap and two bookkeeping fixes:
 - **Small ones:** `--fetch-only --hubspot` is rejected instead of silently skipping HubSpot; clients
   are closed with an `AsyncExitStack`, so a failing `make_llm` can't leak the HubSpot client; and
   `CompanyIds` closes its connection if creating the table fails.
+
+## M6: evaluation
+
+- **The eval set.** 30 companies, fetched 2026-12-03 with the normal fetcher (robots.txt, cache) and
+  saved as `data/eval/pages/<domain>.json`: 18 B2B SaaS, 4 edge cases (Klarna, Spotify, Tibber,
+  Polestar), 5 consumer brands and retailers, 3 consultancies. Four candidates were left out:
+  `hm.com` and `knowit.se` returned no HTML, and **`duolingo.com` and `voi.com` returned status
+  `ok` with 8 and 0 characters of text** (JavaScript-only pages). The fetcher should treat a near-empty
+  homepage as an error; not changed here (fetch is M1 scope), but `eval.py --fetch` refuses fixtures
+  under 200 chars.
+- **Labels describe the fetched text, not the company.** `public_pricing: no` for Mentimeter and
+  Planday, whose pricing pages show amounts only through JavaScript; `name: unknown` for Spotify,
+  because its fetched page is only song titles and never says "Spotify". The labels are a first pass
+  written by Claude from the fixture text and need a review by a person (`labeled_by` in
+  `labels.yaml`, shown in `eval.md`). Some are arguable: consultancies are labelled
+  `pricing_model: unknown`, and the agent's `contact_sales` (from "Contact us") counts as wrong. I didn't
+  change any label after seeing results.
+- **Reproducible by recording, not by temperature.** Every LLM answer is saved in
+  `data/eval/llm_cache/` (one JSON file per call, keyed by a hash of model, temperature, prompts, schema
+  and sample number) and replayed after that. `python scripts/eval.py --offline` rebuilds
+  `results/eval.md` exactly, with no API key. Each company runs 3 samples to measure stability. The
+  `no_repair` variant replays the first answer of the `verified` run, so the two differ only by the
+  repair call. A change to the *verifier* costs nothing to re-evaluate except the repair calls whose
+  input changed. `--prune` deletes recorded answers the current code no longer uses (41 after the
+  verifier change).
+- **The baseline** (one prompt, plain values, no quotes, no verification, same pages) is a fair
+  comparison: it is told to use null for anything the pages don't say. It still never did: 0%
+  correct-unknown.
+
+### First run: what the numbers said (before any fix)
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first answer) | Tier agreement |
+|---|---|---|---|---|---|
+| verify + repair | 75% | 13% | 54% | 27% | 92% |
+| verify, no repair | 65% | 13% | 65% | 27% | 78% |
+| baseline | 94% | 18% | 0% | – | 97% |
+
+The verifier mostly lost true facts: of the dropped graded values, **68 were right and 24 wrong**. I read
+every drop by reason:
+
+- **`unknown_url` (27), a verifier bug.** The model cites `https://pleo.io/se/about` for a page stored as
+  `https://www.pleo.io/se/about`. fetch.py has treated `www.x` and `x` as one site since M1; verify.py
+  didn't. Every one of these was a true value. Fix: URL keys ignore the scheme, a leading `www.` and host
+  case (two fetched URLs with one key are both checked).
+- **`quote_not_found` with "..." (56), the M2 open question.** Pricing facts sit in tables, so the
+  model quotes several cells joined with "..." (Linear "Basic $10 per user/month ... Business $16 per
+  user/month", Pleo, Storyblok, Lemlist, Basecamp, Stripe). Each part is on the page; the joined string
+  isn't. The repair then asks for one contiguous span, and the model quotes the whole table, which
+  fails `quote_too_long`. So the same true pricing facts were lost in every sample. Measured on the
+  recorded first answers: with each part >= 12 chars, in order, within **600** chars, 14 would pass;
+  within **1,500**, 40 (32 right, 4 wrong, and the wrong ones were mostly Planday
+  `public_pricing=yes` with no amount, which the price check still rejects). Within 3,000 only a few
+  more pass, including a Spotify song-list "quote". **Decision: accept "..." quotes** with parts >= 12
+  chars, in order, on one page, within 1,500 chars. The 300-char quote limit and the price check still
+  apply, and the note shows the quote with its "..." so a person sees it was shortened. Every
+  character of proof is still on the page. Only the gaps are new.
+- **`missing_proof` (26): true negatives.** `is_software: no` for a jeans shop comes with no quote,
+  because there's nothing to quote for an absence. Most were right. But the same pattern carries the
+  wrong `contact_sales`/`no` guesses for consultancies. **Kept strict:** no proof, no fact.
+- **One contradiction code can catch:** Polestar `public_pricing=no` with the quote "...privatleasing
+  från 6 995 kr/mån". Now `price_in_quote`: a "no" whose own quote shows a price is dropped.
+
+### After the fixes (same recorded answers, plus new repair calls)
+
+| | Accuracy | Wrong among given | Correct unknown | Unsupported (first answer) | Tier agreement | Cost | LLM time |
+|---|---|---|---|---|---|---|---|
+| verify + repair | **83%** | 14% | 51% | **19%** | 92% | $0.0039 | 11.2 s |
+| verify, no repair | 75% | 13% | 65% | 19% | 88% | $0.0024 | 8.5 s |
+| baseline | 94% | 18% | 0% | – | 97% | $0.0016 | 2.1 s |
+
+36 kept values now rely on a "..." quote (29 right, 3 wrong by my labels). Dropped graded values: 37
+right, 19 wrong. The verifier still loses about 2 true facts for each error it catches, mostly negatives
+without a quote and quotes over 300 chars.
+
+### What it means, honestly
+
+- **The baseline is more accurate on these 30 companies**, and it isn't close: 94% vs 83%. They are
+  well-known companies with easy sites, and `gpt-4.1-mini` knows many of them, so a model that answers
+  every field gets most of them right. The cost shows on the pages that don't say: for Spotify's page
+  of song titles the baseline answered every field from memory, including `public_pricing: yes` with no
+  price anywhere, and scored it **tier A (80) in all 3 samples**. The pipeline gave 30–50 (C/B). The
+  baseline never once said unknown (0% vs 51%), and it is wrong more often when it answers (18% vs 14%).
+  Its values also carry no quote, so a rep can't check them. The trade is accuracy on easy, famous
+  companies for answers that can be checked and an honest "unknown". On the small, unknown companies
+  outbound actually targets, the memory advantage should shrink. That's an untested claim; the next eval
+  set should include them.
+- **Repair is worth it:** +8 points of accuracy and +4 points of tier agreement for +60% cost
+  ($0.0024 → $0.0039 per company), with the wrong rate about the same (13% → 14%). Kept on.
+- **"Wrong despite verified" is 14%, and it is semantic, not invented text.** The quote is real but the
+  reading is debatable: "Contact us" → `contact_sales` for consultancies and Upsales (11 of the cases),
+  `customer_type=both` for IKEA, Oatly, Shopify and Klarna, `is_software=yes` for HiQ ("Software-First")
+  and Tibber (an electricity company with an app). **Decision: no LLM judge now.** A judge would make
+  the same borderline calls with another LLM. Tighter field definitions in the extraction prompt are
+  the cheaper next step (e.g. `contact_sales` needs a pricing or quote page, not a contact form). That
+  change means re-recording the eval (about $0.50 and 6 minutes), so it waits for a separate decision.
+- **Tier stability is 90% (27/30 companies).** Klarna gives C, B and A in its 3 samples on the same
+  page, swinging on `customer_type` b2c/both. That's the M3 worry, measured. HiQ goes B/A/A. Running
+  extraction twice and scoring unknown when the runs disagree would fix it at 2x the extraction cost.
+  Not done.
+- **Signals almost never score.** 44 verified signals, only 6 dated, so 38 count for nothing
+  (`count_undated: false`). The date-layout question from M3 is moot at this size: only 2 signals had
+  different dates on both sides of the quote. **Decision: keep "closest date wins".** The real gap is
+  that news and blog pages rarely put dates where trafilatura keeps them.
+- **The drafts are correct but generic.** 19 drafts, 0 flagged by the checks. But 11 of the first 15
+  cite `pricing_model` ("I noticed Pleo uses a tiered subscription pricing model..."), because
+  undated signals aren't citable either. Hand ratings in `results/draft_ratings.csv` are left for a
+  person to fill in. Rating my own drafts would not be an independent check.
+- **Cost of the eval itself:** $0.50 for the 264 recorded calls kept (plus the 41 pruned repair calls),
+  5.7 minutes for the first recording at 4 in parallel. Re-running offline takes about 1.3 seconds.

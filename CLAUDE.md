@@ -43,6 +43,9 @@ python scripts/run.py --fetch-only stripe.com klarna.com   # fetch only, no key 
 python scripts/run.py stripe.com                          # fetch -> extract -> verify -> score -> draft (add --json, -v, --no-draft)
 python scripts/setup_hubspot.py                          # once: create ps_* company properties (needs HUBSPOT_TOKEN)
 python scripts/run.py --hubspot stripe.com                # ... -> upsert company + note in HubSpot
+python scripts/eval.py --offline                         # rebuild results/eval.md from saved pages + recorded LLM answers
+python scripts/eval.py                                   # same, recording any answer not yet recorded (needs key)
+python scripts/eval.py --fetch                           # save page fixtures for new labelled domains
 
 # test (offline)
 pytest
