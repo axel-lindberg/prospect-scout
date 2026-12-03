@@ -12,7 +12,7 @@ from prospect_scout.config import load_icp
 from prospect_scout.evaluate import (
     BaselineProfile, DraftSample, Label, LabelSet, ReplayLLM, Run, baseline_profile, date_sides, drop_stats,
     evaluate, field_stats, grade, merge_ratings, rating_means, render_markdown, run_company, save_fixture,
-    split_quote_ok, stability, tier_agreement,
+    stability, tier_agreement,
 )
 from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.llm import LLMError, Usage
@@ -132,24 +132,23 @@ def test_replay_offline_miss_raises_and_samples_are_separate(tmp_path):
         asyncio.run(ReplayLLM(tmp_path, None).parse(system="s", user="other", schema=ExtractedProfile, model="m"))
 
 
+def test_prune_deletes_only_unused_answers(tmp_path):
+    from prospect_scout.evaluate import prune_cache
+
+    asyncio.run(ReplayLLM(tmp_path, FakeLLM([profile()])).parse(system="s", user="u", schema=ExtractedProfile, model="m"))
+    stale = tmp_path / "old.json"
+    stale.write_text("{}")
+    assert prune_cache(tmp_path) == [stale]
+    assert len(list(tmp_path.glob("*.json"))) == 1
+
+
 def test_failed_calls_are_not_recorded(tmp_path):
     with pytest.raises(LLMError):
         parse(ReplayLLM(tmp_path, FakeLLM([LLMError("boom")])))
     assert list(tmp_path.iterdir()) == []
 
 
-# ------------------------------------------------------------------------------- relaxed quotes, dates
-
-
-def test_split_quote_ok():
-    page = "Basic\n$10 per user/month for small teams\n- 5 teams\nBusiness\n$16 per user/month for growing teams"
-    assert split_quote_ok("$10 per user/month for small teams ... $16 per user/month for growing teams", page)
-    assert split_quote_ok("$10 per user/month for small teams… $16 per user/month for growing teams", page)
-    assert not split_quote_ok("$16 per user/month for growing teams ... $10 per user/month for small teams", page)  # order
-    assert not split_quote_ok("Basic ... $16 per user/month for growing teams", page)  # part too short
-    assert not split_quote_ok("$10 per user/month for small teams", page)  # no ellipsis
-    far = "$10 per user/month for small teams" + " filler" * 200 + " $16 per user/month for growing teams"
-    assert not split_quote_ok("$10 per user/month for small teams ... $16 per user/month for growing teams", far)
+# ------------------------------------------------------------------------------- dates
 
 
 def test_date_sides():

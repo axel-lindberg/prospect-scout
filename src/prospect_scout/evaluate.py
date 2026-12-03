@@ -22,7 +22,6 @@ import datetime as dt
 import hashlib
 import json
 import logging
-import re
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -35,12 +34,12 @@ from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from prospect_scout.config import ICP, ROOT, Settings
 from prospect_scout.dates import WINDOW, find_dates
 from prospect_scout.draft import Drafting, draft
-from prospect_scout.extract import VerifiedExtraction, build_user_prompt, extract_verified, get_field
+from prospect_scout.extract import VerifiedExtraction, build_user_prompt, extract_verified
 from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.llm import LLMClient, LLMError, ParseResult, Usage
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel
 from prospect_scout.score import score
-from prospect_scout.verify import EVIDENCE_FIELDS, UNKNOWN_VALUES, normalize, verify
+from prospect_scout.verify import EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, normalize
 
 log = logging.getLogger(__name__)
 
@@ -174,6 +173,8 @@ class ReplayLLM:
     Failed calls are not recorded. Use one instance per company and variant: `latency_s`
     and `usage` add up the recorded values of the calls it answered."""
 
+    used: set[Path] = set()  # every file answered from or written to in this process (for --prune)
+
     def __init__(self, cache_dir: Path, inner: LLMClient | None, sample: int = 0) -> None:
         self.cache_dir, self.inner, self.sample = cache_dir, inner, sample
         self.latency_s = 0.0
@@ -193,6 +194,7 @@ class ReplayLLM:
 
     async def parse(self, *, system, user, schema, model, temperature=None) -> ParseResult:
         path = self.cache_dir / f"{self.key(system=system, user=user, schema=schema, model=model, temperature=temperature)}.json"
+        ReplayLLM.used.add(path)
         if path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
             parsed, usage, latency = schema.model_validate(data["parsed"]), Usage(**data["usage"]), data["latency_s"]
@@ -288,7 +290,7 @@ class Run:
     repaired: list[str] = field(default_factory=list)
     first_grades: dict[str, Grade] = field(default_factory=dict)  # first answer, before verify
     signals: list[dict] = field(default_factory=list)
-    split_quotes: list[dict] = field(default_factory=list)  # "..." quotes that failed (see split_quote_ok)
+    split_quotes: list[dict] = field(default_factory=list)  # kept values proven by a "..." quote
     cost_usd: float = 0.0
     latency_s: float = 0.0
     llm_calls: int = 0
@@ -300,34 +302,6 @@ def _known(ev: Evidence) -> bool:
 
 def _claims(profile: CompanyProfile) -> int:
     return sum(_known(getattr(profile, f)) for f in EVIDENCE_FIELDS) + sum(_known(s.evidence) for s in profile.signals)
-
-
-_ELLIPSIS = re.compile(r"\s*(?:\.\.\.|…)\s*")
-MIN_SPLIT_PART = 20  # chars per part
-MAX_SPLIT_SPAN = 600  # chars from the start of the first part to the end of the last
-
-
-def split_quote_ok(quote: str, page_text: str) -> bool:
-    """Would a quote shortened with "..." pass a relaxed check? Every part is at least
-    MIN_SPLIT_PART chars, found in order on the page, within MAX_SPLIT_SPAN chars in all.
-    Measured in the eval only; verify.py does not accept such quotes."""
-    parts = [normalize(p) for p in _ELLIPSIS.split(quote) if p.strip()]
-    if len(parts) < 2 or any(len(p) < MIN_SPLIT_PART for p in parts):
-        return False
-    text = normalize(page_text)
-    start = text.find(parts[0])
-    while start >= 0:
-        pos, ok = start + len(parts[0]), True
-        for p in parts[1:]:
-            pos = text.find(p, pos)
-            if pos < 0 or pos + len(p) - start > MAX_SPLIT_SPAN:
-                ok = False
-                break
-            pos += len(p)
-        if ok:
-            return True
-        start = text.find(parts[0], start + 1)
-    return False
 
 
 def date_sides(page_text: str, quote: str) -> dict:
@@ -371,13 +345,10 @@ def _verified_run(
     run.first_dropped = [(d.field, d.reason) for d in res.first_dropped]
     run.dropped = [(d.field, d.reason) for d in res.dropped]
     run.repaired = list(res.repaired)
-    for d in res.first_dropped:
-        ev = get_field(first, d.field)
-        if d.reason == "quote_not_found" and ev.quote and _ELLIPSIS.search(ev.quote) and ev.source_url in texts:
-            run.split_quotes.append({
-                "field": d.field, "quote": ev.quote, "would_pass": split_quote_ok(ev.quote, texts[ev.source_url]),
-                "grade": run.first_grades.get(d.field),
-            })
+    for f in EVIDENCE_FIELDS:  # kept only because verify accepts quotes shortened with "..."
+        ev = getattr(profile, f)
+        if ev.value is not None and normalize(ev.quote) not in normalize(texts[ev.source_url]):
+            run.split_quotes.append({"field": f, "quote": ev.quote, "grade": run.grades.get(f)})
     for s in profile.signals:
         sides = date_sides(texts.get(s.evidence.source_url, ""), s.evidence.quote)
         run.signals.append({
@@ -696,12 +667,11 @@ def render_markdown(
         )
     reasons = drop_stats(runs, "verified")["reasons"]
     L.append("- First-answer failure reasons: " + ", ".join(f"`{k}` {n}" for k, n in reasons.most_common()) + ".")
-    split = [q for r in ok_runs(runs, "no_repair") for q in r.split_quotes]
-    passing = [q for q in split if q["would_pass"]]
+    split = [q for r in ok_runs(runs, "verified") for q in r.split_quotes]
     L.append(
-        f"- Quotes shortened with \"...\": {len(split)} of the first-answer `quote_not_found` failures; {len(passing)} would pass a "
-        f"relaxed check (each part >= {MIN_SPLIT_PART} chars, in order, within {MAX_SPLIT_SPAN} chars). Graded ones among those: "
-        + (", ".join(f"{k} {n}" for k, n in Counter(q["grade"] for q in passing if q["grade"]).items()) or "none") + "."
+        f"- {len(split)} kept values are proven by a quote shortened with \"...\" (every part on the page, in order, "
+        f"each >= {MIN_SPLIT_PART} chars, within {MAX_SPLIT_SPAN} chars). Graded ones among those: "
+        + (", ".join(f"{k} {n}" for k, n in Counter(q["grade"] for q in split if q["grade"]).most_common()) or "none") + "."
     )
 
     L += ["", "## Tier agreement", "", "Rows: my label. Columns: agent tier (pooled over samples).", ""]
@@ -754,6 +724,15 @@ def render_markdown(
         bad = [f"{f}={r.values[f]} ({g})" for f, g in r.grades.items() if g in ("wrong", "claimed", "missed")]
         L.append(f"| {d} | {by_domain[d].tier} | {r.tier} ({r.score}) | {', '.join(bad) or '–'} | {', '.join(f for f, _ in r.dropped) or '–'} |")
     return "\n".join(L) + "\n"
+
+
+def prune_cache(cache_dir: Path = LLM_CACHE_DIR) -> list[Path]:
+    """Delete recorded answers that no ReplayLLM used in this process (e.g. repair answers for
+    fields a newer verifier no longer fails). Only call it after a full eval run."""
+    stale = [p for p in cache_dir.glob("*.json") if p not in ReplayLLM.used]
+    for p in stale:
+        p.unlink()
+    return stale
 
 
 def runs_json(runs: list[Run]) -> list[dict]:

@@ -4,6 +4,7 @@
     python scripts/eval.py                     # run the eval, record any LLM answer not yet recorded
     python scripts/eval.py --offline           # replay recorded answers only (no API key needed)
     python scripts/eval.py --samples 1 --only stripe.com
+    python scripts/eval.py --offline --prune   # also delete recorded answers the eval no longer uses
 
 Writes results/eval.md, results/eval_runs.json and results/draft_ratings.csv (hand ratings kept).
 """
@@ -25,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run with
 from prospect_scout.config import ROOT, get_settings, load_icp  # noqa: E402
 from prospect_scout.evaluate import (  # noqa: E402
     CSV_COLUMNS, LLM_CACHE_DIR, PAGES_DIR, evaluate, fixture_path, load_labels, merge_ratings, render_markdown,
-    runs_json, save_fixture,
+    prune_cache, runs_json, save_fixture,
 )
 from prospect_scout.fetch import fetch_domains  # noqa: E402
 from prospect_scout.llm import MissingAPIKeyError, make_llm  # noqa: E402
@@ -95,6 +96,11 @@ async def run_eval(args, settings) -> int:
     (RESULTS / "eval_runs.json").write_text(json.dumps(runs_json(runs), indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
     failed = [r for r in runs if r.error]
     print(f"{len(runs)} runs, {len(failed)} failed; wrote results/eval.md, results/eval_runs.json, results/draft_ratings.csv")
+    if args.prune:
+        if failed or args.only or args.no_drafts:
+            print("not pruning: --prune needs a full run (no --only, no --no-drafts) with no failed runs", file=sys.stderr)
+        else:
+            print(f"pruned {len(prune_cache())} unused recorded answer(s) from {LLM_CACHE_DIR.relative_to(ROOT)}")
     for r in failed[:10]:
         print(f"  {r.domain} {r.variant} sample {r.sample}: {r.error}")
     return 1 if failed else 0
@@ -107,6 +113,7 @@ def main() -> int:
     parser.add_argument("--samples", type=int, default=3, help="runs per company (default 3)")
     parser.add_argument("--only", nargs="+", help="only these domains")
     parser.add_argument("--no-drafts", action="store_true", help="skip the email drafts")
+    parser.add_argument("--prune", action="store_true", help="after a full run, delete recorded answers it did not use")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
