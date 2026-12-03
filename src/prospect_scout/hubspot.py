@@ -14,6 +14,7 @@ import asyncio
 import datetime as dt
 import html
 import logging
+import re
 import sqlite3
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -485,6 +486,24 @@ async def sync_company(
     log.info("%s: %s company %s, note %s", profile.domain, "created" if up.created else "updated",
              up.company_id, note_id)
     return SyncResult(up.company_id, up.created, note_id)
+
+
+# --------------------------------------------------------------------------- links
+
+
+async def record_url_base(client: HubSpotClient) -> str | None:
+    """Base of a company record link, e.g. "https://app-eu1.hubspot.com/contacts/123/record/0-2/",
+    from the account details (portal id and UI domain differ per account and data region).
+    None if the lookup fails: links are a convenience, so this never raises."""
+    try:
+        data = (await client.request("GET", "/account-info/v3/details")).json()
+        portal, ui = int(data["portalId"]), str(data.get("uiDomain") or "app.hubspot.com")
+        if not re.fullmatch(r"[a-z0-9-]+\.hubspot\.com", ui):
+            raise ValueError(f"unexpected uiDomain {ui!r}")
+    except (HubSpotError, ValueError, KeyError, TypeError) as e:
+        log.warning("no HubSpot record links: account details lookup failed: %s", e)
+        return None
+    return f"https://{ui}/contacts/{portal}/record/0-2/"
 
 
 # --------------------------------------------------------------------------- setup

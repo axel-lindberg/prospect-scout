@@ -48,6 +48,7 @@ python scripts/eval.py --offline                         # rebuild results/eval*
 python scripts/eval.py --set holdout                     # only the holdout set (labelled before any run; never tune on it)
 python scripts/eval.py                                   # same, recording any answer not yet recorded (needs key)
 python scripts/eval.py --fetch                           # save page fixtures for new labelled domains
+uvicorn prospect_scout.api:create_app --factory --port 8000  # API: POST /runs, GET /runs/{id} (needs WEBHOOK_SECRET); Make setup in make/README.md
 
 # test (offline)
 pytest
@@ -66,8 +67,9 @@ pytest
 - Remote: `origin` = `git@github.com:axel-lindberg/prospect-scout.git`; `main` is the default branch.
 - **Start every milestone on a new branch** from an up-to-date `main`, named
   `m<N>-<short-topic>` (e.g. `m1-skeleton-fetch`, `m2-extract-verify`).
-- **Commit and push after each completed sub-part** of a milestone (e.g. schemas, fetch,
-  CLI), not only at the end: `git push -u origin <branch>`. Run `pytest` before each commit.
+- **Commit and push only at important marks**: a working, tested piece that stands on its own
+  (e.g. a new module with its tests, the milestone's "done when", a review's fixes), not after
+  every small step: `git push -u origin <branch>`. Run `pytest` before each commit.
 - **Never merge** a milestone branch into `main` (no `git merge`, no merging PRs); the user
   reviews and merges.
 - Never commit `.env`, `.venv/`, `data/cache/` or the SQLite database.

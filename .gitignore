@@ -15,3 +15,6 @@ __pycache__/
 
 # partial eval runs (--only, other --samples)
 results/partial/
+
+# Windows download markers (WSL)
+*:Zone.Identifier

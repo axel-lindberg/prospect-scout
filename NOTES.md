@@ -606,3 +606,32 @@ Again no number in `results/` changed.
   matched (from the normalized page, so a letter comes back lowercase). One real case in the eval:
   Storyblok's "a CMS that was built for the world \x01." where the page has an emoji. Its draft prompt
   changed with it, so that one draft was recorded again; no eval number changed.
+
+## M7: API + Slack + Make
+
+- **The run logic lived in `scripts/run.py`.** The API needs the same research + HubSpot steps, so
+  `DomainReport`, `research`, `sync_hubspot` and `report_json` moved to `pipeline.py` (the module
+  PLAN.md §3 names). The CLI keeps only printing and exit codes. No behaviour change; the CLI tests
+  now patch `pipeline` instead of the script.
+- **Two runs at once could duplicate a company in HubSpot.** `sync_company` must run one domain at a
+  time, and Make can fire several rows in quick succession (each its own `POST /runs`). Runs now
+  execute one at a time behind an asyncio lock; a waiting run shows `queued`. This also caps spend.
+- **A server restart orphaned runs.** A background task dies with the process, leaving the run
+  `running` forever. At start-up, unfinished runs are marked `interrupted`.
+- **Missing keys never crash the server:** no `WEBHOOK_SECRET` → runs refused (503) rather than an
+  open endpoint that spends OpenAI credit; no `OPENAI_API_KEY` → 503 before a run is created; no
+  `HUBSPOT_TOKEN` → HubSpot skipped and said so per result; no `SLACK_WEBHOOK_URL` → Slack skipped.
+- **The HubSpot link needs the portal id and data region** (`app-eu1.hubspot.com` for this account,
+  not `app.hubspot.com`). Both come from `GET /account-info/v3/details`, which worked with the
+  existing token scopes. If it fails, Slack shows the company id instead of a link.
+- **Page text goes into Slack** (via the reason line), so `&`, `<` and `>` are escaped: a page could
+  otherwise put `<!channel>` or a disguised link into the team channel.
+- **A Slack failure doesn't fail the run** (one retry on 429/5xx, then `slack: failed: ...` on the
+  run record). The webhook URL is a secret and is kept out of error messages.
+- **Make blueprint not hand-written.** `make/scenario.json` is the real export from Make, with the
+  secret, tunnel URL and the Google connection's label (it held an email address) replaced.
+- Smoke test 2026-12-03: uvicorn locally, `POST /runs {"domains":["stripe.com"]}` → 202, run `done`
+  in 19 s, tier A 85/100, $0.0096 (HubSpot and Slack off for the test).
+- **Done when, checked 2026-12-03:** a new row in the Google Sheet → Make (`Watch New Rows` →
+  `POST /runs` through a cloudflared tunnel) → Slack summary line and the company + note in HubSpot.
+  Screenshot: `make/scenario.png`.
