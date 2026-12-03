@@ -110,7 +110,7 @@ def test_public_pricing_yes_needs_a_price_in_the_quote():
 @pytest.mark.parametrize(
     "text",
     ["€49 per month", "49 EUR/month", "from 199 kr", "99:-", "$1,200 billed yearly", "2.9% + 30¢",
-     "1,5 % + 1,80 kr", "1.4% per transaction", "£10"],
+     "1,5 % + 1,80 kr", "1.4% per transaction", "£10", "1.05kr", "US$0.03", "10SEK"],
 )
 def test_looks_like_price(text):
     assert looks_like_price(normalize(text))
@@ -119,7 +119,7 @@ def test_looks_like_price(text):
 @pytest.mark.parametrize(
     "text",
     ["Plans and pricing", "Contact sales", "Trusted by 400+ companies", "50 % av Fortune 100-företagen",
-     "Founded in 2015", "Start your free trial", "Euro-ready since 2002"],
+     "Founded in 2015", "Start your free trial", "Euro-ready since 2002", "Klarnakortet 2 gånger", "Trusted by 2 Okrafters"],
 )
 def test_does_not_look_like_price(text):
     assert not looks_like_price(normalize(text))

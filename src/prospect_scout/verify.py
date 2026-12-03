@@ -40,7 +40,7 @@ Reason = Literal[
 
 # A price: a digit plus a currency marker ("€49", "49 EUR", "199 kr", "99:-", "30¢"),
 # or a percentage fee ("2.9% per transaction").
-_CURRENCY = re.compile(r"[$€£¥¢]|\b(usd|eur|gbp|sek|nok|dkk|chf|kr|kronor|kroner)\b|\d\s*:-")
+_CURRENCY = re.compile(r"[$€£¥¢]|(?<![a-z])(usd|eur|gbp|sek|nok|dkk|chf|kr|kronor|kroner)\b|\d\s*:-")
 _PERCENT_FEE = re.compile(r"\d\s*%.{0,40}\b(per|each|transaction|transaktion|avgift|fee)")
 
 
