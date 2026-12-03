@@ -76,13 +76,13 @@ def check(resp: DraftResponse, settings, p=None) -> list[str]:
 
 def test_facts_are_verified_fields_and_recent_signals_only():
     facts = draft_facts(profile(), ICP_TEST, TODAY)
-    assert [f.field for f in facts] == ["one_liner", "customer_type", "pricing_model", "markets", "signals[0]:funding"]
-    # name is the addressee, yes/no fields say nothing, the 2023 launch is too old, the expansion is undated
+    assert [f.field for f in facts] == ["one_liner", "pricing_model", "markets", "signals[0]:funding"]
+    # name is the addressee, customer_type and yes/no fields say nothing, the 2023 launch is too old, the expansion is undated
 
 
 def test_unknown_fields_are_not_facts():
     facts = draft_facts(profile(markets=UNKNOWN, one_liner=UNKNOWN, signals=[]), ICP_TEST, TODAY)
-    assert [f.field for f in facts] == ["customer_type", "pricing_model"]
+    assert [f.field for f in facts] == ["pricing_model"]
 
 
 def test_prompt_contains_only_verified_facts(settings):
@@ -233,7 +233,7 @@ def test_tier_c_gets_no_draft_and_no_llm_call(settings):
 
 def test_no_citable_fact_gets_no_draft(settings):
     """Tier B on is_software alone: there is nothing concrete to put in an email."""
-    p = profile(one_liner=UNKNOWN, customer_type=UNKNOWN, pricing_model=UNKNOWN, markets=UNKNOWN, signals=[])
+    p = profile(one_liner=UNKNOWN, pricing_model=UNKNOWN, markets=UNKNOWN, signals=[])  # customer_type is known
     fit = FitResult(score=50, tier="B", reasons=["+30 base", "+20 is_software=yes"], confidence="low")
     llm = FakeLLM([])
     result = asyncio.run(draft(p, fit, ICP_TEST, llm, settings, today=TODAY))
