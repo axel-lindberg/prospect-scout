@@ -1,7 +1,9 @@
 """verify.py: a quote must appear word for word in its own source page (PLAN.md §5.3)."""
 
+import pytest
+
 from prospect_scout.schemas import CompanyProfile, Evidence, Signal
-from prospect_scout.verify import MAX_QUOTE_CHARS, UNKNOWN, normalize, verify
+from prospect_scout.verify import MAX_QUOTE_CHARS, UNKNOWN, looks_like_price, normalize, verify
 
 from conftest import fixture
 
@@ -95,6 +97,32 @@ def test_name_must_appear_in_its_quote():
     p = profile(name=ev("Acme Analytics", quote="Pricing intelligence for B2B software teams"))
     assert reasons(verify(p, PAGES)) == {"name": "value_not_in_quote"}
     assert verify(profile(name=ev("ACME analytics", quote="Acme Analytics")), PAGES).dropped == []
+
+
+def test_public_pricing_yes_needs_a_price_in_the_quote():
+    p = profile(public_pricing=ev("yes", PRICING, "Plans and pricing"))
+    assert reasons(verify(p, PAGES)) == {"public_pricing": "no_price_in_quote"}
+    # "no" is not checked: hidden pricing has no shape to look for
+    p = profile(public_pricing=ev("no", PRICING, "Contact sales for a custom quote."))
+    assert verify(p, PAGES).dropped == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["€49 per month", "49 EUR/month", "from 199 kr", "99:-", "$1,200 billed yearly", "2.9% + 30¢",
+     "1,5 % + 1,80 kr", "1.4% per transaction", "£10"],
+)
+def test_looks_like_price(text):
+    assert looks_like_price(normalize(text))
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Plans and pricing", "Contact sales", "Trusted by 400+ companies", "50 % av Fortune 100-företagen",
+     "Founded in 2015", "Start your free trial", "Euro-ready since 2002"],
+)
+def test_does_not_look_like_price(text):
+    assert not looks_like_price(normalize(text))
 
 
 def test_value_without_quote_or_url_is_dropped():

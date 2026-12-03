@@ -7,6 +7,7 @@ A field that fails is set to unknown (all-None Evidence) and recorded as dropped
 import logging
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -27,12 +28,42 @@ ALLOWED: dict[str, frozenset[str]] = {
     "public_pricing": YES_NO,
 }
 
-# Fields whose value must appear inside its own quote (a name is only proven by a quote that names it).
-VALUE_IN_QUOTE = frozenset({"name"})
-
 Reason = Literal[
-    "missing_proof", "unknown_url", "quote_too_long", "quote_not_found", "invalid_value", "value_not_in_quote"
+    "missing_proof",
+    "unknown_url",
+    "quote_too_long",
+    "quote_not_found",
+    "invalid_value",
+    "value_not_in_quote",
+    "no_price_in_quote",
 ]
+
+# A price: a digit plus a currency marker ("€49", "49 EUR", "199 kr", "99:-", "30¢"),
+# or a percentage fee ("2.9% per transaction").
+_CURRENCY = re.compile(r"[$€£¥¢]|\b(usd|eur|gbp|sek|nok|dkk|chf|kr|kronor|kroner)\b|\d\s*:-")
+_PERCENT_FEE = re.compile(r"\d\s*%.{0,40}\b(per|each|transaction|transaktion|avgift|fee)")
+
+
+def looks_like_price(text: str) -> bool:
+    """True if `text` (normalized) contains something that reads as a price."""
+    return bool(re.search(r"\d", text) and _CURRENCY.search(text)) or bool(_PERCENT_FEE.search(text))
+
+
+def _name_in_quote(value: str, quote: str) -> Reason | None:
+    return None if normalize(value) in quote else "value_not_in_quote"
+
+
+def _price_in_quote(value: str, quote: str) -> Reason | None:
+    return "no_price_in_quote" if value == "yes" and not looks_like_price(quote) else None
+
+
+# Extra checks that the quote supports the value, not just that it is on the page.
+# Each gets the cleaned value and the normalized quote. Most fields can't be checked like
+# this (e.g. customer_type); the M6 eval measures how often those are wrong.
+QUOTE_CHECKS: dict[str, Callable[[str, str], Reason | None]] = {
+    "name": _name_in_quote,
+    "public_pricing": _price_in_quote,
+}
 UNKNOWN = Evidence(value=None, source_url=None, quote=None)
 
 # Typographic characters the LLM may swap for plain ones (or the other way round).
@@ -78,7 +109,7 @@ def check_evidence(
     ev: Evidence,
     pages: dict[str, tuple[str, str]],
     allowed: frozenset[str] | None = None,
-    value_in_quote: bool = False,
+    quote_check: Callable[[str, str], Reason | None] | None = None,
 ) -> tuple[Evidence, Reason | None]:
     """Check one Evidence against `pages` ({url_key: (url, normalized_text)}).
 
@@ -95,14 +126,15 @@ def check_evidence(
         return UNKNOWN, "unknown_url"
     if len(ev.quote) > MAX_QUOTE_CHARS:
         return UNKNOWN, "quote_too_long"
-    if normalize(ev.quote) not in page[1]:
+    quote = normalize(ev.quote)
+    if quote not in page[1]:
         return UNKNOWN, "quote_not_found"
     if allowed is not None:
         value = value.casefold()
         if value not in allowed:
             return UNKNOWN, "invalid_value"
-    if value_in_quote and normalize(value) not in normalize(ev.quote):
-        return UNKNOWN, "value_not_in_quote"
+    if quote_check and (reason := quote_check(value, quote)):
+        return UNKNOWN, reason
     return Evidence(value=value, source_url=page[0], quote=ev.quote.strip()), None
 
 
@@ -117,7 +149,7 @@ def verify(profile: CompanyProfile, pages: dict[str, str]) -> VerifyResult:
     updates: dict[str, Evidence] = {}
 
     for name in EVIDENCE_FIELDS:
-        ev, reason = check_evidence(getattr(profile, name), index, ALLOWED.get(name), name in VALUE_IN_QUOTE)
+        ev, reason = check_evidence(getattr(profile, name), index, ALLOWED.get(name), QUOTE_CHECKS.get(name))
         updates[name] = ev
         if reason:
             dropped.append(Dropped(name, reason))
