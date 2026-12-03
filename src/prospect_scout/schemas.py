@@ -16,7 +16,7 @@ class Evidence(BaseModel):
 
     value: str | None
     source_url: str | None
-    quote: str | None  # word-for-word span from the page, <= 300 chars
+    quote: str | None  # from the page: one span, or excerpts joined with "..."; <= 300 chars (verify.py)
 
 
 class PricingModel(StrEnum):

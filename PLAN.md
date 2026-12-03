@@ -17,10 +17,13 @@ so the tool itself is generic.
    removing duplicates and writing to HubSpot are deterministic Python that has tests.
    The LLM does only what needs language: pulling facts out of text and writing the
    reason line and the email draft.
-2. **No fact without proof.** Every extracted field includes the `source_url` and a
-   word-for-word `quote`. A checker confirms that the quote appears in the fetched page
-   text. If it doesn't, the field becomes `unknown` and the drop is logged. This is the
-   main anti-hallucination feature, and the evaluation measures it.
+2. **No fact without proof.** Every extracted field includes the `source_url` and a `quote`
+   from that page. A checker confirms every part of the quote against the fetched page text:
+   excerpts may be joined with "...", spacing is ignored, and nothing else may differ. If the
+   check fails, the field becomes `unknown` and the drop is logged. This is the main
+   anti-hallucination feature, and the evaluation measures it. (Changed in M6 from "word for
+   word" with the eval numbers: pricing facts sit in tables, and the LLM quotes their cells
+   joined with "...". See NOTES.md.)
 3. **Measure everything.** Every run logs tokens, cost, time and dropped fields. The
    evaluation runs on cached pages, so results can be reproduced.
 4. **Never send anything.** Email drafts are saved as HubSpot notes, not sent.
@@ -80,7 +83,7 @@ prospect-scout/
 class Evidence(BaseModel):
     value: str | None          # None = unknown
     source_url: str | None
-    quote: str | None          # word-for-word span from the page, <= 300 chars
+    quote: str | None          # from the page: one span, or excerpts joined with "...", <= 300 chars
 
 class PricingModel(StrEnum):
     tiered_subscription, per_seat, usage_based, contact_sales,
@@ -143,7 +146,8 @@ class RunResult(BaseModel):
 
 ### 5.3 Verify (`verify.py`), deterministic
 - For each Evidence: normalise whitespace and case, then check that `quote` appears in
-  the cached text of `source_url`.
+  the cached text of `source_url`. Since M6: excerpts joined with "..." (each >= 12 chars,
+  in page order, within 1,500 chars) pass, and spacing is ignored.
 - If it fails, set `value=None` and add the field to `dropped_fields`.
 - Check that enum values are valid.
 - Unit tests with hand-made pages: a real quote passes, a paraphrased quote fails, a wrong URL fails.

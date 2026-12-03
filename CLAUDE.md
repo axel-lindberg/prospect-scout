@@ -9,9 +9,10 @@ drafts a first email (never sent), and logs everything to HubSpot. An eval set m
 1. **Code decides, the LLM explains.** Fetching, fact checking, scoring, dedup and HubSpot
    writes are deterministic, tested Python. The LLM only extracts facts from text and writes
    the reason line and the email draft.
-2. **No fact without proof.** Every extracted field has a `source_url` and a word-for-word
-   `quote`. Code checks the quote is in the fetched page text; if not, the field becomes
-   unknown and the drop is logged.
+2. **No fact without proof.** Every extracted field has a `source_url` and a `quote` from
+   that page. Code checks every part of the quote against the fetched page text: excerpts
+   may be joined with "...", spacing is ignored, and nothing else may differ. If the check
+   fails, the field becomes unknown and the drop is logged.
 3. **Measure everything.** Every run logs tokens, cost, time and dropped fields. The eval
    runs on cached pages so results are reproducible.
 4. **Never send anything.** Email drafts are saved as HubSpot notes, never sent.
