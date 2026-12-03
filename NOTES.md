@@ -632,3 +632,6 @@ Again no number in `results/` changed.
   secret, tunnel URL and the Google connection's label (it held an email address) replaced.
 - Smoke test 2026-12-03: uvicorn locally, `POST /runs {"domains":["stripe.com"]}` → 202, run `done`
   in 19 s, tier A 85/100, $0.0096 (HubSpot and Slack off for the test).
+- **Done when, checked 2026-12-03:** a new row in the Google Sheet → Make (`Watch New Rows` →
+  `POST /runs` through a cloudflared tunnel) → Slack summary line and the company + note in HubSpot.
+  Screenshot: `make/scenario.png`.

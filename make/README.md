@@ -10,6 +10,8 @@ Google Sheets: Watch New Rows  →  HTTP: Make a request (POST /runs)  →  pros
                                                                           └─ Slack message
 ```
 
+![Make scenario: Google Sheets Watch New Rows → HTTP POST /runs, with a successful run log](scenario.png)
+
 Make only starts the run. HubSpot and Slack are written by the backend, so the scenario has no
 CRM or Slack modules and needs no CRM or Slack connection.
 
