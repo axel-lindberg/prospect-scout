@@ -39,7 +39,7 @@ from prospect_scout.fetch import FetchResult, Page
 from prospect_scout.llm import LLMClient, LLMError, ParseResult, Usage
 from prospect_scout.schemas import CompanyProfile, CustomerType, Evidence, PricingModel
 from prospect_scout.score import score
-from prospect_scout.verify import EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, find_quote, normalize
+from prospect_scout.verify import ELLIPSIS, EVIDENCE_FIELDS, MAX_SPLIT_SPAN, MIN_SPLIT_PART, UNKNOWN_VALUES, find_quote, normalize
 
 log = logging.getLogger(__name__)
 
@@ -353,7 +353,7 @@ def _verified_run(
     run.repaired = list(res.repaired)
     for f in EVIDENCE_FIELDS:  # kept only because verify accepts quotes shortened with "..."
         ev = getattr(profile, f)
-        if ev.value is not None and normalize(ev.quote) not in normalize(texts[ev.source_url]):
+        if ev.value is not None and len([p for p in ELLIPSIS.split(normalize(ev.quote)) if p.strip()]) > 1:
             run.split_quotes.append({"field": f, "quote": ev.quote, "grade": run.grades.get(f)})
     for s in profile.signals:
         sides = date_sides(texts.get(s.evidence.source_url, ""), s.evidence.quote)

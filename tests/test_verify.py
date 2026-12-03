@@ -125,6 +125,36 @@ def test_split_quote_fails(quote):
     }
 
 
+def test_spaces_glued_by_html_to_text_are_ignored():
+    """Table cells often lose the space between them in the page text ("99 krPer månad")."""
+    pages = PAGES | {PRICING: "Start\n99 krPer användare/månad\nBuild\n174 krPer användare/månad"}
+    p = profile(pricing_model=ev("per_seat", PRICING, "99 kr Per användare/månad ... 174 kr Per användare/månad"),
+                public_pricing=ev("yes", PRICING, "99 kr Per användare/månad"))
+    assert verify(p, pages).dropped == []
+
+
+def test_an_ellipsis_at_either_end_is_ignored():
+    p = profile(markets=ev("Nordics and Germany", quote="... across the Nordics and Germany..."))
+    assert verify(p, PAGES).dropped == []
+
+
+def test_a_control_character_matches_one_character():
+    """LLM output sometimes has e.g. \\x00 where the page has a curly apostrophe."""
+    p = profile(signals=[Signal(kind="funding", evidence=ev("Series A", quote="We\x00ve raised a €12M Series A"), date=None)])
+    assert verify(p, PAGES).dropped == []
+    wrong = profile(signals=[Signal(kind="funding", evidence=ev("Series A", quote="We\x00\x00ve raised a €12M Series A"), date=None)])
+    assert reasons(verify(wrong, PAGES)) == {"signals[0]:funding": "quote_not_found"}
+
+
+def test_find_quote_returns_positions_in_the_page_text():
+    from prospect_scout.verify import find_quote
+
+    text = normalize("Plans\nBasic$10/user/mo for small teams\nPremium$17/user/mo")
+    start, end = find_quote(normalize("Basic $10/user/mo for small teams"), text)
+    assert text[start:end] == "basic$10/user/mo for small teams"
+    assert find_quote("", text) is None and find_quote("...", text) is None
+
+
 def test_split_quote_parts_must_be_close_together():
     far = {PRICING: "Starter €49 per month\n" + "feature line\n" * 200 + "Growth €199 per month"}
     p = profile(pricing_model=ev("tiered_subscription", PRICING, "Starter €49 per month ... Growth €199 per month"))

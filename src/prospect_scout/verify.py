@@ -125,32 +125,63 @@ def _url_key(url: str) -> str:
     return (host + rest).rstrip("/")
 
 
-_ELLIPSIS = re.compile(r"\s*\.\.\.\s*")  # "…" is "..." after NFKC
+ELLIPSIS = re.compile(r"\s*\.\.\.\s*")  # "…" is "..." after NFKC
+# LLM output sometimes has a control character where the page has a non-ASCII one (·, ’, an
+# emoji). In a quote, each one matches exactly one character of the page.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _squeeze(text: str) -> tuple[str, list[int]]:
+    """Text without spaces, and the position in `text` of each kept character. HTML-to-text
+    sometimes glues table cells ("99 krPer månad"), so spaces are ignored when matching."""
+    keep = [i for i, c in enumerate(text) if c != " "]
+    return "".join(text[i] for i in keep), keep
+
+
+def _search(part: str, squeezed: str, start: int) -> tuple[int, int] | None:
+    part = part.replace(" ", "")
+    if _CONTROL.search(part):
+        pattern = "".join("." if _CONTROL.match(c) else re.escape(c) for c in part)
+        m = re.compile(pattern, re.S).search(squeezed, start)
+        return m.span() if m else None
+    i = squeezed.find(part, start)
+    return (i, i + len(part)) if i >= 0 and part else None
 
 
 def find_quote(quote: str, text: str) -> tuple[int, int] | None:
     """(start, end) of a normalized quote in normalized page text, or None.
 
-    An exact match first. Otherwise, if the quote is shortened with "...", every part must be
-    found in order (see MIN_SPLIT_PART, MAX_SPLIT_SPAN); the span covers first to last part."""
-    if not quote:
+    Spaces are ignored, and a control character matches any one character. The whole quote
+    is tried first. Otherwise it is split on "..." (an ellipsis at either end is ignored):
+    one excerpt must be found; several must each have >= MIN_SPLIT_PART chars and be found
+    in order, within MAX_SPLIT_SPAN chars from the start of the first to the end of the last."""
+    squeezed, pos = _squeeze(text)
+
+    def span(s: int, e: int) -> tuple[int, int]:  # squeezed -> text positions
+        return pos[s], pos[e - 1] + 1
+
+    if not quote.strip():
         return None
-    if (i := text.find(quote)) >= 0:
-        return i, i + len(quote)
-    parts = [p for p in _ELLIPSIS.split(quote) if p.strip()]
-    if len(parts) < 2 or any(len(p) < MIN_SPLIT_PART for p in parts):
+    if hit := _search(quote, squeezed, 0):
+        return span(*hit)
+    parts = [p for p in ELLIPSIS.split(quote) if p.strip()]
+    if not parts:
         return None
-    start = text.find(parts[0])
-    while start >= 0:  # try each place the first part occurs
-        pos = start + len(parts[0])
+    if len(parts) == 1:
+        return span(*hit) if (hit := _search(parts[0], squeezed, 0)) else None
+    if any(len(p) < MIN_SPLIT_PART for p in parts):
+        return None
+    first = _search(parts[0], squeezed, 0)
+    while first:  # try each place the first excerpt occurs
+        end = first[1]
         for p in parts[1:]:
-            pos = text.find(p, pos)
-            if pos < 0 or pos + len(p) - start > MAX_SPLIT_SPAN:
+            hit = _search(p, squeezed, end)
+            if hit is None or pos[hit[1] - 1] + 1 - pos[first[0]] > MAX_SPLIT_SPAN:
                 break
-            pos += len(p)
+            end = hit[1]
         else:
-            return start, pos
-        start = text.find(parts[0], start + 1)
+            return span(first[0], end)
+        first = _search(parts[0], squeezed, first[0] + 1)
     return None
 
 
