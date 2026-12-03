@@ -69,9 +69,9 @@ Statuses: `queued` (waiting for the run before it: runs go one at a time), `runn
 (per-domain errors are in `results`), `failed` (a crash; Slack is told), `interrupted` (the
 server stopped mid-run).
 
-## 5. Export
+## 5. Blueprint
 
-After the scenario works: scenario menu (⋯) → **Export Blueprint**, save it as
-`make/scenario.json`, and **replace the secret and tunnel URL** in the file with
-`<WEBHOOK_SECRET>` / `<API_URL>` before committing. Add a screenshot of the scenario editor for
-the README.
+`scenario.json` is the exported scenario (EU zone, `eu1.make.com`). To use it: Create a new
+scenario → ⋯ → **Import Blueprint**, then pick your own Google connection and spreadsheet in
+module 1, and in module 2 replace `<API_URL>` with `https://<random>.trycloudflare.com/runs` and
+`<WEBHOOK_SECRET>` with yours. When exporting again, put those placeholders back before committing.

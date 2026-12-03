@@ -628,7 +628,7 @@ Again no number in `results/` changed.
   otherwise put `<!channel>` or a disguised link into the team channel.
 - **A Slack failure doesn't fail the run** (one retry on 429/5xx, then `slack: failed: ...` on the
   run record). The webhook URL is a secret and is kept out of error messages.
-- **Make blueprint not hand-written.** `make/README.md` describes the scenario; `make/scenario.json`
-  must be the real export from Make (with the secret and tunnel URL replaced), not a guess at the format.
+- **Make blueprint not hand-written.** `make/scenario.json` is the real export from Make, with the
+  secret, tunnel URL and the Google connection's label (it held an email address) replaced.
 - Smoke test 2026-12-03: uvicorn locally, `POST /runs {"domains":["stripe.com"]}` → 202, run `done`
   in 19 s, tier A 85/100, $0.0096 (HubSpot and Slack off for the test).
