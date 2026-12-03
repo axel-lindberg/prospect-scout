@@ -1,6 +1,7 @@
 """CLI.
 
-    python scripts/run.py stripe.com klarna.com             # fetch -> extract -> verify -> score
+    python scripts/run.py stripe.com klarna.com             # fetch -> extract -> verify -> score -> draft
+    python scripts/run.py --no-draft stripe.com             # stop after the score (no draft LLM call)
     python scripts/run.py --json stripe.com                 # same, as JSON
     python scripts/run.py --fetch-only stripe.com klarna.com
 """
@@ -20,9 +21,10 @@ from pydantic import ValidationError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run without installing
 
 from prospect_scout.config import ICP, Settings, get_settings, load_icp  # noqa: E402
+from prospect_scout.draft import Drafting, draft  # noqa: E402
 from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
-from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, make_llm  # noqa: E402
+from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, Usage, make_llm  # noqa: E402
 from prospect_scout.schemas import FitResult  # noqa: E402
 from prospect_scout.score import score  # noqa: E402
 from prospect_scout.verify import EVIDENCE_FIELDS  # noqa: E402
@@ -33,15 +35,23 @@ class DomainReport:
     fetch: FetchResult
     result: VerifiedExtraction | None = None
     fit: FitResult | None = None
-    error: str | None = None
+    drafting: Drafting | None = None
+    error: str | None = None  # fetch/extract failed: no profile
+    draft_error: str | None = None  # the draft call failed: profile and fit are still valid
+
+    @property
+    def cost_usd(self) -> float:
+        return (self.result.cost_usd if self.result else 0.0) + (self.drafting.cost_usd if self.drafting else 0.0)
 
     @property
     def ok(self) -> bool:
         return self.result is not None
 
 
-async def research(domains: list[str], settings: Settings, llm: LLMClient, icp: ICP) -> list[DomainReport]:
-    """Fetch all domains, then extract, verify, repair and score each one that has pages."""
+async def research(
+    domains: list[str], settings: Settings, llm: LLMClient, icp: ICP, with_draft: bool = True
+) -> list[DomainReport]:
+    """Fetch all domains, then extract, verify, repair, score and draft for each one that has pages."""
     fetched = await fetch_domains(domains, settings)
 
     async def one(f: FetchResult) -> DomainReport:
@@ -49,9 +59,18 @@ async def research(domains: list[str], settings: Settings, llm: LLMClient, icp: 
             return DomainReport(f, error=f"fetch {f.status}: {f.error}")
         try:
             result = await extract_verified(f.domain, f.pages, llm, settings)
-            return DomainReport(f, result, score(result.profile, icp))
         except LLMError as e:
             return DomainReport(f, error=f"extract failed: {e}")
+        report = DomainReport(f, result, score(result.profile, icp))
+        if with_draft:
+            try:
+                report.drafting = await draft(result.profile, report.fit, icp, llm, settings)
+            except LLMError as e:
+                report.draft_error = f"draft failed: {e}"
+            except Exception as e:  # a bug in the draft checks must not lose the batch's reports
+                logging.getLogger("run").exception("%s: draft crashed", f.domain)
+                report.draft_error = f"draft failed: {type(e).__name__}: {e}"
+        return report
 
     return list(await asyncio.gather(*(one(f) for f in fetched)))
 
@@ -85,11 +104,39 @@ def print_report(r: DomainReport) -> None:
     fit = r.fit
     print(f"  {'fit':<15} tier {fit.tier}, score {fit.score}/100, {fit.confidence} confidence")
     print(textwrap.fill(", ".join(fit.reasons), 100, initial_indent=f"  {'reasons':<15} ", subsequent_indent=" " * 18))
-    u = res.usage
+    print_draft(r)
+    _print_usage("usage", res.model, res.llm_calls, res.usage, res.cost_usd, res.latency_s)
+    if r.drafting and r.drafting.llm_calls:
+        d = r.drafting
+        _print_usage("draft usage", d.model, d.llm_calls, d.usage, d.cost_usd, d.latency_s)
+
+
+def _print_usage(label: str, model: str, calls: int, u: Usage, cost: float, latency: float) -> None:
     print(
-        f"  {'usage':<15} {res.model}, {res.llm_calls} call(s): {u.input_tokens:,} in ({u.cached_input_tokens:,} cached)"
-        f" / {u.output_tokens:,} out tokens, ${res.cost_usd:.4f}, {res.latency_s:.1f} s"
+        f"  {label:<15} {model}, {calls} call(s): {u.input_tokens:,} in ({u.cached_input_tokens:,} cached)"
+        f" / {u.output_tokens:,} out tokens, ${cost:.4f}, {latency:.1f} s"
     )
+
+
+def print_draft(r: DomainReport) -> None:
+    if r.draft_error:
+        print(f"  {'draft':<15} {r.draft_error}")
+    d = r.drafting
+    if d is None:
+        return
+    print(textwrap.fill(d.reason_line, 100, initial_indent=f"  {'reason line':<15} ", subsequent_indent=" " * 18))
+    if d.email is None:
+        print(f"  {'draft':<15} none ({d.skipped})")
+        return
+    e = d.email
+    status = "NEEDS REVIEW: " + "; ".join(e.problems) if e.needs_review else "passed checks"
+    if d.first_problems and not e.needs_review:
+        status += " after one retry"
+    print(textwrap.fill(status, 100, initial_indent=f"  {'draft':<15} ", subsequent_indent=" " * 18))
+    print(f"  {'':<15} fact used: {e.fact_used!r} ({e.fact_field or 'no verified field'})")
+    print(f"  {'':<15} Subject: {e.subject}")
+    for line in e.body.splitlines():
+        print(textwrap.fill(line, 100, initial_indent=" " * 18, subsequent_indent=" " * 18) if line.strip() else "")
 
 
 def report_json(r: DomainReport) -> dict:
@@ -109,7 +156,23 @@ def report_json(r: DomainReport) -> dict:
             "output_tokens": res.usage.output_tokens,
             "cost_usd": res.cost_usd,
             "latency_s": round(res.latency_s, 3),
+            "draft_error": r.draft_error,
         }
+        if d := r.drafting:
+            out["draft"] = {
+                "reason_line": d.reason_line,
+                "email": d.email.model_dump(mode="json") if d.email else None,
+                "skipped": d.skipped,
+                "first_problems": d.first_problems,
+                "model": d.model,
+                "llm_calls": d.llm_calls,
+                "input_tokens": d.usage.input_tokens,
+                "cached_input_tokens": d.usage.cached_input_tokens,
+                "output_tokens": d.usage.output_tokens,
+                "cost_usd": d.cost_usd,
+                "latency_s": round(d.latency_s, 3),
+            }
+        out["total_cost_usd"] = r.cost_usd
     return out
 
 
@@ -120,7 +183,7 @@ def print_fetch(results: list[FetchResult]) -> None:
             print(f"  {p.url:<60} {p.chars:>6} chars  {'cache' if p.from_cache else 'net'}")
 
 
-async def run_full(domains: list[str], settings: Settings, as_json: bool) -> int:
+async def run_full(domains: list[str], settings: Settings, as_json: bool, with_draft: bool = True) -> int:
     try:
         icp = load_icp()  # fail on a bad icp.yaml before spending tokens
     except (OSError, yaml.YAMLError, ValidationError) as e:
@@ -132,7 +195,7 @@ async def run_full(domains: list[str], settings: Settings, as_json: bool) -> int
         print(f"error: {e}. Use --fetch-only to run without it.", file=sys.stderr)
         return 2
     try:
-        reports = await research(domains, settings, llm, icp)
+        reports = await research(domains, settings, llm, icp, with_draft)
     finally:
         await llm.aclose()
     if as_json:
@@ -140,9 +203,11 @@ async def run_full(domains: list[str], settings: Settings, as_json: bool) -> int
     else:
         for r in reports:
             print_report(r)
-        total = sum(r.result.cost_usd for r in reports if r.result)
-        print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok, total ${total:.4f}")
-    return 0 if all(r.ok for r in reports) else 1
+        total = sum(r.cost_usd for r in reports)
+        failed_drafts = sum(r.draft_error is not None for r in reports)
+        drafts = f", {failed_drafts} draft(s) failed" if failed_drafts else ""
+        print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok{drafts}, total ${total:.4f}")
+    return 0 if all(r.ok and r.draft_error is None for r in reports) else 1
 
 
 def main() -> int:
@@ -150,6 +215,7 @@ def main() -> int:
     parser.add_argument("domains", nargs="+", help="company domains, e.g. stripe.com")
     parser.add_argument("--fetch-only", action="store_true", help="only fetch pages and print what was found")
     parser.add_argument("--json", action="store_true", help="print verified profiles as JSON")
+    parser.add_argument("--no-draft", action="store_true", help="stop after the score: no reason line or email")
     parser.add_argument("-v", "--verbose", action="store_true", help="log every dropped field to stderr")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
@@ -161,7 +227,7 @@ def main() -> int:
         results = asyncio.run(fetch_domains(args.domains, settings))
         print_fetch(results)
         return 0 if all(r.status == "ok" for r in results) else 1
-    return asyncio.run(run_full(args.domains, settings, args.json))
+    return asyncio.run(run_full(args.domains, settings, args.json, not args.no_draft))
 
 
 if __name__ == "__main__":

@@ -168,3 +168,103 @@ A running log of what went wrong while building. It becomes the README's "things
   text. Tried: "no date when the dates before and after differ". On the cached Stripe
   blog that kept only 4 of 18 heading/text quotes dated, while the current rule gets 18/18. So
   it isn't merged; decide with more real pages (M6).
+
+## M4: draft
+
+- **The draft LLM never sees page text.** Its prompt has only verified facts (value + quote),
+  the fit reasons and `SENDER_DESCRIPTION`. A dropped field is simply not there, so the draft
+  can't use it. Facts it may cite: `one_liner`, `pricing_model`, `markets` and signals that
+  count in the score (recent and dated, same rule as `score.py`), so an email never calls a
+  two-year-old launch "recent". `customer_type` ("b2b") and the yes/no fields are left out of
+  the citable facts: they are not things you put in an email, and "yes" can't say which field
+  it came from. `name` is the addressee, not a fact.
+- **Checks in code** (`check_draft`): `fact_used` must equal a fact's value (case, whitespace
+  and a trailing period ignored); the body must mention it (a 5-letter word-stem overlap, so
+  "Nordic" counts for "Nordics"); every number in the email must appear in a fact value, quote,
+  signal date or the sender text; subject ≤ 8 words, body ≤ 90, reason line ≤ 35; no
+  `[Name]`/`{{...}}` placeholders. One retry with the problems listed; if the retry is worse
+  the first draft is kept. Still failing → kept with `needs_review` and its `problems`, so the
+  rep sees why.
+- **`EmailDraft` got two fields beyond PLAN.md §4:** `fact_field` (which verified field the fact
+  matched, so the M5 HubSpot note can show its quote and URL) and `problems`. The LLM fills a
+  separate `DraftResponse`, never `needs_review`.
+- **The number check compares values.** The first version joined all digits ("US$0.03" → "3"),
+  which the code review showed lets "$3" pass for a "$0.03" fact, and "29%" for "2.9%". Now each
+  number is parsed to its value ("1,000" = "1.000" = "1 000" = 1000; "1,05" = 1.05; with both
+  separators the last one is the decimal point). Digits after letters count too ("Q4", "v2",
+  "10x"); only B2B/B2C-style terms are skipped. Signal dates allow only their year: allowing
+  month and day let any number from 1 to 31 through. Numbers in *any* verified quote are
+  allowed, not just the cited fact's, since they are on the company's own pages. Number words
+  ("three") are still not checked.
+- **Tier C and "nothing to cite" get no LLM call.** Code writes the reason line from the fit
+  reasons (`Tier C (35/100, not a fit): -30 customer_type=b2c, ...`). A company can reach B on
+  `is_software=yes` alone, with nothing concrete to put in an email.
+- **First real run (2026-12-03, gpt-4.1-mini).** Klarna's first draft set `fact_used` to the
+  *evidence quote* (a Swedish offer footnote) instead of the value; the check caught it and the
+  retry fixed it. Both drafts then passed, but the only citable fact left was `pricing_model`
+  ("usage_based"/"tiered_subscription"), because Stripe's signals were undated and its
+  `public_pricing` was dropped. The emails are correct but generic. The first version of the
+  prompt cited `customer_type=b2b` and wrote Title-Case, "Optimize your..." subjects; fixed by
+  removing `customer_type` from the citable facts and a plain-style rule. About 750–1,600 input
+  tokens per draft, $0.0005–0.001, 3–6 s.
+- **What the checks can't see.** The body may restate other verified facts in its own words
+  (Stripe's email also said "for businesses globally", from `markets`). That's allowed, since
+  they're verified, but the word check can't prove a paraphrase is faithful. Claims about the
+  sender are limited by the prompt and the number check only. Hand ratings in M6
+  (`results/draft_ratings.csv`) measure this.
+
+### M4 code review fixes
+
+- **Short facts skipped the mention check.** It only looked at 4+ letter words, so
+  `markets="US"` was never checked. Short values now need a whole-word match, with matching
+  case for capitalised words, so "contact us" doesn't count as mentioning "US".
+- **The subject counts as a mention.** In two real Stripe runs after the fixes, the first draft
+  put "usage-based pricing" only in the subject and was flagged. The reader sees the subject,
+  so the check now looks at subject + body.
+- **The retry could replace a better draft.** It was chosen on problem count, so a retry with
+  an invented number replaced a first draft that was just 2 words too long. Now any problem
+  other than length (invented number, unverified fact, placeholder, empty part) ranks above
+  any number of length problems.
+- **The CLI exited 0 when draft calls failed.** It now exits 1 and says "N draft(s) failed",
+  so later steps (Make, M7) don't treat a run without drafts as a success.
+- **Known, not fixed:** if two facts have the same value, `fact_field` names the first one,
+  so the audit trail may point at the wrong field's quote. Rare; revisit if the eval shows it.
+
+### M4 second code review
+
+- **A number in a quote could crash the whole batch.** "2.0,1.0" or "1.5,2.5" parsed to
+  "2.01.0" and `Decimal` raised. Since the CLI only caught `LLMError`, one bad quote lost every
+  domain's report. Fix: a token that isn't one number is read as a comma-separated list (last
+  resort: its digits), and the CLI catches any draft error per domain, logs the traceback and
+  keeps the profile and fit.
+- **The sender's own pitch counted as mentioning the fact.** One shared stem was enough, and
+  the default sender text says "software", so `one_liner="Payment software for online
+  businesses"` passed with an email about the sender only. Now the sender's words don't count,
+  values with 3+ content words need 2 shared ones, and enum values (`one_time`) must appear as
+  a phrase ("one-time"), since "time" alone matches "worth your time?". The cost: "subscription
+  tiers" doesn't count as "tiered_subscription", so such a draft gets a retry.
+- **"3 200-seat teams" was read as 3200.** A plain space now joins thousands only on the
+  allowed side (quotes like "10 000 kr" give 10, 0 and 10000), never in the draft.
+- **Fact values are JSON strings in the prompt**, so a value with its own `"` can't end early;
+  a copied `\"` escape still matches.
+- **Not a bug:** the review said `RunResult.email_draft` must allow None; it already does.
+
+### M4 third code review
+
+Mostly false alarms now (correct drafts flagged), which cost a retry or a needs_review:
+
+- **Digits in the company's own name** ("1Password", "8x8") counted as invented numbers. The
+  name and domain from the prompt are now allowed.
+- **The prompt showed full signal dates** ("2026-03-15") while only the year is allowed, so
+  "announced March 15" was flagged. The prompt now says "March 2026", which also fits
+  month-only page dates (stored as the 1st).
+- **"$.50" was read as 50.** A decimal with no leading zero is now read as 0.5.
+
+One real gap and two bookkeeping fixes:
+
+- **A bare-number fact ("30") counted as mentioned inside "300" or "2026".** It now compares
+  numbers.
+- **`fact_used` stored the LLM's copy** (other case, trailing period, `\"`). It now stores the
+  matched fact's verified value, so the M5 note shows the exact verified text.
+- **A failed retry call wasn't counted** in `llm_calls` or `latency_s`. It is now.
+- Still known: two facts with the same value → `fact_field` names the first.

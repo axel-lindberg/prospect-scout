@@ -35,7 +35,7 @@ def _latest_possible(day: dt.date) -> dt.date:
     return day.replace(day=calendar.monthrange(day.year, day.month)[1]) if day.day == 1 else day
 
 
-def _signal_age_problem(sig: Signal, icp: ICP, today: dt.date) -> str | None:
+def signal_age_problem(sig: Signal, icp: ICP, today: dt.date) -> str | None:
     """Why a signal does not count, or None if it does. Future dates (announced events,
     offers that run until a date) count as recent."""
     if sig.date is None:
@@ -57,7 +57,7 @@ def _signal_reasons(signals: list[Signal], icp: ICP, today: dt.date) -> tuple[in
         of_kind = [s for s in signals if s.kind == kind]
         if not weight or not of_kind:
             continue
-        counting = [s for s in of_kind if _signal_age_problem(s, icp, today) is None]
+        counting = [s for s in of_kind if signal_age_problem(s, icp, today) is None]
         if counting:
             best = max(counting, key=_newest_first)
             when = f" ({best.date.isoformat()})" if best.date else ""
@@ -65,7 +65,7 @@ def _signal_reasons(signals: list[Signal], icp: ICP, today: dt.date) -> tuple[in
             reasons.append(f"{weight:+d} signal {kind}{when}")
         else:
             newest = max(of_kind, key=_newest_first)
-            reasons.append(f"+0 signal {kind} ({_signal_age_problem(newest, icp, today)})")
+            reasons.append(f"+0 signal {kind} ({signal_age_problem(newest, icp, today)})")
     return points, reasons
 
 

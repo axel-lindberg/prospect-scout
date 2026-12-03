@@ -101,13 +101,24 @@ class FitResult(BaseModel):
     confidence: Literal["high", "medium", "low"]
 
 
+class DraftResponse(BaseModel):
+    """What the LLM fills in for draft.py. Code checks it and builds the EmailDraft."""
+
+    reason_line: str  # one sentence for the sales rep: why this company fits
+    subject: str
+    body: str
+    fact_used: str  # the value of one provided fact, copied exactly
+
+
 class EmailDraft(BaseModel):
     """First-touch email draft. Never sent; saved as a HubSpot note."""
 
     subject: str  # <= 8 words
     body: str  # <= 90 words
     fact_used: str  # must match the value of a verified field
-    needs_review: bool
+    fact_field: str | None  # which verified field it matched, e.g. "markets" or "signals[0]:funding"
+    needs_review: bool  # True if a check still failed after one retry
+    problems: list[str]  # the checks that failed on the kept draft (empty if it passed)
 
 
 class RunResult(BaseModel):

@@ -5,10 +5,10 @@ import pytest
 from pydantic import BaseModel
 
 from prospect_scout.schemas import (
-    CompanyProfile, CustomerType, EmailDraft, Evidence, ExtractedProfile, ExtractedSignal, FieldFix, RepairResponse, FitResult, PricingModel, RunResult, Signal,
+    CompanyProfile, CustomerType, DraftResponse, EmailDraft, Evidence, ExtractedProfile, ExtractedSignal, FieldFix, RepairResponse, FitResult, PricingModel, RunResult, Signal,
 )
 
-MODELS = [Evidence, ExtractedSignal, Signal, ExtractedProfile, FieldFix, RepairResponse, CompanyProfile, FitResult, EmailDraft, RunResult]
+MODELS = [Evidence, ExtractedSignal, Signal, ExtractedProfile, FieldFix, RepairResponse, CompanyProfile, FitResult, DraftResponse, EmailDraft, RunResult]
 
 
 def _objects(schema: dict):
