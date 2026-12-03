@@ -21,7 +21,7 @@ def _response(output: list[dict]) -> dict:
         "tool_choice": "auto", "tools": [],
         "usage": {
             "input_tokens": 120, "output_tokens": 30, "total_tokens": 150,
-            "input_tokens_details": {"cached_tokens": 0}, "output_tokens_details": {"reasoning_tokens": 0},
+            "input_tokens_details": {"cached_tokens": 100}, "output_tokens_details": {"reasoning_tokens": 0},
         },
     }
 
@@ -43,6 +43,16 @@ def test_usage_cost():
     assert Usage(0, 0).cost_usd(0.40, 1.60) == 0
 
 
+def test_usage_cost_with_cached_input():
+    # 1M input of which 600k cached: 400k * 0.40 + 600k * 0.10 = 0.16 + 0.06
+    assert Usage(1_000_000, 0, 600_000).cost_usd(0.40, 1.60, 0.10) == pytest.approx(0.22)
+    assert Usage(1_000_000, 0, 600_000).cost_usd(0.40, 1.60) == pytest.approx(0.40)  # no cached price given
+
+
+def test_usage_add():
+    assert Usage(10, 2, 1) + Usage(5, 3, 4) == Usage(15, 5, 5)
+
+
 def test_make_llm_without_key_raises_clear_error(settings):
     with pytest.raises(MissingAPIKeyError, match="OPENAI_API_KEY"):
         make_llm(settings)
@@ -55,7 +65,7 @@ def test_openai_client_parses_and_reports_usage():
     result = asyncio.run(client.parse(system="sys", user="usr", schema=Answer, model="gpt-4.1-mini", temperature=0))
 
     assert result.parsed == Answer(city="Stockholm")
-    assert result.usage == Usage(120, 30)
+    assert result.usage == Usage(120, 30, 100)
     sent = seen[0]
     assert sent["model"] == "gpt-4.1-mini"
     assert [m["role"] for m in sent["input"]] == ["system", "user"]

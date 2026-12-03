@@ -17,36 +17,34 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))  # run without installing
 
 from prospect_scout.config import Settings, get_settings  # noqa: E402
-from prospect_scout.extract import Extraction, extract  # noqa: E402
+from prospect_scout.extract import VerifiedExtraction, extract_verified  # noqa: E402
 from prospect_scout.fetch import FetchResult, fetch_domains  # noqa: E402
 from prospect_scout.llm import LLMClient, LLMError, MissingAPIKeyError, make_llm  # noqa: E402
-from prospect_scout.verify import EVIDENCE_FIELDS, VerifyResult, verify  # noqa: E402
+from prospect_scout.verify import EVIDENCE_FIELDS  # noqa: E402
 
 
 @dataclass
 class DomainReport:
     fetch: FetchResult
-    extraction: Extraction | None = None
-    verified: VerifyResult | None = None
+    result: VerifiedExtraction | None = None
     error: str | None = None
 
     @property
     def ok(self) -> bool:
-        return self.verified is not None
+        return self.result is not None
 
 
 async def research(domains: list[str], settings: Settings, llm: LLMClient) -> list[DomainReport]:
-    """Fetch all domains, then extract and verify each one that has pages."""
+    """Fetch all domains, then extract, verify and repair each one that has pages."""
     fetched = await fetch_domains(domains, settings)
 
     async def one(f: FetchResult) -> DomainReport:
         if f.status != "ok":
             return DomainReport(f, error=f"fetch {f.status}: {f.error}")
         try:
-            ex = await extract(f.domain, f.pages, llm, settings)
+            return DomainReport(f, await extract_verified(f.domain, f.pages, llm, settings))
         except LLMError as e:
             return DomainReport(f, error=f"extract failed: {e}")
-        return DomainReport(f, ex, verify(ex.profile, {p.url: p.text for p in f.pages}))
 
     return list(await asyncio.gather(*(one(f) for f in fetched)))
 
@@ -61,7 +59,8 @@ def print_report(r: DomainReport) -> None:
     if not r.ok:
         print(f"  {r.error}")
         return
-    profile, ex = r.verified.profile, r.extraction
+    res = r.result
+    profile = res.profile
     for name in EVIDENCE_FIELDS:
         ev = getattr(profile, name)
         print(f"  {name:<15} {ev.value if ev.value is not None else '-'}")
@@ -71,25 +70,34 @@ def print_report(r: DomainReport) -> None:
     for s in profile.signals:
         print(f"  {'':<15} {s.kind}: {s.evidence.value}")
         print(f"  {'':<15}   \"{_short(s.evidence.quote)}\"  {s.evidence.source_url}")
-    dropped = ", ".join(f"{d.field} ({d.reason})" for d in r.verified.dropped) or "-"
-    print(textwrap.fill(dropped, 100, initial_indent=f"  {'dropped':<15} ", subsequent_indent=" " * 18))
+    for label, items in (
+        ("repaired", res.repaired),
+        ("dropped", [f"{d.field} ({d.reason})" for d in res.dropped]),
+    ):
+        print(textwrap.fill(", ".join(items) or "-", 100, initial_indent=f"  {label:<15} ", subsequent_indent=" " * 18))
+    u = res.usage
     print(
-        f"  {'usage':<15} {ex.model}: {ex.usage.input_tokens:,} in / {ex.usage.output_tokens:,} out tokens,"
-        f" ${ex.cost_usd:.4f}, {ex.latency_s:.1f} s"
+        f"  {'usage':<15} {res.model}, {res.llm_calls} call(s): {u.input_tokens:,} in ({u.cached_input_tokens:,} cached)"
+        f" / {u.output_tokens:,} out tokens, ${res.cost_usd:.4f}, {res.latency_s:.1f} s"
     )
 
 
 def report_json(r: DomainReport) -> dict:
     out: dict = {"domain": r.fetch.domain, "ok": r.ok, "error": r.error, "pages": [p.url for p in r.fetch.pages]}
     if r.ok:
+        res = r.result
         out |= {
-            "profile": r.verified.profile.model_dump(mode="json"),
-            "dropped": [{"field": d.field, "reason": d.reason} for d in r.verified.dropped],
-            "model": r.extraction.model,
-            "input_tokens": r.extraction.usage.input_tokens,
-            "output_tokens": r.extraction.usage.output_tokens,
-            "cost_usd": r.extraction.cost_usd,
-            "latency_s": round(r.extraction.latency_s, 3),
+            "profile": res.profile.model_dump(mode="json"),
+            "first_dropped": [{"field": d.field, "reason": d.reason} for d in res.first_dropped],
+            "repaired": res.repaired,
+            "dropped": [{"field": d.field, "reason": d.reason} for d in res.dropped],
+            "model": res.model,
+            "llm_calls": res.llm_calls,
+            "input_tokens": res.usage.input_tokens,
+            "cached_input_tokens": res.usage.cached_input_tokens,
+            "output_tokens": res.usage.output_tokens,
+            "cost_usd": res.cost_usd,
+            "latency_s": round(res.latency_s, 3),
         }
     return out
 
@@ -116,7 +124,7 @@ async def run_full(domains: list[str], settings: Settings, as_json: bool) -> int
     else:
         for r in reports:
             print_report(r)
-        total = sum(r.extraction.cost_usd for r in reports if r.extraction)
+        total = sum(r.result.cost_usd for r in reports if r.result)
         print(f"\n{sum(r.ok for r in reports)}/{len(reports)} ok, total ${total:.4f}")
     return 0 if all(r.ok for r in reports) else 1
 

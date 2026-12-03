@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     extract_temperature: float | None = 0.0  # None = provider default (needed for reasoning models)
     extract_input_usd_per_mtok: float = 0.40
     extract_output_usd_per_mtok: float = 1.60
+    extract_cached_input_usd_per_mtok: float = 0.10
+    # After verify, send failed fields back once for an exact quote (or null), then verify again.
+    extract_repair: bool = True
     hubspot_token: str | None = None
     slack_webhook_url: str | None = None
     webhook_secret: str | None = None

@@ -5,10 +5,10 @@ import asyncio
 import pytest
 
 from fakes import FakeLLM
-from prospect_scout.extract import SYSTEM_PROMPT, ExtractError, extract
+from prospect_scout.extract import REPAIR_INSTRUCTIONS, SYSTEM_PROMPT, ExtractError, extract, extract_verified
 from prospect_scout.fetch import Page
-from prospect_scout.llm import Usage
-from prospect_scout.schemas import Evidence, ExtractedProfile, Signal
+from prospect_scout.llm import LLMError, Usage
+from prospect_scout.schemas import Evidence, ExtractedProfile, FieldFix, RepairResponse, Signal
 from prospect_scout.verify import verify
 
 from conftest import fixture
@@ -91,3 +91,107 @@ def test_extract_then_verify_drops_only_the_hallucinations(settings):
     assert result.profile.pricing_model.value == "tiered_subscription"
     assert result.profile.markets.value is None
     assert [s.kind for s in result.profile.signals] == ["funding"]
+
+
+# --------------------------------------------------------------------------- repair
+
+
+STITCHED = Evidence(value="Nordics", source_url=HOME, quote="across the Nordics... and Germany")
+FIXED = Evidence(value="Nordics and Germany", source_url=HOME, quote="across the Nordics and Germany")
+
+
+def run_verified(llm, settings):
+    return asyncio.run(extract_verified("acme.example", PAGES, llm, settings))
+
+
+def test_repair_recovers_a_stitched_quote(settings):
+    llm = FakeLLM(
+        [llm_output(markets=STITCHED), RepairResponse(fixes=[FieldFix(field="markets", evidence=FIXED)])],
+        usage=Usage(1000, 100, 0),
+    )
+    result = run_verified(llm, settings)
+
+    assert result.profile.markets == FIXED
+    assert [d.field for d in result.first_dropped] == ["markets"]
+    assert result.repaired == ["markets"] and result.dropped == []
+    assert result.llm_calls == 2 and result.usage == Usage(2000, 200, 0)
+    repair = llm.calls[1]
+    assert repair["schema"] is RepairResponse and repair["system"] == SYSTEM_PROMPT
+    assert repair["user"].startswith(llm.calls[0]["user"])  # same prefix: provider prompt cache can reuse it
+    assert REPAIR_INSTRUCTIONS in repair["user"]
+    assert "- markets: problem: the quote does not appear word for word on that page." in repair["user"]
+    assert "across the Nordics... and Germany" in repair["user"]
+
+
+def test_repair_can_withdraw_a_field(settings):
+    null_fix = RepairResponse(fixes=[FieldFix(field="markets", evidence=NULL)])
+    result = run_verified(FakeLLM([llm_output(markets=STITCHED), null_fix]), settings)
+    assert result.profile.markets == NULL
+    assert result.repaired == []
+    assert [(d.field, d.reason) for d in result.dropped] == [("markets", "quote_not_found")]
+
+
+def test_a_failed_repair_stays_dropped_with_the_new_reason(settings):
+    wrong_page = Evidence(value="Nordics and Germany", source_url="https://acme.example/about", quote="Nordics")
+    fix = RepairResponse(fixes=[FieldFix(field="markets", evidence=wrong_page)])
+    result = run_verified(FakeLLM([llm_output(markets=STITCHED), fix]), settings)
+    assert result.profile.markets == NULL
+    assert [(d.field, d.reason) for d in result.dropped] == [("markets", "unknown_url")]
+
+
+def test_repair_cannot_change_fields_that_passed(settings):
+    sneaky = RepairResponse(fixes=[
+        FieldFix(field="markets", evidence=FIXED),
+        FieldFix(field="name", evidence=Evidence(value="Acme", source_url=HOME, quote="Acme")),
+    ])
+    result = run_verified(FakeLLM([llm_output(markets=STITCHED), sneaky]), settings)
+    assert result.profile.name.value == "Acme Analytics"
+
+
+def test_repair_cannot_flip_an_enum_value(settings):
+    """Stripe, real run: public_pricing=yes failed the price check; the repair answered "no"."""
+    claim = Evidence(value="yes", source_url=PRICING, quote="Plans and pricing")
+    flip = Evidence(value="no", source_url=PRICING, quote="Contact sales for a custom quote.")
+    fix = RepairResponse(fixes=[FieldFix(field="public_pricing", evidence=flip)])
+    result = run_verified(FakeLLM([llm_output(public_pricing=claim), fix]), settings)
+    assert result.profile.public_pricing == NULL
+    assert [(d.field, d.reason) for d in result.dropped] == [("public_pricing", "no_price_in_quote")]
+
+
+def test_repair_may_keep_an_enum_value_with_better_proof(settings):
+    claim = Evidence(value="yes", source_url=PRICING, quote="Plans and pricing")
+    proof = Evidence(value="Yes", source_url=PRICING, quote="€49 per month")
+    fix = RepairResponse(fixes=[FieldFix(field="public_pricing", evidence=proof)])
+    result = run_verified(FakeLLM([llm_output(public_pricing=claim), fix]), settings)
+    assert result.repaired == ["public_pricing"] and result.profile.public_pricing.value == "yes"
+
+
+def test_repair_fixes_signals_by_index(settings):
+    bad = Signal(kind="expansion", evidence=Evidence(value="UK", source_url=HOME, quote="expand to the UK"))
+    good = Signal(kind="funding", evidence=Evidence(value="Series A", source_url=HOME, quote="raised a €12M Series A"))
+    fix = RepairResponse(fixes=[FieldFix(
+        field="signals[0]:expansion",
+        evidence=Evidence(value="UK expansion", source_url=HOME, quote="expand into the UK"),
+    )])
+    result = run_verified(FakeLLM([llm_output(signals=[bad, good]), fix]), settings)
+    assert result.repaired == ["signals[0]:expansion"]
+    assert [(s.kind, s.evidence.value) for s in result.profile.signals] == [("expansion", "UK expansion"), ("funding", "Series A")]
+
+
+def test_no_repair_call_when_nothing_failed(settings):
+    llm = FakeLLM([llm_output()])
+    result = run_verified(llm, settings)
+    assert len(llm.calls) == 1 and result.llm_calls == 1 and result.first_dropped == result.dropped == []
+
+
+def test_repair_can_be_switched_off(settings):
+    llm = FakeLLM([llm_output(markets=STITCHED)])
+    result = run_verified(llm, settings.model_copy(update={"extract_repair": False}))
+    assert len(llm.calls) == 1
+    assert result.dropped_fields == ["markets"]
+
+
+def test_repair_error_keeps_the_first_result(settings):
+    result = run_verified(FakeLLM([llm_output(markets=STITCHED), LLMError("boom")]), settings)
+    assert result.llm_calls == 1
+    assert result.dropped_fields == ["markets"] and result.profile.name.value == "Acme Analytics"

@@ -26,12 +26,28 @@ class MissingAPIKeyError(LLMError):
 
 @dataclass(frozen=True)
 class Usage:
-    input_tokens: int
+    input_tokens: int  # all input tokens, including cached ones
     output_tokens: int
+    cached_input_tokens: int = 0  # the part of input_tokens served from the provider's prompt cache
 
-    def cost_usd(self, input_usd_per_mtok: float, output_usd_per_mtok: float) -> float:
-        """Cost of this call given per-million-token prices."""
-        return (self.input_tokens * input_usd_per_mtok + self.output_tokens * output_usd_per_mtok) / 1_000_000
+    def __add__(self, other: "Usage") -> "Usage":
+        return Usage(
+            self.input_tokens + other.input_tokens,
+            self.output_tokens + other.output_tokens,
+            self.cached_input_tokens + other.cached_input_tokens,
+        )
+
+    def cost_usd(
+        self, input_usd_per_mtok: float, output_usd_per_mtok: float, cached_input_usd_per_mtok: float | None = None
+    ) -> float:
+        """Cost given per-million-token prices. Cached input is billed at its own price if given."""
+        cached_price = input_usd_per_mtok if cached_input_usd_per_mtok is None else cached_input_usd_per_mtok
+        uncached = self.input_tokens - self.cached_input_tokens
+        return (
+            uncached * input_usd_per_mtok
+            + self.cached_input_tokens * cached_price
+            + self.output_tokens * output_usd_per_mtok
+        ) / 1_000_000
 
 
 @dataclass(frozen=True)
@@ -70,7 +86,9 @@ class OpenAIClient:
             raise LLMError(f"{type(e).__name__}: {e}") from e
         if resp.output_parsed is None:
             raise LLMError(f"no parsed output (status={resp.status}); the model may have refused")
-        usage = Usage(resp.usage.input_tokens, resp.usage.output_tokens) if resp.usage else Usage(0, 0)
+        u = resp.usage
+        cached = (u.input_tokens_details.cached_tokens or 0) if u and u.input_tokens_details else 0
+        usage = Usage(u.input_tokens, u.output_tokens, cached) if u else Usage(0, 0)
         return ParseResult(resp.output_parsed, usage)
 
     async def aclose(self) -> None:

@@ -55,6 +55,17 @@ class ExtractedProfile(BaseModel):
     signals: list[Signal]
 
 
+class FieldFix(BaseModel):
+    """Corrected evidence for one field that failed verification (repair step)."""
+
+    field: str  # field id exactly as given, e.g. "markets" or "signals[1]:expansion"
+    evidence: Evidence
+
+
+class RepairResponse(BaseModel):
+    fixes: list[FieldFix]
+
+
 class CompanyProfile(BaseModel):
     domain: str
     name: Evidence
