@@ -1,0 +1,239 @@
+# Hand labels for the eval (PLAN.md §6). One entry per company in data/eval/pages/.
+#
+# Labels describe what the FETCHED PAGES support (the text in data/eval/pages/<domain>.json),
+# not everything known about the company: if the pages don't say, the label is unknown.
+# Enum fields take a list of accepted values when more than one is fair (a SaaS can be both
+# tiered and per-seat); [unknown] alone means the pages don't say.
+#
+# public_pricing: yes = an actual amount is in the page text; no = the pages show the product
+# is priced but no amount is in the text (contact sales, or prices rendered by JavaScript that
+# the fetcher never saw); unknown = no pricing information at all.
+#
+# tier: my own fit judgement for a willingness-to-pay pricing tool, made without the scorer:
+#   A = B2B software that sells plans, seats, usage or quotes (pricing is a product decision)
+#   B = software with a mixed or unclear customer base, or B2B with software as a side part
+#   C = consumer brands and retail, consultancies, non-software companies
+as_of: 2026-12-03
+labeled_by: Claude (first pass from the fixture text, to be reviewed by Axel)
+
+companies:
+  # --- B2B SaaS (expected fits) ------------------------------------------------------------
+  - domain: stripe.com
+    name: Stripe
+    customer_type: b2b
+    is_software: yes
+    pricing_model: usage_based          # "pay-as-you-go-priser", per-transaction fees
+    public_pricing: yes                 # "1,05 kr", "0,03 US$" on /se/pricing
+    tier: A
+  - domain: pipedrive.com
+    name: Pipedrive
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [tiered_subscription, per_seat]   # "included in all plans"; no pricing page fetched
+    public_pricing: unknown
+    tier: A
+  - domain: mentimeter.com
+    name: Mentimeter
+    customer_type: [b2b, both]          # meetings and classrooms
+    is_software: yes
+    pricing_model: [freemium, tiered_subscription]   # free + Pro/Enterprise plans
+    public_pricing: no                  # /plans text has plan names but no amounts (JS)
+    tier: A
+  - domain: teamtailor.com
+    name: Teamtailor
+    customer_type: b2b
+    is_software: yes
+    pricing_model: contact_sales        # "Let us give you a quote"
+    public_pricing: no
+    tier: A
+  - domain: pleo.io
+    name: Pleo
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [per_seat, tiered_subscription]   # "99 kr Per användare/månad", Start/Build/Optimise
+    public_pricing: yes
+    tier: A
+  - domain: fortnox.se
+    name: Fortnox
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [tiered_subscription, per_seat]   # paket; prislista "per användare och månad"
+    public_pricing: yes
+    tier: A
+  - domain: planday.com
+    name: Planday
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [per_seat, tiered_subscription]   # "Per user/month", Starter/Plus
+    public_pricing: no                  # amounts not in the text (JS)
+    tier: A
+  - domain: quinyx.com
+    name: Quinyx
+    customer_type: b2b
+    is_software: yes
+    pricing_model: contact_sales        # "Request your Quinyx quote"
+    public_pricing: no
+    tier: A
+  - domain: storyblok.com
+    name: Storyblok
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [tiered_subscription, freemium]
+    public_pricing: yes                 # "$99.00 /mo"
+    tier: A
+  - domain: linear.app
+    name: Linear
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [per_seat, tiered_subscription, freemium]   # "$10 per user/month"
+    public_pricing: yes
+    tier: A
+  - domain: plausible.io
+    name: Plausible
+    customer_type: [b2b, both]          # site owners, from companies to personal sites
+    is_software: yes
+    pricing_model: [tiered_subscription, usage_based]   # "Traffic based plans"
+    public_pricing: unknown             # no pricing page fetched, no amounts
+    tier: A
+  - domain: basecamp.com
+    name: Basecamp
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [tiered_subscription, freemium]   # Freelancer $29/mo ... Pro Unlimited
+    public_pricing: yes
+    tier: A
+  - domain: posthog.com
+    name: PostHog
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [usage_based, freemium]
+    public_pricing: yes                 # "each GB costs $0.05"
+    tier: A
+  - domain: lemlist.com
+    name: lemlist
+    customer_type: b2b
+    is_software: yes
+    pricing_model: [tiered_subscription, per_seat]
+    public_pricing: yes                 # "$69$55/ month"
+    tier: A
+  - domain: sinch.com
+    name: Sinch
+    customer_type: b2b
+    is_software: yes                    # messaging, voice and email APIs
+    pricing_model: usage_based          # "pay-as-you-go pricing"
+    public_pricing: no                  # pricing page text has no amounts
+    tier: A
+  - domain: upsales.com
+    name: Upsales
+    customer_type: b2b
+    is_software: yes
+    pricing_model: unknown              # no pricing page fetched
+    public_pricing: unknown
+    tier: A
+  - domain: shopify.com
+    name: Shopify
+    customer_type: b2b                  # merchants
+    is_software: yes
+    pricing_model: [tiered_subscription, usage_based]   # plans + per-transaction fees
+    public_pricing: yes                 # "1.6% + kr1.85 SEK"
+    tier: A
+  - domain: notion.so
+    name: Notion
+    customer_type: [b2b, both]
+    is_software: yes
+    pricing_model: [freemium, tiered_subscription, per_seat]
+    public_pricing: yes                 # only "$8/month/domain" (add-on) is in the text
+    tier: A
+    note: Plan prices are rendered by JavaScript; the only amount in the text is an add-on.
+
+  # --- edge cases ----------------------------------------------------------------------------
+  - domain: klarna.com
+    name: Klarna
+    customer_type: b2c                  # geo-redirected Swedish consumer homepage only
+    is_software: [yes, no]              # "Vardagsappen" (an app) vs. payments/banking
+    pricing_model: [tiered_subscription, freemium]   # Premium/Max membership with a monthly fee
+    public_pricing: no                  # membership fee mentioned, no amount
+    tier: C
+    note: The fetched page is the consumer side; the B2B merchant offer is not on it.
+  - domain: spotify.com
+    name: unknown                       # "Spotify" is not in the page text at all
+    customer_type: unknown              # the page is only lists of songs and artists
+    is_software: unknown
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+    note: Tests "unknown when the page doesn't say"; everything a model "knows" is outside knowledge.
+  - domain: tibber.com
+    name: Tibber
+    customer_type: b2c
+    is_software: no                     # "ett digitalt elbolag": sells electricity, via an app
+    pricing_model: [tiered_subscription, usage_based]   # 49 kr/mån + electricity at spot price
+    public_pricing: yes
+    tier: C
+  - domain: polestar.com
+    name: Polestar
+    customer_type: [b2c, both]          # private leasing, also "Business edition"
+    is_software: no
+    pricing_model: [one_time, tiered_subscription]   # cars, offered as monthly leasing
+    public_pricing: yes                 # "från 6 995 kr/mån"
+    tier: C
+
+  # --- consumer brands and retail ----------------------------------------------------------------
+  - domain: clasohlson.com
+    name: Clas Ohlson
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: yes
+    tier: C
+  - domain: apotea.se
+    name: Apotea
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: no                  # "bra priser", no amounts
+    tier: C
+  - domain: nudiejeans.com
+    name: Nudie Jeans
+    customer_type: b2c
+    is_software: no
+    pricing_model: one_time
+    public_pricing: yes                 # "2 000 SEK"
+    tier: C
+  - domain: oatly.com
+    name: Oatly
+    customer_type: b2c
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+  - domain: ikea.com
+    name: IKEA
+    customer_type: b2c
+    is_software: no
+    pricing_model: unknown              # global brand site, no prices
+    public_pricing: unknown
+    tier: C
+
+  # --- consultancies ---------------------------------------------------------------------------
+  - domain: netlight.com
+    name: Netlight
+    customer_type: b2b
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+  - domain: afry.com
+    name: AFRY
+    customer_type: b2b
+    is_software: no
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
+  - domain: hiq.se
+    name: HiQ
+    customer_type: b2b
+    is_software: no                     # IT consultancy ("Software-First" is its pitch, not a product)
+    pricing_model: unknown
+    public_pricing: unknown
+    tier: C
