@@ -20,9 +20,9 @@ def test_settings_read_env(monkeypatch):
 
 def test_load_icp():
     icp = load_icp()
-    assert icp["base"] == 30
-    assert icp["rules"]["customer_type"]["b2b"] == 25
-    assert set(icp["tiers"]) == {"A", "B"}
+    assert icp.base == 30
+    assert icp.rules.customer_type["b2b"] == 25
+    assert icp.tiers.A > icp.tiers.B
 
 
 def test_extract_temperature_none_from_env(monkeypatch):

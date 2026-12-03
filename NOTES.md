@@ -119,5 +119,52 @@ A running log of what went wrong while building. It becomes the README's "things
   whether to accept "..."-split quotes (each part ≥ ~20 chars, same page, in order, close
   together) and whether "wrong despite verified" is high enough to need an LLM judge.
   Compare `EXTRACT_REPAIR=true/false`.
+- **M6 (decided 2026-12-03, M3 review):** signal-date rule. Check the current "closest date on
+  either side" against real eval pages, including blogs that put the date above the heading
+  (where it gives the next post's date). Alternatives: no date when ambiguous (4/18 on
+  Stripe's blog), or detect each page's layout from its line structure.
 - **Fetch keywords** (`business`, `foretag`, `vad-ar`) for B2C-looking homepages like
   Klarna's: not done, since the list comes from PLAN.md §5.1. Revisit when building the eval set.
+
+## M3: score
+
+- **Signal dates are found by code, not the LLM.** The LLM schema now has `ExtractedSignal`
+  (no date). `verify` attaches the date closest to the verified quote on its page
+  (`dates.py`: ISO, "14 March 2025", "March 14, 2025", "mars 2025", English and Swedish
+  months; bare years are ignored because prices and © lines look like years).
+- **"Nearest date before the quote" was not enough.** Stripe's blog lists posts as heading →
+  date → text. A quote of the text has its date just before it, but a quote of the heading has
+  its date just *after* it, and the nearest date before is the previous post's. Fix: take the
+  closest date on either side (within 200 chars). A date inside the quote wins, and on a tie the
+  date before wins.
+- **Only recent signals score** (`signals.max_age_days: 365`). Undated signals don't score
+  either (`count_undated: false`), and the reasons list them as `+0 ... (no date found)`. In the
+  first real run (2026-12-03) both Stripe signals were undated: they came from the featured
+  posts at the top of the blog, which have no date on the page. One of them was again a wrong
+  `pricing_change` (a fintech product update), so the date rule also kept a semantic error
+  out of the score.
+- **Each signal kind counts once.** Otherwise three funding posts would add +30.
+- **ICP changes from the PLAN.md example:** `is_software: no` is -30 (was -20), so a B2B
+  consultancy with contact-sales pricing lands in C (30+25-30+15 = 40) instead of B (50);
+  `hiring_pricing_role: 20` was added, because a company hiring for pricing is the strongest
+  sign that it needs a pricing tool. `icp.yaml` is validated on load: an unknown key, signal
+  kind or enum value is an error, and YAML's unquoted `yes:`/`no:` (read as booleans) is accepted.
+- **Every number is a reason.** The reasons start with `+30 base`, so before clipping they add
+  up to the score (tested), and a clipped score says so (`= 115, clipped to 100`).
+- **Confidence uses the 6 core fields without `name`** (one_liner, customer_type, is_software,
+  pricing_model, public_pricing, markets). PLAN.md says "6 core fields" without naming them, and
+  `name` is nearly always known, so it says nothing about how much we learned.
+- **The score is deterministic, the tier isn't.** Two runs on the same cached Klarna page gave
+  `customer_type=b2c` (tier C, 35) and then `both` (tier A, 75). One ambiguous, unverifiable
+  field swings the score by 40 points. For M6: measure tier stability over repeated runs. If it
+  stays unstable, either cache LLM output or run extraction twice and score unknown when
+  the two runs disagree on a scored field.
+- **Code review fixes.** "31st of March 2025" lost its day (no "of" allowed). A month-only
+  date ("March 2025" → 2025-03-01) is now aged from the end of its month, so it isn't dropped
+  as too old up to a month early. The cost is that a real 1st of the month gets up to 30 days' grace.
+  A bad `icp.yaml` now gives a one-line error and exit code 2, not a long error trace.
+- **Date layouts still open.** The review found that "closest date on either side" gives
+  the *next* post's date on blogs laid out as date → heading → text, when the quote is the
+  text. Tried: "no date when the dates before and after differ". On the cached Stripe
+  blog that kept only 4 of 18 heading/text quotes dated, while the current rule gets 18/18. So
+  it isn't merged; decide with more real pages (M6).

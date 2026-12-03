@@ -8,7 +8,7 @@ from fakes import FakeLLM
 from prospect_scout.extract import REPAIR_INSTRUCTIONS, SYSTEM_PROMPT, ExtractError, extract, extract_verified
 from prospect_scout.fetch import Page
 from prospect_scout.llm import LLMError, Usage
-from prospect_scout.schemas import Evidence, ExtractedProfile, FieldFix, RepairResponse, Signal
+from prospect_scout.schemas import Evidence, ExtractedProfile, ExtractedSignal, FieldFix, RepairResponse
 from prospect_scout.verify import verify
 
 from conftest import fixture
@@ -75,8 +75,8 @@ def test_extract_then_verify_drops_only_the_hallucinations(settings):
         markets=Evidence(value="global", source_url=HOME, quote="Used by companies all over the world"),
         public_pricing=Evidence(value="yes", source_url=HOME, quote="€199 per month"),
         signals=[
-            Signal(kind="funding", evidence=Evidence(value="€12M Series A", source_url=HOME, quote="raised a €12M Series A")),
-            Signal(kind="hiring_pricing_role", evidence=Evidence(value="Pricing manager", source_url=HOME, quote="We are hiring a Head of Pricing")),
+            ExtractedSignal(kind="funding", evidence=Evidence(value="€12M Series A", source_url=HOME, quote="raised a €12M Series A")),
+            ExtractedSignal(kind="hiring_pricing_role", evidence=Evidence(value="Pricing manager", source_url=HOME, quote="We are hiring a Head of Pricing")),
         ],
     )
     extraction = run(FakeLLM([output]), settings)
@@ -167,8 +167,8 @@ def test_repair_may_keep_an_enum_value_with_better_proof(settings):
 
 
 def test_repair_fixes_signals_by_index(settings):
-    bad = Signal(kind="expansion", evidence=Evidence(value="UK", source_url=HOME, quote="expand to the UK"))
-    good = Signal(kind="funding", evidence=Evidence(value="Series A", source_url=HOME, quote="raised a €12M Series A"))
+    bad = ExtractedSignal(kind="expansion", evidence=Evidence(value="UK", source_url=HOME, quote="expand to the UK"))
+    good = ExtractedSignal(kind="funding", evidence=Evidence(value="Series A", source_url=HOME, quote="raised a €12M Series A"))
     fix = RepairResponse(fixes=[FieldFix(
         field="signals[0]:expansion",
         evidence=Evidence(value="UK expansion", source_url=HOME, quote="expand into the UK"),

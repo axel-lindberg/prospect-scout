@@ -88,7 +88,11 @@ async def extract(domain: str, pages: list[Page], llm: LLMClient, settings: Sett
         temperature=settings.extract_temperature,
     )
     latency = time.perf_counter() - start
-    profile = CompanyProfile(domain=domain, **dict(result.parsed), pages_used=[p.url for p in pages])
+    parsed: ExtractedProfile = result.parsed
+    signals = [Signal(kind=s.kind, evidence=s.evidence, date=None) for s in parsed.signals]  # dated by verify
+    profile = CompanyProfile(
+        domain=domain, **(dict(parsed) | {"signals": signals}), pages_used=[p.url for p in pages]
+    )
     return Extraction(profile, result.usage, _cost(result.usage, settings), latency, settings.extract_model)
 
 
@@ -140,7 +144,7 @@ def set_fields(profile: CompanyProfile, fixes: dict[str, Evidence]) -> CompanyPr
     for field_id, ev in fixes.items():
         if m := _SIGNAL_ID.match(field_id):
             i = int(m.group(1))
-            signals[i] = Signal(kind=signals[i].kind, evidence=ev)
+            signals[i] = Signal(kind=signals[i].kind, evidence=ev, date=None)  # verify dates it again
         else:
             updates[field_id] = ev
     return profile.model_copy(update={**updates, "signals": signals})
