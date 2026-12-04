@@ -635,3 +635,19 @@ Again no number in `results/` changed.
 - **Done when, checked 2026-12-03:** a new row in the Google Sheet → Make (`Watch New Rows` →
   `POST /runs` through a cloudflared tunnel) → Slack summary line and the company + note in HubSpot.
   Screenshot: `make/scenario.png`.
+
+## M8: README
+
+- **The README example is a real run** (2026-12-04, `stripe.com linear.app`, $0.0125, no HubSpot), trimmed
+  to the Linear fields that show proof, score reasons and the draft.
+- **Klarna's tier swing is gone with the M6 prompt.** The README first repeated the M3 story (C/B/A);
+  the current recordings give C in all 3 samples. Main-set tier stability is 97%; Spotify (B, B, C) is
+  the one that still flips.
+- **Seen in the example run:** Linear's signal came from `/changelog/2026-12-03-linear-documents`, but it
+  is undated, because the date is only in the URL. Dates in URLs would be a cheap source for the "signals
+  rarely count" gap. Stripe's "pay-as-you-go pricing" still comes back as a `pricing_change` signal (M2);
+  it scores 0 because it's undated.
+- **No demo video (owner's decision), and a shorter README** (~85 lines, down from ~200): the detail
+  lives in `NOTES.md`, `results/` and `make/README.md`, and the README links to them.
+- **Still for a person:** Slack and HubSpot screenshots (a slot is marked with an HTML comment in the
+  README), the label review and the draft ratings.
