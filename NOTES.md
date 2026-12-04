@@ -647,5 +647,7 @@ Again no number in `results/` changed.
   is undated, because the date is only in the URL. Dates in URLs would be a cheap source for the "signals
   rarely count" gap. Stripe's "pay-as-you-go pricing" still comes back as a `pricing_change` signal (M2);
   it scores 0 because it's undated.
-- **Still for a person:** the 2-minute recording, Slack and HubSpot screenshots (README has slots marked
-  with HTML comments), the label review and the draft ratings.
+- **No demo video (owner's decision), and a shorter README** (~85 lines, down from ~200): the detail
+  lives in `NOTES.md`, `results/` and `make/README.md`, and the README links to them.
+- **Still for a person:** Slack and HubSpot screenshots (a slot is marked with an HTML comment in the
+  README), the label review and the draft ratings.
